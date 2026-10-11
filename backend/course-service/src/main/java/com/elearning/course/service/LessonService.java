@@ -1,0 +1,98 @@
+package com.elearning.course.service;
+
+import com.elearning.course.dto.request.LessonCreationRequest;
+import com.elearning.course.dto.request.LessonUpdateRequest;
+import com.elearning.course.dto.response.LessonResponse;
+import com.elearning.course.entity.Chapter;
+import com.elearning.course.entity.Lesson;
+import com.elearning.course.enums.LessonType;
+import com.elearning.course.exception.AppException;
+import com.elearning.course.exception.ErrorCode;
+import com.elearning.course.mapper.LessonMapper;
+import com.elearning.course.repository.ChapterRepository;
+import com.elearning.course.repository.LessonRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@RequiredArgsConstructor
+public class LessonService {
+
+    private final LessonRepository lessonRepository;
+    private final ChapterRepository chapterRepository;
+    private final LessonMapper lessonMapper;
+
+    @Transactional
+    public LessonResponse createLesson(String chapterId, LessonCreationRequest request, String teacherId) {
+        Chapter chapter = chapterRepository.findById(chapterId)
+                .orElseThrow(() -> new AppException(ErrorCode.CHAPTER_NOT_FOUND));
+
+        if (!chapter.getCourse().getTeacherId().equals(teacherId)) {
+            throw new AppException(ErrorCode.UNAUTHORIZED_ACTION);
+        }
+
+        Lesson lesson = lessonMapper.toEntity(request);
+        lesson.setChapter(chapter);
+
+        if (lesson.getOrderIndex() == null) {
+            int nextOrder = lessonRepository.findTopByChapterIdOrderByOrderIndexDesc(chapterId)
+                    .map(l -> l.getOrderIndex() + 1)
+                    .orElse(1);
+            lesson.setOrderIndex(nextOrder);
+        }
+
+        if (lesson.getDuration() == null) lesson.setDuration(0);
+        if (lesson.getIsPreview() == null) lesson.setIsPreview(false);
+        if (lesson.getType() == null) lesson.setType(LessonType.VIDEO);
+
+        lesson = lessonRepository.save(lesson);
+        return lessonMapper.toResponse(lesson);
+    }
+
+    public LessonResponse getLessonById(String lessonId) {
+        Lesson lesson = lessonRepository.findById(lessonId)
+                .orElseThrow(() -> new AppException(ErrorCode.LESSON_NOT_FOUND));
+        return lessonMapper.toResponse(lesson);
+    }
+
+    @Transactional
+    public LessonResponse updateLesson(String lessonId, LessonUpdateRequest request, String teacherId) {
+        Lesson lesson = lessonRepository.findById(lessonId)
+                .orElseThrow(() -> new AppException(ErrorCode.LESSON_NOT_FOUND));
+
+        if (!lesson.getChapter().getCourse().getTeacherId().equals(teacherId)) {
+            throw new AppException(ErrorCode.UNAUTHORIZED_ACTION);
+        }
+
+        lessonMapper.updateLessonFromRequest(request, lesson);
+        lesson = lessonRepository.save(lesson);
+        return lessonMapper.toResponse(lesson);
+    }
+
+    @Transactional
+    public LessonResponse reorderLesson(String lessonId, int newOrderIndex, String teacherId) {
+        Lesson lesson = lessonRepository.findById(lessonId)
+                .orElseThrow(() -> new AppException(ErrorCode.LESSON_NOT_FOUND));
+
+        if (!lesson.getChapter().getCourse().getTeacherId().equals(teacherId)) {
+            throw new AppException(ErrorCode.UNAUTHORIZED_ACTION);
+        }
+
+        lesson.setOrderIndex(newOrderIndex);
+        lesson = lessonRepository.save(lesson);
+        return lessonMapper.toResponse(lesson);
+    }
+
+    @Transactional
+    public void deleteLesson(String lessonId, String teacherId) {
+        Lesson lesson = lessonRepository.findById(lessonId)
+                .orElseThrow(() -> new AppException(ErrorCode.LESSON_NOT_FOUND));
+
+        if (!lesson.getChapter().getCourse().getTeacherId().equals(teacherId)) {
+            throw new AppException(ErrorCode.UNAUTHORIZED_ACTION);
+        }
+
+        lessonRepository.delete(lesson);
+    }
+}
