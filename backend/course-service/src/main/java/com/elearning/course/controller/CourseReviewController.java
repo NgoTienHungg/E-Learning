@@ -3,12 +3,15 @@ package com.elearning.course.controller;
 import com.elearning.course.dto.request.CourseReviewCreationRequest;
 import com.elearning.course.dto.request.CourseReviewUpdateRequest;
 import com.elearning.course.dto.response.CourseReviewResponse;
+import com.elearning.course.security.AuthenticatedUserId;
 import com.elearning.course.service.CourseReviewService;
 import elearning.common.dto.ApiResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -23,10 +26,11 @@ public class CourseReviewController {
     @PostMapping("/courses/{courseId}/reviews")
     public ApiResponse<CourseReviewResponse> createReview(
             @PathVariable String courseId,
-            @RequestHeader("X-User-Id") String studentId,
+            @AuthenticationPrincipal Jwt jwt,
             @RequestBody @Valid CourseReviewCreationRequest request) {
 
-        CourseReviewResponse response = courseReviewService.createReview(courseId, request, studentId);
+        CourseReviewResponse response = courseReviewService.createReview(
+                courseId, request, AuthenticatedUserId.from(jwt));
         return ApiResponse.<CourseReviewResponse>builder()
                 .code(200)
                 .data(response)
@@ -45,10 +49,11 @@ public class CourseReviewController {
     @PutMapping("/reviews/{reviewId}")
     public ApiResponse<CourseReviewResponse> updateReview(
             @PathVariable String reviewId,
-            @RequestHeader("X-User-Id") String studentId,
+            @AuthenticationPrincipal Jwt jwt,
             @RequestBody @Valid CourseReviewUpdateRequest request) {
 
-        CourseReviewResponse response = courseReviewService.updateReview(reviewId, request, studentId);
+        CourseReviewResponse response = courseReviewService.updateReview(
+                reviewId, request, AuthenticatedUserId.from(jwt));
         return ApiResponse.<CourseReviewResponse>builder()
                 .code(200)
                 .data(response)
@@ -59,9 +64,9 @@ public class CourseReviewController {
     @DeleteMapping("/reviews/{reviewId}")
     public ApiResponse<Void> deleteReview(
             @PathVariable String reviewId,
-            @RequestHeader("X-User-Id") String studentId) {
+            @AuthenticationPrincipal Jwt jwt) {
 
-        courseReviewService.deleteReview(reviewId, studentId);
+        courseReviewService.deleteReview(reviewId, AuthenticatedUserId.from(jwt));
         return ApiResponse.<Void>builder()
                 .code(200)
                 .message("Review deleted successfully")

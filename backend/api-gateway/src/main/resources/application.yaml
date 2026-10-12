@@ -1,0 +1,37 @@
+spring:
+  config:
+    import:
+      - optional:file:./backend/auth-service/.env[.properties]
+      - optional:file:../auth-service/.env[.properties]
+      - optional:file:./.env[.properties]
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          default-filters:
+            - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin RETAIN_UNIQUE
+            - RemoveRequestHeader=X-User-Id
+          routes:
+            - id: auth-service
+              uri: lb://auth-service
+              predicates:
+                - Path=/auth/**,/users/**,/oauth2/**,/login/oauth2/**
+            - id: course-service
+              uri: lb://course-service
+              predicates:
+                - Path=/api/v1/**
+
+server:
+  port: 8080
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+
+jwt:
+  signerKey: ${JWT_SIGNER_KEY}

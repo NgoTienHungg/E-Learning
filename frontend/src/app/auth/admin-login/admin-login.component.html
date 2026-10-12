@@ -1,0 +1,21 @@
+<main class="admin-page">
+  <section class="admin-panel">
+    <a class="brand" routerLink="/login"><img class="brand-mark" src="/assets/images/logo.png" alt="Học Mở"></a>
+    <p class="eyebrow">KHU VỰC QUẢN TRỊ</p>
+    <h1>Chào mừng trở lại</h1>
+    <p class="muted">Đăng nhập bằng tài khoản quản trị của bạn.</p>
+    <form (ngSubmit)="submit()" class="form-stack">
+      <label>Tên đăng nhập<input name="username" [(ngModel)]="username" autocomplete="username" required></label>
+      <label>Mật khẩu<input name="password" [(ngModel)]="password" type="password" autocomplete="current-password" required></label>
+      @if (error) {
+        <p class="form-error">{{ error }}</p>
+      }
+      <button class="button button-dark" [disabled]="busy">{{ busy ? 'Đang đăng nhập...' : 'Đăng nhập' }}</button>
+    </form>
+    <a class="text-link" routerLink="/login">Quay lại trang đăng nhập</a>
+  </section>
+  <aside class="admin-aside">
+    <h2>Không gian vận hành<br>tri thức của bạn.</h2>
+    <div class="aside-footer">ADMIN CONSOLE</div>
+  </aside>
+</main>

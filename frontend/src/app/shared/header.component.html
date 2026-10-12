@@ -1,0 +1,100 @@
+<header class="site-header">
+  <a class="brand" routerLink="/courses"><img class="brand-mark" src="/assets/images/logo.png" alt="Học Mở"></a>
+  <nav class="main-nav" aria-label="Điều hướng chính">
+    <a routerLink="/courses" routerLinkActive="active">Khóa học</a>
+    <a routerLink="/courses">Tìm kiếm</a>
+    <a routerLink="/courses">Dành cho bạn</a>
+    @if (auth.getRole() === 'ADMIN') {
+      <a class="admin-users-link" routerLink="/admin/users" routerLinkActive="active">Danh sách người dùng</a>
+    }
+  </nav>
+  @if (auth.isAuthenticated()) {
+    <div class="account-menu">
+      <button class="avatar-button" aria-label="Mở menu tài khoản" [attr.aria-expanded]="menuOpen" (click)="menuOpen = !menuOpen">
+        @if (profile?.avatarUrl) {
+          <img class="avatar" [src]="profile?.avatarUrl" [alt]="profile?.fullName || 'Ảnh đại diện'">
+        } @else {
+          <span class="avatar">{{ profile?.fullName?.charAt(0) || 'H' }}</span>
+        }
+        <span class="avatar-chevron">⌄</span>
+      </button>
+      @if (menuOpen) {
+        <div class="account-dropdown">
+          <button type="button" (click)="openProfile()"><span>↗</span>Cập nhật thông tin</button>
+          <button type="button" (click)="auth.logout()"><span>⇥</span>Đăng xuất</button>
+        </div>
+      }
+    </div>
+  } @else {
+    <a class="header-login" routerLink="/login">Đăng nhập <span></span></a>
+  }
+</header>
+
+@if (profileOpen) {
+  <div class="profile-modal-backdrop" (click)="closeProfile()">
+    <section
+      class="profile-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="profile-title"
+      (click)="$event.stopPropagation()">
+      <button class="profile-close" type="button" aria-label="Đóng" (click)="closeProfile()">×</button>
+      <p class="profile-eyebrow">TÀI KHOẢN CỦA BẠN</p>
+      <h2 id="profile-title">Cập nhật thông tin</h2>
+
+      @if (profileLoading) {
+        <p class="profile-state">Đang tải thông tin...</p>
+      } @else if (profile) {
+        <div class="profile-avatar-section">
+          @if (profile.avatarUrl) {
+            <img class="profile-avatar" [src]="profile.avatarUrl" [alt]="profile.fullName">
+          } @else {
+            <span class="profile-avatar profile-avatar-fallback">{{ profile.fullName.charAt(0) || '?' }}</span>
+          }
+          <div>
+            <strong>{{ profile.fullName }}</strong>
+            <span>{{ profile.username }}</span>
+            <label class="avatar-upload-button">
+              Đổi ảnh đại diện
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                (change)="uploadAvatar($event)">
+            </label>
+          </div>
+        </div>
+
+        <form class="profile-form" (ngSubmit)="saveProfile()">
+          <label for="profile-full-name">Họ và tên</label>
+          <input
+            id="profile-full-name"
+            name="fullName"
+            type="text"
+            maxlength="255"
+            required
+            [(ngModel)]="fullName">
+          <label for="profile-email">Email</label>
+          <input id="profile-email" type="email" [value]="profile.username" readonly>
+          <p class="profile-role">Vai trò: <strong>{{ profile.role || 'Chưa chọn' }}</strong></p>
+
+          @if (profileError) {
+            <p class="profile-message profile-error" role="alert">{{ profileError }}</p>
+          }
+          @if (profileSuccess) {
+            <p class="profile-message profile-success" role="status">{{ profileSuccess }}</p>
+          }
+
+          <div class="profile-actions">
+            <button class="profile-cancel" type="button" (click)="closeProfile()">Đóng</button>
+            <button class="profile-save" type="submit" [disabled]="profileSaving || !fullName.trim()">
+              {{ profileSaving ? 'Đang lưu...' : 'Lưu thay đổi' }}
+            </button>
+          </div>
+        </form>
+      } @else {
+        <p class="profile-message profile-error" role="alert">{{ profileError }}</p>
+        <button class="profile-save" type="button" (click)="openProfile()">Thử lại</button>
+      }
+    </section>
+  </div>
+}

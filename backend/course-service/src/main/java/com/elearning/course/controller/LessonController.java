@@ -4,10 +4,13 @@ import com.elearning.course.dto.request.LessonCreationRequest;
 import com.elearning.course.dto.request.LessonUpdateRequest;
 import com.elearning.course.dto.request.ReorderRequest;
 import com.elearning.course.dto.response.LessonResponse;
+import com.elearning.course.security.AuthenticatedUserId;
 import com.elearning.course.service.LessonService;
 import elearning.common.dto.ApiResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -20,10 +23,11 @@ public class LessonController {
     @PostMapping("/chapters/{chapterId}/lessons")
     public ApiResponse<LessonResponse> createLesson(
             @PathVariable String chapterId,
-            @RequestHeader("X-User-Id") String teacherId,
+            @AuthenticationPrincipal Jwt jwt,
             @RequestBody @Valid LessonCreationRequest request) {
 
-        LessonResponse response = lessonService.createLesson(chapterId, request, teacherId);
+        LessonResponse response = lessonService.createLesson(
+                chapterId, request, AuthenticatedUserId.from(jwt));
         return ApiResponse.<LessonResponse>builder()
                 .code(200)
                 .data(response)
@@ -44,10 +48,11 @@ public class LessonController {
     @PutMapping("/lessons/{lessonId}")
     public ApiResponse<LessonResponse> updateLesson(
             @PathVariable String lessonId,
-            @RequestHeader("X-User-Id") String teacherId,
+            @AuthenticationPrincipal Jwt jwt,
             @RequestBody LessonUpdateRequest request) {
 
-        LessonResponse response = lessonService.updateLesson(lessonId, request, teacherId);
+        LessonResponse response = lessonService.updateLesson(
+                lessonId, request, AuthenticatedUserId.from(jwt));
         return ApiResponse.<LessonResponse>builder()
                 .code(200)
                 .data(response)
@@ -58,10 +63,11 @@ public class LessonController {
     @PatchMapping("/lessons/{lessonId}/reorder")
     public ApiResponse<LessonResponse> reorderLesson(
             @PathVariable String lessonId,
-            @RequestHeader("X-User-Id") String teacherId,
+            @AuthenticationPrincipal Jwt jwt,
             @RequestBody @Valid ReorderRequest request) {
 
-        LessonResponse response = lessonService.reorderLesson(lessonId, request.getNewOrderIndex(), teacherId);
+        LessonResponse response = lessonService.reorderLesson(
+                lessonId, request.getNewOrderIndex(), AuthenticatedUserId.from(jwt));
         return ApiResponse.<LessonResponse>builder()
                 .code(200)
                 .data(response)
@@ -72,9 +78,9 @@ public class LessonController {
     @DeleteMapping("/lessons/{lessonId}")
     public ApiResponse<Void> deleteLesson(
             @PathVariable String lessonId,
-            @RequestHeader("X-User-Id") String teacherId) {
+            @AuthenticationPrincipal Jwt jwt) {
 
-        lessonService.deleteLesson(lessonId, teacherId);
+        lessonService.deleteLesson(lessonId, AuthenticatedUserId.from(jwt));
         return ApiResponse.<Void>builder()
                 .code(200)
                 .message("Lesson deleted successfully")

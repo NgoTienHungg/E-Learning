@@ -1,0 +1,28 @@
+<main class="public-login">
+  <section class="login-copy">
+    <p class="eyebrow">HỌC THEO CÁCH CỦA BẠN</p>
+    <h1>Mở rộng tri thức.<br><em>Mở lối tương lai.</em></h1>
+    <p class="login-description">Một tài khoản để bước vào lớp học, chia sẻ điều bạn biết và học thêm mỗi ngày.</p>
+    <div class="learning-art" aria-hidden="true">
+      <div class="art-sun"></div>
+      <div class="art-book book-one">IDEAS<br><b>01</b></div>
+      <div class="art-book book-two">LEARN<br><b>02</b></div>
+      <span class="art-caption">CỨ BẮT ĐẦU TỪ MỘT ĐIỀU MỚI</span>
+    </div>
+  </section>
+  <section class="login-form-wrap">
+    <div class="login-form">
+      <img class="small-mark" src="/assets/images/logo.png" alt="ZenEdu">
+      <h2>Đăng nhập để tiếp tục</h2>
+      <p class="muted">Dành cho học viên và giảng viên.</p>
+      @if (googleError) {
+        <p class="form-error">Không thể đăng nhập Google. Vui lòng thử lại.</p>
+      }
+      <button class="button google-button" type="button" (click)="auth.startGoogleLogin()">
+        <img class="google-logo" src="/assets/images/logo_gg.png" alt="" aria-hidden="true">
+        <span>Đăng nhập với Google</span>
+      </button>
+      <a class="admin-link" routerLink="/admin/login">Đăng nhập quản trị <span></span></a>
+    </div>
+  </section>
+</main>

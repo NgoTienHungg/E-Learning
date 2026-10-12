@@ -1,0 +1,37 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  font-family: "DM Sans", sans-serif;
+  color: #172a35;
+  background: #f7f6f0;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --ink: #172a35;
+  --leaf: #217a66;
+  --coral: #e47558;
+  --paper: #f7f6f0;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; min-height: 100vh; }
+button, input { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+a { color: inherit; text-decoration: none; }
+button { color: inherit; }
+.brand { display: inline-flex; align-items: center; gap: 10px; font: 800 18px Manrope, sans-serif; white-space: nowrap; }
+.brand-mark { width: 120px; height: auto; display: block; object-fit: contain; }
+.eyebrow { color: var(--leaf); font-size: 10px; font-weight: 700; letter-spacing: 1.5px; margin: 0 0 20px; }
+h1,h2 { font-family: Manrope, sans-serif; letter-spacing: 0; }
+h1 em { color: var(--leaf); font-style: normal; }
+.muted { color: #768087; font-size: 13px; line-height: 1.7; }
+.button { border: 0; cursor: pointer; font-weight: 700; }
+.button-dark { height: 49px; color: white; background: var(--ink); border-radius: 4px; margin-top: 7px; }
+.button-dark:hover { background: var(--leaf); }
+.button:disabled,.role-option:disabled { opacity: .6; cursor: wait; }
+.form-error { color: #b34835; font-size: 12px; line-height: 1.5; }
+@media (max-width: 440px) {
+  .brand { font-size: 15px; gap: 7px; }
+  .brand-mark { width: 92px; height: auto; }
+}

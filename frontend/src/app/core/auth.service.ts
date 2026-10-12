@@ -1,0 +1,124 @@
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { Observable, finalize, map } from 'rxjs';
+import { environment } from '../../environments/environment';
+
+interface ApiResponse<T> {
+  data: T;
+}
+
+export interface AuthResult {
+  token: string;
+  refreshToken?: string;
+  authenticated: boolean;
+  requiresRole: boolean;
+}
+
+export type UserRole = 'ADMIN' | 'TEACHER' | 'STUDENT' | 'USER';
+
+@Injectable({ providedIn: 'root' })
+export class AuthService {
+  private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
+  private readonly apiUrl = environment.apiGatewayUrl;
+
+  loginAdmin(username: string, password: string): Observable<AuthResult> {
+    return this.http.post<ApiResponse<AuthResult>>(`${this.apiUrl}/auth/admin/login`, { username, password })
+      .pipe(map(response => response.data));
+  }
+
+  startGoogleLogin(): void {
+    window.location.assign(`${this.apiUrl}/oauth2/authorization/google`);
+  }
+
+  handleGoogleCallback(): void {
+    const fragment = new URLSearchParams(window.location.hash.slice(1));
+    const token = fragment.get('token');
+    const requiresRole = fragment.get('requiresRole') === 'true';
+    history.replaceState(null, '', window.location.pathname);
+
+    if (!token) {
+      void this.router.navigate(['/login'], { queryParams: { error: 'google' } });
+      return;
+    }
+
+    if (requiresRole) {
+      localStorage.removeItem('accessToken');
+      localStorage.removeItem('refreshToken');
+      localStorage.setItem('pendingToken', token);
+      void this.router.navigate(['/select-role']);
+      return;
+    }
+
+    this.storeSession({ token, authenticated: true, requiresRole: false });
+    void this.router.navigate([this.getHomeRoute() ?? '/login']);
+  }
+
+  setRole(role: 'USER' | 'TEACHER'): Observable<AuthResult> {
+    const token = localStorage.getItem('pendingToken');
+    const headers = new HttpHeaders({ Authorization: `Bearer ${token ?? ''}` });
+    return this.http.post<ApiResponse<AuthResult>>(`${this.apiUrl}/auth/set-role`, { role }, { headers })
+      .pipe(map(response => response.data));
+  }
+
+  storeSession(result: AuthResult): void {
+    localStorage.removeItem('pendingToken');
+    localStorage.setItem('accessToken', result.token);
+    if (result.refreshToken) localStorage.setItem('refreshToken', result.refreshToken);
+    else localStorage.removeItem('refreshToken');
+  }
+
+  logout(): void {
+    const token = localStorage.getItem('accessToken');
+    const headers = new HttpHeaders({ Authorization: `Bearer ${token ?? ''}` });
+    this.http.post(`${this.apiUrl}/auth/logout`, { token }, { headers }).pipe(
+      finalize(() => {
+        localStorage.removeItem('accessToken');
+        localStorage.removeItem('refreshToken');
+        localStorage.removeItem('pendingToken');
+        void this.router.navigate(['/login']);
+      })
+    ).subscribe({ error: () => undefined });
+  }
+
+  isAuthenticated(): boolean {
+    return localStorage.getItem('accessToken') !== null;
+  }
+
+  hasPendingRole(): boolean {
+    return localStorage.getItem('pendingToken') !== null;
+  }
+
+  getRole(): UserRole | null {
+    const token = localStorage.getItem('accessToken');
+    const payload = token?.split('.')[1];
+    if (!payload) return null;
+
+    try {
+      const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+      const claims = JSON.parse(atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, '='))) as { scope?: unknown };
+      if (typeof claims.scope !== 'string' || !claims.scope.startsWith('ROLE_')) return null;
+
+      const role = claims.scope.slice('ROLE_'.length);
+      const roles: UserRole[] = ['ADMIN', 'TEACHER', 'STUDENT', 'USER'];
+      return roles.find(knownRole => knownRole === role) ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  getHomeRoute(): string | null {
+    switch (this.getRole()) {
+      case 'ADMIN':
+        return '/admin/dashboard';
+      case 'TEACHER':
+        return '/teacher/dashboard';
+      case 'STUDENT':
+      case 'USER':
+        return '/user/courses';
+      default:
+        return null;
+    }
+  }
+}
