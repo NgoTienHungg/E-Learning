@@ -1,9 +1,9 @@
 package com.elearning.authservice.config;
 
 
-import com.elearning.authservice.dto.response.ApiResponse;
 import com.elearning.authservice.exception.ErrorCode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import elearning.common.dto.ApiResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.core.AuthenticationException;

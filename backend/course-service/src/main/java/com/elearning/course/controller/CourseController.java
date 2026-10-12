@@ -5,12 +5,15 @@ import com.elearning.course.dto.request.CoursePublishRequest;
 import com.elearning.course.dto.request.CourseUpdateRequest;
 import com.elearning.course.dto.response.CourseCurriculumResponse;
 import com.elearning.course.dto.response.CourseResponse;
+import com.elearning.course.security.AuthenticatedUserId;
 import com.elearning.course.service.CourseService;
 import elearning.common.dto.ApiResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -24,10 +27,10 @@ public class CourseController {
 
     @PostMapping
     public ApiResponse<CourseResponse> createCourse(
-            @RequestHeader("X-User-Id") String teacherId,
+            @AuthenticationPrincipal Jwt jwt,
             @RequestBody @Valid CourseCreationRequest request) {
 
-        CourseResponse response = courseService.createCourse(request, teacherId);
+        CourseResponse response = courseService.createCourse(request, AuthenticatedUserId.from(jwt));
         return ApiResponse.<CourseResponse>builder()
                 .code(200)
                 .data(response)
@@ -66,10 +69,10 @@ public class CourseController {
     @PutMapping("/{id}")
     public ApiResponse<CourseResponse> updateCourse(
             @PathVariable String id,
-            @RequestHeader("X-User-Id") String teacherId,
+            @AuthenticationPrincipal Jwt jwt,
             @RequestBody CourseUpdateRequest request) {
 
-        CourseResponse response = courseService.updateCourse(id, request, teacherId);
+        CourseResponse response = courseService.updateCourse(id, request, AuthenticatedUserId.from(jwt));
         return ApiResponse.<CourseResponse>builder()
                 .code(200)
                 .data(response)
@@ -80,10 +83,11 @@ public class CourseController {
     @PatchMapping("/{id}/publish")
     public ApiResponse<CourseResponse> publishCourse(
             @PathVariable String id,
-            @RequestHeader("X-User-Id") String teacherId,
+            @AuthenticationPrincipal Jwt jwt,
             @RequestBody @Valid CoursePublishRequest request) {
 
-        CourseResponse response = courseService.publishCourse(id, request.getStatus(), teacherId);
+        CourseResponse response = courseService.publishCourse(
+                id, request.getStatus(), AuthenticatedUserId.from(jwt));
         return ApiResponse.<CourseResponse>builder()
                 .code(200)
                 .data(response)
@@ -94,9 +98,9 @@ public class CourseController {
     @DeleteMapping("/{id}")
     public ApiResponse<Void> deleteCourse(
             @PathVariable String id,
-            @RequestHeader("X-User-Id") String teacherId) {
+            @AuthenticationPrincipal Jwt jwt) {
 
-        courseService.deleteCourse(id, teacherId);
+        courseService.deleteCourse(id, AuthenticatedUserId.from(jwt));
         return ApiResponse.<Void>builder()
                 .code(200)
                 .message("Course deleted successfully")

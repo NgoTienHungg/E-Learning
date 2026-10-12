@@ -1,0 +1,27 @@
+.role-page { min-height: calc(100vh - 76px); display: grid; place-items: center; padding: 48px 24px; background: radial-gradient(ellipse at 50% 0%, #e5eee5 0, transparent 53%), #f7f6f0; }
+.role-content { width: min(820px, 100%); text-align: center; }
+.role-content h1 { font-size: clamp(30px, 4vw, 46px); margin: 0 0 10px; }
+.role-content > .muted { margin-bottom: 36px; }
+.role-options { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; text-align: left; }
+.role-option { min-height: 224px; background: #fffefa; border: 1px solid #e5e6dd; border-radius: 6px; padding: 23px; text-align: left; display: flex; flex-direction: column; align-items: flex-start; cursor: pointer; position: relative; transition: transform .2s, border-color .2s, box-shadow .2s; }
+.role-option input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.role-option:hover { transform: translateY(-3px); border-color: var(--leaf); }
+.role-option:focus-within { outline: 3px solid #217a6640; outline-offset: 3px; }
+.role-option.selected { border-color: var(--leaf); box-shadow: inset 0 0 0 1px var(--leaf); }
+.teacher-option:hover, .teacher-option.selected { border-color: var(--coral); }
+.teacher-option.selected { box-shadow: inset 0 0 0 1px var(--coral); }
+.role-number { position: absolute; right: 20px; top: 23px; color: #aab0ac; font-size: 10px; }
+.role-icon { width: 43px; height: 43px; display: grid; place-items: center; border-radius: 50%; font-size: 22px; margin-bottom: 19px; }
+.student-icon { color: var(--leaf); background: #e6f0e9; }
+.teacher-icon { color: #bc6249; background: #fae9e1; }
+.role-option strong { font: 700 17px Manrope, sans-serif; }
+.role-subtitle { margin-top: 7px; color: #7a8585; font-size: 12px; }
+.role-arrow { color: var(--leaf); position: absolute; right: 22px; bottom: 20px; font-size: 20px; }
+.teacher-option .role-arrow { color: var(--coral); }
+.confirm-role { min-width: 210px; padding: 0 24px; }
+
+@media (max-width: 760px) {
+  .role-options { grid-template-columns: 1fr; }
+  .role-option { min-height: 190px; }
+  .role-page { min-height: calc(100vh - 64px); }
+}

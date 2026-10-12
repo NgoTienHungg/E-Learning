@@ -1,0 +1,34 @@
+<main class="role-page">
+  <section class="role-content">
+    <p class="eyebrow">CHÀO MỪNG ĐẾN VỚI HỌC MỞ</p>
+    <h1>Bạn đến đây với vai trò nào?</h1>
+    <p class="muted">Chọn vai trò phù hợp để cá nhân hóa trải nghiệm học tập.</p>
+    @if (error) {
+      <p class="form-error" role="alert">{{ error }}</p>
+    }
+    <div class="role-options" role="radiogroup" aria-label="Chọn vai trò">
+      <label class="role-option" [class.selected]="selectedRole === 'USER'">
+        <input type="radio" name="role" value="USER" [checked]="selectedRole === 'USER'"
+          [disabled]="busy" (change)="selectedRole = 'USER'">
+        <span class="role-number">01</span>
+        <span class="role-icon student-icon" aria-hidden="true">↗</span>
+        <strong>Tôi là Học viên</strong>
+        <span class="role-subtitle">Khám phá khóa học và phát triển kỹ năng</span>
+        <span class="role-arrow" aria-hidden="true">→</span>
+      </label>
+      <label class="role-option teacher-option" [class.selected]="selectedRole === 'TEACHER'">
+        <input type="radio" name="role" value="TEACHER" [checked]="selectedRole === 'TEACHER'"
+          [disabled]="busy" (change)="selectedRole = 'TEACHER'">
+        <span class="role-number">02</span>
+        <span class="role-icon teacher-icon" aria-hidden="true">✳</span>
+        <strong>Tôi là Giảng viên</strong>
+        <span class="role-subtitle">Chia sẻ kiến thức và dẫn dắt lớp học</span>
+        <span class="role-arrow" aria-hidden="true">→</span>
+      </label>
+    </div>
+    <button class="button button-dark confirm-role" type="button" [disabled]="!selectedRole || busy"
+      (click)="confirmSelection()">
+      {{ busy ? 'Đang lưu vai trò...' : 'Xác nhận vai trò' }}
+    </button>
+  </section>
+</main>
