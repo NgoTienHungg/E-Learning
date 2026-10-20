@@ -21,4 +21,5 @@ public class LessonCreationRequest {
     private Integer duration;
     private Integer orderIndex;
     private Boolean isPreview;
+    private Boolean allowSeeking;
 }

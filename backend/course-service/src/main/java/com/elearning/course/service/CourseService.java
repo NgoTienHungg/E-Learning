@@ -55,6 +55,7 @@ public class CourseService extends GetListPageableService<Course, CourseResponse
 
         if (course.getIsFree() == null) course.setIsFree(false);
         if (course.getLevel() == null) course.setLevel(CourseLevel.BEGINNER);
+        if (course.getAllowSeeking() == null) course.setAllowSeeking(true);
 
         course = courseRepository.save(course);
         return courseMapper.toResponse(course);
@@ -91,9 +92,12 @@ public class CourseService extends GetListPageableService<Course, CourseResponse
         }
 
         if (status == PublishStatus.PUBLISHED) {
-            boolean hasLessons = course.getChapters().stream()
-                    .anyMatch(chapter -> !chapter.getLessons().isEmpty());
-            if (course.getChapters().isEmpty() || !hasLessons) {
+            if (course.getChapters() == null || course.getChapters().isEmpty()) {
+                throw new AppException(ErrorCode.CANNOT_PUBLISH_EMPTY_COURSE);
+            }
+            boolean hasEmptyChapter = course.getChapters().stream()
+                    .anyMatch(chapter -> chapter.getLessons() == null || chapter.getLessons().isEmpty());
+            if (hasEmptyChapter) {
                 throw new AppException(ErrorCode.CANNOT_PUBLISH_EMPTY_COURSE);
             }
         }

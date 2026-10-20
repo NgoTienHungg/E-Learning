@@ -18,4 +18,5 @@ public class LessonResponse {
     private Integer duration;
     private Integer orderIndex;
     private Boolean isPreview;
+    private Boolean allowSeeking;
 }

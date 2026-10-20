@@ -46,6 +46,12 @@ public class LessonService {
         if (lesson.getIsPreview() == null) lesson.setIsPreview(false);
         if (lesson.getType() == null) lesson.setType(LessonType.VIDEO);
 
+        // Mặc định ban đầu cờ của video sẽ ăn theo cờ của course chứa video đó
+        if (lesson.getAllowSeeking() == null) {
+            Boolean courseAllowSeeking = chapter.getCourse().getAllowSeeking();
+            lesson.setAllowSeeking(courseAllowSeeking != null ? courseAllowSeeking : true);
+        }
+
         lesson = lessonRepository.save(lesson);
         return lessonMapper.toResponse(lesson);
     }

@@ -46,4 +46,8 @@ public class Lesson {
     @Column(name = "is_preview", nullable = false)
     @Builder.Default
     private Boolean isPreview = false;
+
+    @Column(name = "allow_seeking", nullable = false)
+    @Builder.Default
+    private Boolean allowSeeking = true;
 }
