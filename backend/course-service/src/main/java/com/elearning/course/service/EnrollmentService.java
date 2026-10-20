@@ -1,0 +1,245 @@
+package com.elearning.course.service;
+
+import com.elearning.course.dto.response.ChapterProgressResponse;
+import com.elearning.course.dto.response.CourseProgressResponse;
+import com.elearning.course.dto.response.EnrollmentResponse;
+import com.elearning.course.dto.response.LearningProgressResponse;
+import com.elearning.course.entity.*;
+import com.elearning.course.enums.CompletionStatus;
+import com.elearning.course.enums.EnrollmentStatus;
+import com.elearning.course.enums.PublishStatus;
+import com.elearning.course.exception.AppException;
+import com.elearning.course.exception.ErrorCode;
+import com.elearning.course.mapper.EnrollmentMapper;
+import com.elearning.course.repository.*;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.LocalDateTime;
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+public class EnrollmentService {
+
+    private final EnrollmentRepository enrollmentRepository;
+    private final ChapterProgressRepository chapterProgressRepository;
+    private final LearningProgressRepository learningProgressRepository;
+    private final CourseRepository courseRepository;
+    private final LessonRepository lessonRepository;
+    private final EnrollmentMapper enrollmentMapper;
+
+    @Transactional
+    public EnrollmentResponse enrollCourse(String courseId, String studentId) {
+        Course course = courseRepository.findById(courseId)
+                .orElseThrow(() -> new AppException(ErrorCode.COURSE_NOT_FOUND));
+
+        if (course.getPublishStatus() != PublishStatus.PUBLISHED) {
+            throw new AppException(ErrorCode.COURSE_NOT_PUBLISHED);
+        }
+
+        if (enrollmentRepository.existsByStudentIdAndCourseId(studentId, courseId)) {
+            throw new AppException(ErrorCode.ALREADY_ENROLLED);
+        }
+
+        Enrollment enrollment = Enrollment.builder()
+                .studentId(studentId)
+                .course(course)
+                .progressPercentage(BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP))
+                .enrollmentStatus(EnrollmentStatus.ACTIVE)
+                .build();
+
+        enrollment = enrollmentRepository.save(enrollment);
+
+        // Khởi tạo trước ChapterProgress và LearningProgress cho học viên
+        if (course.getChapters() != null) {
+            for (Chapter chapter : course.getChapters()) {
+                ChapterProgress chapterProgress = ChapterProgress.builder()
+                        .enrollment(enrollment)
+                        .chapter(chapter)
+                        .progressPercentage(BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP))
+                        .isCompleted(false)
+                        .build();
+                chapterProgressRepository.save(chapterProgress);
+
+                if (chapter.getLessons() != null) {
+                    for (Lesson lesson : chapter.getLessons()) {
+                        LearningProgress learningProgress = LearningProgress.builder()
+                                .enrollment(enrollment)
+                                .lesson(lesson)
+                                .completionStatus(CompletionStatus.IN_PROGRESS)
+                                .build();
+                        learningProgressRepository.save(learningProgress);
+                    }
+                }
+            }
+        }
+
+        return enrollmentMapper.toResponse(enrollment);
+    }
+
+    public Page<EnrollmentResponse> getMyEnrollments(String studentId, Pageable pageable) {
+        return enrollmentRepository.findByStudentId(studentId, pageable)
+                .map(enrollmentMapper::toResponse);
+    }
+
+    @Transactional(readOnly = true)
+    public CourseProgressResponse getCourseProgress(String courseId, String studentId) {
+        Enrollment enrollment = enrollmentRepository.findByStudentIdAndCourseId(studentId, courseId)
+                .orElseThrow(() -> new AppException(ErrorCode.NOT_ENROLLED));
+
+        Course course = enrollment.getCourse();
+
+        List<ChapterProgress> chapterProgressList = chapterProgressRepository.findByEnrollmentId(enrollment.getId());
+        Map<String, ChapterProgress> chapterProgressMap = chapterProgressList.stream()
+                .collect(Collectors.toMap(cp -> cp.getChapter().getId(), Function.identity(), (a, b) -> a));
+
+        List<LearningProgress> learningProgressList = learningProgressRepository.findByEnrollmentId(enrollment.getId());
+        Map<String, LearningProgress> learningProgressMap = learningProgressList.stream()
+                .collect(Collectors.toMap(lp -> lp.getLesson().getId(), Function.identity(), (a, b) -> a));
+
+        List<ChapterProgressResponse> chapterResponses = new ArrayList<>();
+        if (course.getChapters() != null) {
+            for (Chapter chapter : course.getChapters()) {
+                ChapterProgress cp = chapterProgressMap.get(chapter.getId());
+
+                List<LearningProgressResponse> lessonResponses = new ArrayList<>();
+                if (chapter.getLessons() != null) {
+                    for (Lesson lesson : chapter.getLessons()) {
+                        LearningProgress lp = learningProgressMap.get(lesson.getId());
+
+                        lessonResponses.add(LearningProgressResponse.builder()
+                                .id(lp != null ? lp.getId() : null)
+                                .lessonId(lesson.getId())
+                                .lessonTitle(lesson.getTitle())
+                                .orderIndex(lesson.getOrderIndex())
+                                .type(lesson.getType())
+                                .videoUrl(lesson.getVideoUrl())
+                                .documentUrl(lesson.getDocumentUrl())
+                                .duration(lesson.getDuration())
+                                .isPreview(lesson.getIsPreview())
+                                .allowSeeking(lesson.getAllowSeeking())
+                                .completionStatus(lp != null ? lp.getCompletionStatus() : CompletionStatus.IN_PROGRESS)
+                                .completedAt(lp != null ? lp.getCompletedAt() : null)
+                                .build());
+                    }
+                }
+
+                chapterResponses.add(ChapterProgressResponse.builder()
+                        .id(cp != null ? cp.getId() : null)
+                        .chapterId(chapter.getId())
+                        .chapterTitle(chapter.getTitle())
+                        .orderIndex(chapter.getOrderIndex())
+                        .progressPercentage(cp != null ? cp.getProgressPercentage() : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP))
+                        .isCompleted(cp != null ? cp.getIsCompleted() : false)
+                        .updatedAt(cp != null ? cp.getUpdatedAt() : null)
+                        .lessons(lessonResponses)
+                        .build());
+            }
+        }
+
+        return CourseProgressResponse.builder()
+                .enrollmentId(enrollment.getId())
+                .studentId(studentId)
+                .courseId(course.getId())
+                .courseTitle(course.getTitle())
+                .allowSeeking(course.getAllowSeeking())
+                .progressPercentage(enrollment.getProgressPercentage())
+                .enrollmentStatus(enrollment.getEnrollmentStatus())
+                .enrolledAt(enrollment.getEnrolledAt())
+                .updatedAt(enrollment.getUpdatedAt())
+                .chapters(chapterResponses)
+                .build();
+    }
+
+    @Transactional
+    public CourseProgressResponse completeLesson(String lessonId, String studentId) {
+        Lesson lesson = lessonRepository.findById(lessonId)
+                .orElseThrow(() -> new AppException(ErrorCode.LESSON_NOT_FOUND));
+
+        Chapter chapter = lesson.getChapter();
+        Course course = chapter.getCourse();
+
+        Enrollment enrollment = enrollmentRepository.findByStudentIdAndCourseId(studentId, course.getId())
+                .orElseThrow(() -> new AppException(ErrorCode.NOT_ENROLLED));
+
+        // 1. Cập nhật LearningProgress cho bài học
+        LearningProgress learningProgress = learningProgressRepository
+                .findByEnrollmentIdAndLessonId(enrollment.getId(), lesson.getId())
+                .orElseGet(() -> LearningProgress.builder()
+                        .enrollment(enrollment)
+                        .lesson(lesson)
+                        .build());
+
+        learningProgress.setCompletionStatus(CompletionStatus.COMPLETED);
+        learningProgress.setCompletedAt(LocalDateTime.now());
+        learningProgressRepository.save(learningProgress);
+
+        // 2. Tính lại % tiến độ của Chapter (Mỗi chapter chia đều cho các lesson trong chapter đó)
+        int totalLessonsInChapter = chapter.getLessons() != null ? chapter.getLessons().size() : 0;
+        long completedLessonsInChapter = learningProgressRepository
+                .countByEnrollmentIdAndLessonChapterIdAndCompletionStatus(
+                        enrollment.getId(), chapter.getId(), CompletionStatus.COMPLETED);
+
+        BigDecimal chapterProgressPercentage = BigDecimal.ZERO;
+        if (totalLessonsInChapter > 0) {
+            chapterProgressPercentage = BigDecimal.valueOf((completedLessonsInChapter * 100.0) / totalLessonsInChapter)
+                    .setScale(2, RoundingMode.HALF_UP);
+        }
+
+        boolean isChapterCompleted = chapterProgressPercentage.compareTo(BigDecimal.valueOf(100)) >= 0;
+        if (isChapterCompleted) {
+            chapterProgressPercentage = BigDecimal.valueOf(100).setScale(2, RoundingMode.HALF_UP);
+        }
+
+        ChapterProgress chapterProgress = chapterProgressRepository
+                .findByEnrollmentIdAndChapterId(enrollment.getId(), chapter.getId())
+                .orElseGet(() -> ChapterProgress.builder()
+                        .enrollment(enrollment)
+                        .chapter(chapter)
+                        .build());
+
+        chapterProgress.setProgressPercentage(chapterProgressPercentage);
+        chapterProgress.setIsCompleted(isChapterCompleted);
+        chapterProgressRepository.save(chapterProgress);
+
+        // 3. Tính lại % tiến độ của Course (Course chia đều cho các chapter)
+        List<Chapter> chapters = course.getChapters();
+        int totalChapters = chapters != null ? chapters.size() : 0;
+
+        BigDecimal totalChapterProgressSum = BigDecimal.ZERO;
+        if (totalChapters > 0) {
+            List<ChapterProgress> allChapterProgresses = chapterProgressRepository.findByEnrollmentId(enrollment.getId());
+            Map<String, BigDecimal> progressMap = allChapterProgresses.stream()
+                    .collect(Collectors.toMap(cp -> cp.getChapter().getId(), ChapterProgress::getProgressPercentage, (a, b) -> a));
+
+            for (Chapter ch : chapters) {
+                BigDecimal p = progressMap.getOrDefault(ch.getId(), BigDecimal.ZERO);
+                totalChapterProgressSum = totalChapterProgressSum.add(p);
+            }
+        }
+
+        BigDecimal courseProgressPercentage = BigDecimal.ZERO;
+        if (totalChapters > 0) {
+            courseProgressPercentage = totalChapterProgressSum.divide(BigDecimal.valueOf(totalChapters), 2, RoundingMode.HALF_UP);
+        }
+
+        if (courseProgressPercentage.compareTo(BigDecimal.valueOf(100)) >= 0) {
+            courseProgressPercentage = BigDecimal.valueOf(100).setScale(2, RoundingMode.HALF_UP);
+            enrollment.setEnrollmentStatus(EnrollmentStatus.COMPLETED);
+        }
+
+        enrollment.setProgressPercentage(courseProgressPercentage);
+        enrollmentRepository.save(enrollment);
+
+        // Trả về toàn bộ cây tiến độ mới nhất
+        return getCourseProgress(course.getId(), studentId);
+    }
+}

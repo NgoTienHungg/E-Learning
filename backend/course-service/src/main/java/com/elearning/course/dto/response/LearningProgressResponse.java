@@ -1,0 +1,27 @@
+package com.elearning.course.dto.response;
+
+import com.elearning.course.enums.CompletionStatus;
+import com.elearning.course.enums.LessonType;
+import lombok.*;
+
+import java.time.LocalDateTime;
+
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class LearningProgressResponse {
+    private String id;
+    private String lessonId;
+    private String lessonTitle;
+    private Integer orderIndex;
+    private LessonType type;
+    private String videoUrl;
+    private String documentUrl;
+    private Integer duration;
+    private Boolean isPreview;
+    private Boolean allowSeeking;
+    private CompletionStatus completionStatus;
+    private LocalDateTime completedAt;
+}

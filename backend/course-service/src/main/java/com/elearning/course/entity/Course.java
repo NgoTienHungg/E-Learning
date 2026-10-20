@@ -58,6 +58,10 @@ public class Course {
     @Builder.Default
     private BigDecimal price = BigDecimal.ZERO;
 
+    @Column(name = "allow_seeking", nullable = false)
+    @Builder.Default
+    private Boolean allowSeeking = true;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "publish_status", length = 20)
     @Builder.Default

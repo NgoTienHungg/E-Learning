@@ -21,4 +21,5 @@ public class CourseCreationRequest {
     private List<String> tags;
     private Boolean isFree;
     private BigDecimal price;
+    private Boolean allowSeeking;
 }

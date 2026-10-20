@@ -24,5 +24,6 @@ public class CourseResponse {
     private List<String> tags;
     private Boolean isFree;
     private BigDecimal price;
+    private Boolean allowSeeking;
     private PublishStatus publishStatus;
 }

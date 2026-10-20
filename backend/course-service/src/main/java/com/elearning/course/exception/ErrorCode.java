@@ -11,7 +11,12 @@ public enum ErrorCode {
     UNAUTHORIZED_ACTION(403, "You do not have permission to perform this action"),
     ALREADY_REVIEWED(400, "You have already reviewed this course"),
     INVALID_DATA(400, "Invalid data provided"),
-    CANNOT_PUBLISH_EMPTY_COURSE(400, "Course must have at least one chapter and lesson to be published");
+    CANNOT_PUBLISH_EMPTY_COURSE(400, "Course must have at least one chapter and all chapters must contain at least one lesson to be published"),
+    ENROLLMENT_NOT_FOUND(404, "Enrollment not found"),
+    ALREADY_ENROLLED(400, "Student is already enrolled in this course"),
+    NOT_ENROLLED(403, "Student is not enrolled in this course"),
+    COURSE_NOT_PUBLISHED(400, "Cannot enroll in a course that is not published"),
+    LESSON_NOT_IN_COURSE(400, "Lesson does not belong to the enrolled course");
 
     private final int code;
     private final String message;
