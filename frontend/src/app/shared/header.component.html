@@ -1,11 +1,17 @@
 <header class="site-header">
   <a class="brand" routerLink="/courses"><img class="brand-mark" src="/assets/images/logo.png" alt="Học Mở"></a>
   <nav class="main-nav" aria-label="Điều hướng chính">
-    <a routerLink="/courses" routerLinkActive="active">Khóa học</a>
-    <a routerLink="/courses">Tìm kiếm</a>
-    <a routerLink="/courses">Dành cho bạn</a>
     @if (auth.getRole() === 'ADMIN') {
-      <a class="admin-users-link" routerLink="/admin/users" routerLinkActive="active">Danh sách người dùng</a>
+      <a routerLink="/admin/dashboard" routerLinkActive="active">Tổng quan</a>
+      <a class="admin-users-link" routerLink="/admin/users" routerLinkActive="active">Người dùng</a>
+      <a routerLink="/courses" routerLinkActive="active">Khóa học</a>
+    } @else if (auth.getRole() === 'TEACHER') {
+      <a routerLink="/teacher/dashboard" routerLinkActive="active">Khóa học của tôi</a>
+      <a routerLink="/courses">Xem khóa học</a>
+    } @else {
+      <a routerLink="/courses" routerLinkActive="active">Khóa học</a>
+      <a routerLink="/courses">Tìm kiếm</a>
+      <a routerLink="/courses">Dành cho bạn</a>
     }
   </nav>
   @if (auth.isAuthenticated()) {

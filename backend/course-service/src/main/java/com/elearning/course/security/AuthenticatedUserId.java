@@ -1,6 +1,8 @@
 package com.elearning.course.security;
 
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 public final class AuthenticatedUserId {
 
@@ -9,12 +11,12 @@ public final class AuthenticatedUserId {
 
     public static String from(Jwt jwt) {
         if (jwt == null) {
-            return null;
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authentication is required");
         }
         String userId = jwt.getClaimAsString("userId");
-        if (userId != null && !userId.isBlank()) {
-            return userId;
+        if (userId == null || userId.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authenticated user id is missing");
         }
-        return jwt.getSubject();
+        return userId;
     }
 }

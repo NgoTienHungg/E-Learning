@@ -11,6 +11,8 @@ import io.minio.RemoveObjectArgs;
 import io.minio.errors.MinioException;
 import io.minio.http.Method;
 import lombok.extern.slf4j.Slf4j;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -169,6 +171,9 @@ public class MinioAvatarStorageService {
         }
     }
 
-    public record StoredAvatar(String objectName) {
+    @Getter
+    @AllArgsConstructor
+    public static class StoredAvatar {
+        private final String objectName;
     }
 }

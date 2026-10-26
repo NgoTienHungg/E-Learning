@@ -4,15 +4,15 @@ server:
 spring:
   config:
     import:
-      - optional:file:./backend/auth-service/.env[.properties]
-      - optional:file:../auth-service/.env[.properties]
+      - optional:file:./backend/.env[.properties]
+      - optional:file:../.env[.properties]
       - optional:file:./.env[.properties]
   application:
     name: course-service
   datasource:
-    url: jdbc:mysql://localhost:3306/course_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
-    username: root
-    password: 123456
+    url: ${COURSE_DB_URL:jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/course_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&createDatabaseIfNotExist=true}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD}
     driver-class-name: com.mysql.cj.jdbc.Driver
   jpa:
     hibernate:
@@ -22,6 +22,21 @@ spring:
       hibernate:
         format_sql: true
         dialect: org.hibernate.dialect.MySQLDialect
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9091,localhost:9092,localhost:9093}
+    topic:
+      partitions: ${KAFKA_TOPIC_PARTITIONS:3}
+      replication-factor: ${KAFKA_TOPIC_REPLICATION_FACTOR:3}
+    listener:
+      concurrency: ${KAFKA_LISTENER_CONCURRENCY:3}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+    consumer:
+      group-id: course-service-order-saga
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
 
 jwt:
   signerKey: ${JWT_SIGNER_KEY}
@@ -32,3 +47,7 @@ eureka:
       defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka/}
   instance:
     prefer-ip-address: true
+
+payment:
+  order-saga-command-topic: ${ORDER_SAGA_COMMAND_TOPIC:order-saga-command-topic}
+  order-saga-event-topic: ${ORDER_SAGA_EVENT_TOPIC:order-saga-event-topic}

@@ -16,6 +16,7 @@ public enum ErrorCode {
     ALREADY_ENROLLED(400, "Student is already enrolled in this course"),
     NOT_ENROLLED(403, "Student is not enrolled in this course"),
     COURSE_NOT_PUBLISHED(400, "Cannot enroll in a course that is not published"),
+    PAYMENT_REQUIRED(402, "Paid courses must be purchased through the payment service"),
     LESSON_NOT_IN_COURSE(400, "Lesson does not belong to the enrolled course");
 
     private final int code;

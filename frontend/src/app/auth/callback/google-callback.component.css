@@ -1,3 +1,23 @@
-.callback-page { min-height: 70vh; display: grid; place-content: center; justify-items: center; color: #637170; font-size: 13px; }
-.loader { width: 30px; height: 30px; border: 2px solid #dce8df; border-top-color: var(--leaf); border-radius: 50%; animation: spin .8s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
+.callback-page {
+  min-height: 70vh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  color: #637170;
+  font-size: 13px;
+}
+
+.loader {
+  width: 30px;
+  height: 30px;
+  border: 2px solid #dce8df;
+  border-top-color: var(--leaf);
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

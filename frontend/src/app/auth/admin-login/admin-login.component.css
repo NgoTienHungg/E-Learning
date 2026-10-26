@@ -1,28 +1,152 @@
-.admin-page { min-height: 100vh; display: grid; grid-template-columns: minmax(370px, .9fr) 1.1fr; background: #fbfaf6; }
-.admin-panel { width: min(420px, calc(100% - 56px)); margin: auto; padding: 45px 0; }
-.admin-panel .brand { margin-bottom: 76px; }
-.admin-panel h1 { font-size: 32px; margin: 0 0 7px; }
-.admin-panel .muted { margin: 0 0 34px; }
-.form-stack { display: grid; gap: 19px; }
-.form-stack label { display: grid; gap: 8px; font-size: 12px; font-weight: 700; }
-.form-stack input { width: 100%; height: 48px; padding: 0 13px; border: 1px solid #dfe2dc; border-radius: 4px; background: white; outline: none; }
-.form-stack input:focus { border-color: var(--leaf); box-shadow: 0 0 0 3px #217a6618; }
-.text-link { display: inline-block; margin-top: 24px; color: var(--leaf); font-size: 12px; font-weight: 700; }
-.admin-aside { background: #214f49; color: #f4f3eb; padding: 12% 12%; display: flex; flex-direction: column; justify-content: center; position: relative; overflow: hidden; }
-.admin-aside::after { content: ""; position: absolute; width: 420px; height: 420px; border: 1px solid #ffffff22; border-radius: 50%; right: -130px; bottom: -150px; box-shadow: 0 0 0 45px #ffffff09, 0 0 0 90px #ffffff06; }
-.aside-orbit { font-size: 11px; letter-spacing: 2px; color: #b5d4c5; }
-.aside-orbit span { color: #ef997b; padding: 0 9px; }
-.admin-aside h2 { font-size: clamp(30px, 4vw, 52px); line-height: 1.2; margin: 42px 0 14px; }
-.admin-aside p { max-width: 355px; font-size: 14px; line-height: 1.8; color: #c1d2ca; }
-.aside-footer { position: absolute; bottom: 36px; font-size: 9px; letter-spacing: 1.6px; color: #c1d2ca; }
-.aside-footer span { color: #ef997b; padding: 0 8px; }
+.admin-page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(370px, .9fr) 1.1fr;
+  background: #fbfaf6;
+}
+
+.admin-panel {
+  width: min(420px, calc(100% - 56px));
+  margin: auto;
+  padding: 45px 0;
+}
+
+.admin-panel .brand {
+  margin-bottom: 76px;
+}
+
+.admin-panel h1 {
+  font-size: 32px;
+  margin: 0 0 7px;
+}
+
+.admin-panel .muted {
+  margin: 0 0 34px;
+}
+
+.form-stack {
+  display: grid;
+  gap: 19px;
+}
+
+.form-stack label {
+  display: grid;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.form-stack input {
+  width: 100%;
+  height: 48px;
+  padding: 0 13px;
+  border: 1px solid #dfe2dc;
+  border-radius: 4px;
+  background: white;
+  outline: none;
+}
+
+.form-stack input:focus {
+  border-color: var(--leaf);
+  box-shadow: 0 0 0 3px #217a6618;
+}
+
+.text-link {
+  display: inline-block;
+  margin-top: 24px;
+  color: var(--leaf);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.admin-aside {
+  background: #214f49;
+  color: #f4f3eb;
+  padding: 12% 12%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.admin-aside::after {
+  content: "";
+  position: absolute;
+  width: 420px;
+  height: 420px;
+  border: 1px solid #ffffff22;
+  border-radius: 50%;
+  right: -130px;
+  bottom: -150px;
+  box-shadow: 0 0 0 45px #ffffff09, 0 0 0 90px #ffffff06;
+}
+
+.aside-orbit {
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #b5d4c5;
+}
+
+.aside-orbit span {
+  color: #ef997b;
+  padding: 0 9px;
+}
+
+.admin-aside h2 {
+  font-size: clamp(30px, 4vw, 52px);
+  line-height: 1.2;
+  margin: 42px 0 14px;
+}
+
+.admin-aside p {
+  max-width: 355px;
+  font-size: 14px;
+  line-height: 1.8;
+  color: #c1d2ca;
+}
+
+.aside-footer {
+  position: absolute;
+  bottom: 36px;
+  font-size: 9px;
+  letter-spacing: 1.6px;
+  color: #c1d2ca;
+}
+
+.aside-footer span {
+  color: #ef997b;
+  padding: 0 8px;
+}
 
 @media (max-width: 760px) {
-  .admin-page { grid-template-columns: 1fr; }
-  .admin-panel { padding: 34px 0 46px; }
-  .admin-panel .brand { margin-bottom: 55px; }
-  .admin-aside { min-height: 240px; padding: 40px 9%; }
-  .admin-aside h2 { margin: 23px 0 8px; font-size: 31px; }
-  .admin-aside p { font-size: 12px; }
-  .aside-footer { bottom: 15px; }
+  .admin-page {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-panel {
+    padding: 34px 0 46px;
+  }
+
+  .admin-panel .brand {
+    margin-bottom: 55px;
+  }
+
+  .admin-aside {
+    min-height: 240px;
+    padding: 40px 9%;
+  }
+
+  .admin-aside h2 {
+    margin: 23px 0 8px;
+    font-size: 31px;
+  }
+
+  .admin-aside p {
+    font-size: 12px;
+  }
+
+  .aside-footer {
+    bottom: 15px;
+  }
 }

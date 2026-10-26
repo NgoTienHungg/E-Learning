@@ -17,6 +17,7 @@ public class EnrollmentResponse {
     private String courseId;
     private String courseTitle;
     private String courseThumbnailUrl;
+    private String activationCode;
     private BigDecimal progressPercentage;
     private EnrollmentStatus enrollmentStatus;
     private LocalDateTime enrolledAt;

@@ -73,12 +73,12 @@ public class UserService {
         MinioAvatarStorageService.StoredAvatar uploaded = avatarStorageService.upload(userId, file);
 
         try {
-            user.setAvatarUrl(uploaded.objectName());
+            user.setAvatarUrl(uploaded.getObjectName());
             User savedUser = userRepository.saveAndFlush(user);
             avatarStorageService.deleteIfOwnedAvatar(userId, previousAvatar);
             return toResponse(savedUser);
         } catch (RuntimeException exception) {
-            avatarStorageService.deleteIfOwnedAvatar(userId, uploaded.objectName());
+            avatarStorageService.deleteIfOwnedAvatar(userId, uploaded.getObjectName());
             throw exception;
         }
     }

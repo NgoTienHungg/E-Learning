@@ -1,35 +1,225 @@
-.public-login { min-height: calc(100vh - 76px); display: grid; grid-template-columns: 1.08fr .92fr; }
-.login-copy { padding: 9vh 9% 50px 12%; overflow: hidden; position: relative; background: #eef0e8; }
-.login-copy h1 { font-size: clamp(38px, 4.5vw, 62px); line-height: 1.12; margin: 0; }
-.login-description { max-width: 430px; color: #66737a; line-height: 1.8; font-size: 14px; margin-top: 22px; }
-.learning-art { height: 250px; position: relative; margin: 38px 8% 0 0; border-radius: 4px; background-color: #dce7dc; background-image: radial-gradient(#879f8f 1px, transparent 1px); background-size: 19px 19px; overflow: hidden; }
-.art-sun { position: absolute; width: 146px; aspect-ratio: 1; border-radius: 50%; background: #e8b37c; right: 14%; top: -32px; }
-.art-book { width: 155px; height: 190px; position: absolute; bottom: -12px; padding: 20px 18px; display: flex; flex-direction: column; justify-content: space-between; color: white; font-size: 10px; font-weight: 700; letter-spacing: 1px; box-shadow: 10px 13px 20px #172a3520; }
-.art-book b { font: 700 38px Manrope, sans-serif; }
-.book-one { background: #d97759; left: 20%; transform: rotate(-9deg); }
-.book-two { background: #284a4a; left: 45%; bottom: -2px; transform: rotate(7deg); }
-.art-caption { position: absolute; right: 16px; top: 18px; writing-mode: vertical-rl; font-size: 8px; color: #64796c; letter-spacing: 1.1px; }
-.login-form-wrap { padding: 50px 10%; display: grid; place-items: center; background: #fbfaf6; }
-.login-form { width: min(100%, 370px); }
-.small-mark { width: 160px; height: auto; display: block; object-fit: contain; margin-bottom: 46px; }
-.login-form .eyebrow { margin-bottom: 12px; }
-.login-form h2 { font-size: 27px; margin: 0 0 8px; }
-.google-button { width: 100%; min-height: 54px; margin-top: 32px; padding: 0 16px; background: white; border: 1px solid #dfe2df; border-radius: 5px; display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 700; font-size: 13px; cursor: pointer; transition: border-color .2s, background-color .2s, box-shadow .2s; }
-.google-button:hover { border-color: #c6d0ca; background: #fff; box-shadow: 0 3px 12px #172a3510; }
-.google-button:focus-visible { outline: 3px solid #217a6640; outline-offset: 2px; }
-.google-logo { width: 20px; height: 20px; display: block; object-fit: contain; flex: 0 0 20px; }
-.form-divider { display: flex; align-items: center; gap: 12px; margin: 26px 0 15px; color: #9aa2a4; font-size: 10px; }
-.form-divider::before, .form-divider::after { content: ""; height: 1px; flex: 1; background: #e7e8e3; }
-.login-note { font-size: 11px; color: #8c9495; line-height: 1.7; text-align: center; }
-.admin-link { display: block; text-align: center; margin-top: 44px; font-size: 12px; font-weight: 700; color: var(--leaf); }
-.admin-link span { margin-left: 4px; }
+.public-login {
+  min-height: calc(100vh - 76px);
+  display: grid;
+  grid-template-columns: 1.08fr .92fr;
+}
+
+.login-copy {
+  padding: 9vh 9% 50px 12%;
+  overflow: hidden;
+  position: relative;
+  background: #eef0e8;
+}
+
+.login-copy h1 {
+  font-size: clamp(38px, 4.5vw, 62px);
+  line-height: 1.12;
+  margin: 0;
+}
+
+.login-description {
+  max-width: 430px;
+  color: #66737a;
+  line-height: 1.8;
+  font-size: 14px;
+  margin-top: 22px;
+}
+
+.learning-art {
+  height: 250px;
+  position: relative;
+  margin: 38px 8% 0 0;
+  border-radius: 4px;
+  background-color: #dce7dc;
+  background-image: radial-gradient(#879f8f 1px, transparent 1px);
+  background-size: 19px 19px;
+  overflow: hidden;
+}
+
+.art-sun {
+  position: absolute;
+  width: 146px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #e8b37c;
+  right: 14%;
+  top: -32px;
+}
+
+.art-book {
+  width: 155px;
+  height: 190px;
+  position: absolute;
+  bottom: -12px;
+  padding: 20px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  box-shadow: 10px 13px 20px #172a3520;
+}
+
+.art-book b {
+  font: 700 38px Roboto, Arial, sans-serif;
+}
+
+.book-one {
+  background: #d97759;
+  left: 20%;
+  transform: rotate(-9deg);
+}
+
+.book-two {
+  background: #284a4a;
+  left: 45%;
+  bottom: -2px;
+  transform: rotate(7deg);
+}
+
+.art-caption {
+  position: absolute;
+  right: 16px;
+  top: 18px;
+  writing-mode: vertical-rl;
+  font-size: 8px;
+  color: #64796c;
+  letter-spacing: 1.1px;
+}
+
+.login-form-wrap {
+  padding: 50px 10%;
+  display: grid;
+  place-items: center;
+  background: #fbfaf6;
+}
+
+.login-form {
+  width: min(100%, 370px);
+}
+
+.small-mark {
+  width: 160px;
+  height: auto;
+  display: block;
+  object-fit: contain;
+  margin-bottom: 46px;
+}
+
+.login-form .eyebrow {
+  margin-bottom: 12px;
+}
+
+.login-form h2 {
+  font-size: 27px;
+  margin: 0 0 8px;
+}
+
+.google-button {
+  width: 100%;
+  min-height: 54px;
+  margin-top: 32px;
+  padding: 0 16px;
+  background: white;
+  border: 1px solid #dfe2df;
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color .2s, background-color .2s, box-shadow .2s;
+}
+
+.google-button:hover {
+  border-color: #c6d0ca;
+  background: #fff;
+  box-shadow: 0 3px 12px #172a3510;
+}
+
+.google-button:focus-visible {
+  outline: 3px solid #217a6640;
+  outline-offset: 2px;
+}
+
+.google-logo {
+  width: 20px;
+  height: 20px;
+  display: block;
+  object-fit: contain;
+  flex: 0 0 20px;
+}
+
+.form-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 26px 0 15px;
+  color: #9aa2a4;
+  font-size: 10px;
+}
+
+.form-divider::before,
+.form-divider::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: #e7e8e3;
+}
+
+.login-note {
+  font-size: 11px;
+  color: #8c9495;
+  line-height: 1.7;
+  text-align: center;
+}
+
+.admin-link {
+  display: block;
+  text-align: center;
+  margin-top: 44px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--leaf);
+}
+
+.admin-link span {
+  margin-left: 4px;
+}
 
 @media (max-width: 760px) {
-  .public-login { min-height: calc(100vh - 64px); grid-template-columns: 1fr; }
-  .login-copy { padding: 55px 8% 35px; }
-  .login-copy h1 { font-size: 42px; }
-  .learning-art { height: 190px; margin: 28px 0 0; }
-  .art-book { height: 155px; width: 125px; }
-  .login-form-wrap { padding: 54px 8%; }
-  .small-mark { margin-bottom: 28px; }
+  .public-login {
+    min-height: calc(100vh - 64px);
+    grid-template-columns: 1fr;
+  }
+
+  .login-copy {
+    padding: 55px 8% 35px;
+  }
+
+  .login-copy h1 {
+    font-size: 42px;
+  }
+
+  .learning-art {
+    height: 190px;
+    margin: 28px 0 0;
+  }
+
+  .art-book {
+    height: 155px;
+    width: 125px;
+  }
+
+  .login-form-wrap {
+    padding: 54px 8%;
+  }
+
+  .small-mark {
+    margin-bottom: 28px;
+  }
 }
