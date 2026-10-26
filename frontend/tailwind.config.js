@@ -9,8 +9,8 @@ module.exports = {
         paper: "#f7f6f0"
       },
       fontFamily: {
-        sans: ["DM Sans", "sans-serif"],
-        display: ["Manrope", "sans-serif"]
+        sans: ["Roboto", "Arial", "sans-serif"],
+        display: ["Roboto", "Arial", "sans-serif"]
       }
     }
   },

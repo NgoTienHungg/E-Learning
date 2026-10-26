@@ -17,6 +17,11 @@ export interface AuthResult {
 
 export type UserRole = 'ADMIN' | 'TEACHER' | 'STUDENT' | 'USER';
 
+interface JwtClaims {
+  scope?: unknown;
+  userId?: unknown;
+}
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
@@ -91,21 +96,17 @@ export class AuthService {
   }
 
   getRole(): UserRole | null {
-    const token = localStorage.getItem('accessToken');
-    const payload = token?.split('.')[1];
-    if (!payload) return null;
+    const scope = this.getClaims()?.scope;
+    if (typeof scope !== 'string' || !scope.startsWith('ROLE_')) return null;
 
-    try {
-      const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
-      const claims = JSON.parse(atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, '='))) as { scope?: unknown };
-      if (typeof claims.scope !== 'string' || !claims.scope.startsWith('ROLE_')) return null;
+    const role = scope.slice('ROLE_'.length);
+    const roles: UserRole[] = ['ADMIN', 'TEACHER', 'STUDENT', 'USER'];
+    return roles.find(knownRole => knownRole === role) ?? null;
+  }
 
-      const role = claims.scope.slice('ROLE_'.length);
-      const roles: UserRole[] = ['ADMIN', 'TEACHER', 'STUDENT', 'USER'];
-      return roles.find(knownRole => knownRole === role) ?? null;
-    } catch {
-      return null;
-    }
+  getUserId(): string | null {
+    const userId = this.getClaims()?.userId;
+    return typeof userId === 'string' && userId.length > 0 ? userId : null;
   }
 
   getHomeRoute(): string | null {
@@ -116,9 +117,21 @@ export class AuthService {
         return '/teacher/dashboard';
       case 'STUDENT':
       case 'USER':
-        return '/user/courses';
+        return '/courses';
       default:
         return null;
+    }
+  }
+
+  private getClaims(): JwtClaims | null {
+    const payload = localStorage.getItem('accessToken')?.split('.')[1];
+    if (!payload) return null;
+
+    try {
+      const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+      return JSON.parse(atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, '='))) as JwtClaims;
+    } catch {
+      return null;
     }
   }
 }

@@ -1,0 +1,67 @@
+<main class="users-page">
+  <section class="users-heading">
+    <div>
+      <p class="eyebrow">QUẢN TRỊ HỆ THỐNG</p>
+      <h1>Danh sách người dùng</h1>
+      <p class="muted">Xem tài khoản và vai trò của người dùng trong hệ thống.</p>
+    </div>
+    <div class="user-count">
+      <strong>{{ totalItems }}</strong>
+      <span>Tài khoản</span>
+    </div>
+  </section>
+
+  <section class="users-panel" aria-label="Danh sách tài khoản">
+    @if (loading) {
+      <p class="table-state">Đang tải danh sách...</p>
+    } @else if (error) {
+      <div class="table-state error-state">
+        <p>{{ error }}</p>
+        <button class="retry-button" type="button" (click)="loadUsers()">Thử lại</button>
+      </div>
+    } @else if (!users.length) {
+      <p class="table-state">Chưa có tài khoản người dùng.</p>
+    } @else {
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Người dùng</th>
+              <th>Email</th>
+              <th>Vai trò</th>
+              <th>Trạng thái</th>
+              <th>Ngày tham gia</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (user of users; track user.id) {
+              <tr>
+                <td>
+                  <div class="person-cell">
+                    <span>{{ user.fullName }}</span>
+                  </div>
+                </td>
+                <td>{{ user.username }}</td>
+                <td><span class="role-badge">{{ displayRole(user.role) }}</span></td>
+                <td>
+                  <span class="status-badge" [class.inactive]="user.accountStatus !== 'ACTIVE'">
+                    {{ user.accountStatus || 'Không rõ' }}
+                  </span>
+                </td>
+                <td>{{ user.createdAt ? (user.createdAt | date:'dd/MM/yyyy') : '—' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="pagination">
+        <span>Trang {{ page + 1 }} / {{ totalPages }}</span>
+        <div>
+          <button type="button" [disabled]="page === 0 || loading" (click)="changePage(page - 1)">Trước</button>
+          <button type="button" [disabled]="page + 1 >= totalPages || loading" (click)="changePage(page + 1)">Sau</button>
+        </div>
+      </footer>
+    }
+  </section>
+</main>

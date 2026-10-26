@@ -1,0 +1,69 @@
+server:
+  port: 8084
+
+spring:
+  config:
+    import:
+      - optional:file:./backend/.env[.properties]
+      - optional:file:../.env[.properties]
+      - optional:file:./.env[.properties]
+  application:
+    name: payment-service
+  datasource:
+    url: ${PAYMENT_DB_URL:jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/db_payment?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&createDatabaseIfNotExist=true}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9091,localhost:9092,localhost:9093}
+    topic:
+      partitions: ${KAFKA_TOPIC_PARTITIONS:3}
+      replication-factor: ${KAFKA_TOPIC_REPLICATION_FACTOR:3}
+    listener:
+      concurrency: ${KAFKA_LISTENER_CONCURRENCY:3}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: -1     # acks: 0 (không chờ phản hồi kafka), 1 (chỉ cần leader thành công), -1 (cả leader lẫn follower phải thành công)
+      retries: 1
+      properties:
+        enable.idempotence: true
+        max.in.flight.requests.per.connection: 5
+    consumer:
+      group-id: payment-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+
+jwt:
+  signerKey: ${JWT_SIGNER_KEY}
+
+payment:
+  frontend-result-url: ${PAYMENT_RESULT_URL:http://localhost:4200/payment/result}
+  order-saga-command-topic: ${ORDER_SAGA_COMMAND_TOPIC:order-saga-command-topic}
+  order-saga-event-topic: ${ORDER_SAGA_EVENT_TOPIC:order-saga-event-topic}
+  outbox:
+    poll-interval-ms: ${OUTBOX_POLL_INTERVAL_MS:1000}
+
+vnpay:
+  url: ${VNPAY_URL:https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}
+  tmn-code: ${VNPAY_TMN_CODE:}
+  hash-secret: ${VNPAY_HASH_SECRET:}
+  return-url: ${VNPAY_RETURN_URL:http://localhost:8084/api/v1/payments/vnpay/return}
+  version: "2.1.0"
+  command: pay
+  order-type: other

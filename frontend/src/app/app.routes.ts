@@ -3,11 +3,11 @@ import { AdminLoginComponent } from './auth/admin-login/admin-login.component';
 import { GoogleCallbackComponent } from './auth/callback/google-callback.component';
 import { LoginComponent } from './auth/login/login.component';
 import { SelectRoleComponent } from './auth/select-role/select-role.component';
-import { homeGuard, pendingRoleGuard, roleGuard } from './core/auth.guard';
-import { AdminDashboardComponent } from './pages/admin/admin-dashboard.component';
-import { AdminUsersComponent } from './pages/admin/admin-users.component';
-import { TeacherDashboardComponent } from './pages/teacher/teacher-dashboard.component';
-import { CoursesComponent } from './pages/user/courses.component';
+import { pendingRoleGuard, roleGuard } from './core/auth.guard';
+import { AdminDashboardComponent } from './pages/admin/dashboard/admin-dashboard.component';
+import { AdminUsersComponent } from './pages/admin/users/admin-users.component';
+import { TeacherDashboardComponent } from './pages/teacher/dashboard/teacher-dashboard.component';
+import { CourseCatalogComponent } from './pages/user/course-list/courses.component';
 
 export const routes: Routes = [
   { path: 'admin/login', component: AdminLoginComponent },
@@ -18,9 +18,9 @@ export const routes: Routes = [
   { path: 'admin/dashboard', component: AdminDashboardComponent, canActivate: [roleGuard(['ADMIN'])] },
   { path: 'admin/users', component: AdminUsersComponent, canActivate: [roleGuard(['ADMIN'])] },
   { path: 'teacher/dashboard', component: TeacherDashboardComponent, canActivate: [roleGuard(['TEACHER'])] },
-  { path: 'user/courses', component: CoursesComponent, canActivate: [roleGuard(['STUDENT', 'USER'])] },
-  { path: 'courses', pathMatch: 'full', component: CoursesComponent, canActivate: [homeGuard] },
-
-  { path: '', pathMatch: 'full', component: CoursesComponent, canActivate: [homeGuard] },
+  { path: 'user/courses', redirectTo: 'courses', pathMatch: 'full' },
+  { path: 'payment/result', redirectTo: 'courses', pathMatch: 'full' },
+  { path: 'courses', component: CourseCatalogComponent, canActivate: [roleGuard(['ADMIN', 'USER', 'STUDENT', 'TEACHER'])] },
+  { path: '', pathMatch: 'full', redirectTo: 'login' },
   { path: '**', redirectTo: 'login' }
 ];

@@ -245,7 +245,9 @@ public class AuthenticationService {
                         Date.from(Instant.now().plus(expirationTimeInSeconds, ChronoUnit.SECONDS))
                 )
                 .jwtID(UUID.randomUUID().toString())
-                .claim("userId", user.getId());
+                .claim("userId", user.getId())
+                .claim("email", user.getUsername())
+                .claim("name", user.getFullName());
 
         if (!isRefresh && user.getRole() != null && !user.getRole().isEmpty()) {
             claimsBuilder.claim("scope", "ROLE_" + user.getRole());

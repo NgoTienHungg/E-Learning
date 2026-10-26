@@ -2,6 +2,11 @@ server:
   port: 8081
 
 spring:
+  config:
+    import:
+      - optional:file:./backend/.env[.properties]
+      - optional:file:../.env[.properties]
+      - optional:file:./.env[.properties]
   application:
     name: auth-service
   security:
@@ -9,17 +14,17 @@ spring:
       client:
         registration:
           google:
-            client-id: ${GOOGLE_CLIENT_ID:675487192649-c7qvr82mv2mjt85s2058fa7v96sm85bf.apps.googleusercontent.com}
-            client-secret: ${GOOGLE_CLIENT_SECRET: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}
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
             scope:
               - openid
               - profile
               - email
             redirect-uri: ${GOOGLE_REDIRECT_URI:http://localhost:8080/login/oauth2/code/google}
   datasource:
-    url: ${DB_URL:jdbc:mysql://localhost:3306/auth_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true}
+    url: ${AUTH_DB_URL:${DB_URL:jdbc:mysql://localhost:3306/auth_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true}}
     username: ${DB_USERNAME:root}
-    password: ${DB_PASSWORD:123456}
+    password: ${DB_PASSWORD}
     driver-class-name: com.mysql.cj.jdbc.Driver
   servlet:
     multipart:
@@ -35,7 +40,7 @@ spring:
         dialect: org.hibernate.dialect.MySQLDialect
 
 jwt:
-  signerKey: ${JWT_SIGNER_KEY:a8f5c67d89e2b1430f9e8a7b6c5d4e3f2a1b09c87f6e5d4c3b2a1f0e9d8c7b6a}
+  signerKey: ${JWT_SIGNER_KEY}
   valid-duration: 3600
   refreshable-duration: 604800
 

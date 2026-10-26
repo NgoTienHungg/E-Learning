@@ -36,7 +36,7 @@ public class EnrollmentService {
     private final LessonRepository lessonRepository;
     private final EnrollmentMapper enrollmentMapper;
 
-    @Transactional
+    @Transactional(rollbackFor = Exception.class)
     public EnrollmentResponse enrollCourse(String courseId, String studentId) {
         Course course = courseRepository.findById(courseId)
                 .orElseThrow(() -> new AppException(ErrorCode.COURSE_NOT_FOUND));
@@ -44,45 +44,64 @@ public class EnrollmentService {
         if (course.getPublishStatus() != PublishStatus.PUBLISHED) {
             throw new AppException(ErrorCode.COURSE_NOT_PUBLISHED);
         }
-
+        if (!Boolean.TRUE.equals(course.getIsFree())) {
+            throw new AppException(ErrorCode.PAYMENT_REQUIRED);
+        }
         if (enrollmentRepository.existsByStudentIdAndCourseId(studentId, courseId)) {
             throw new AppException(ErrorCode.ALREADY_ENROLLED);
         }
 
-        Enrollment enrollment = Enrollment.builder()
+        Enrollment enrollment = createEnrollment(course, studentId, null);
+        return enrollmentMapper.toResponse(enrollment);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public Enrollment enrollPaidCourse(String courseId, String studentId, String activationCode) {
+        Course course = courseRepository.findById(courseId)
+                .orElseThrow(() -> new AppException(ErrorCode.COURSE_NOT_FOUND));
+        if (course.getPublishStatus() != PublishStatus.PUBLISHED) {
+            throw new AppException(ErrorCode.COURSE_NOT_PUBLISHED);
+        }
+        Optional<Enrollment> existingEnrollment =
+                enrollmentRepository.findByStudentIdAndCourseId(studentId, courseId);
+        if (existingEnrollment.isPresent()) {
+            Enrollment enrollment = existingEnrollment.get();
+            if (activationCode != null && activationCode.equals(enrollment.getActivationCode())) {
+                return enrollment;
+            }
+            throw new AppException(ErrorCode.ALREADY_ENROLLED);
+        }
+        return createEnrollment(course, studentId, activationCode);
+    }
+
+    private Enrollment createEnrollment(Course course, String studentId, String activationCode) {
+        Enrollment enrollment = enrollmentRepository.save(Enrollment.builder()
                 .studentId(studentId)
                 .course(course)
+                .activationCode(activationCode)
                 .progressPercentage(BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP))
                 .enrollmentStatus(EnrollmentStatus.ACTIVE)
-                .build();
-
-        enrollment = enrollmentRepository.save(enrollment);
-
-        // Khởi tạo trước ChapterProgress và LearningProgress cho học viên
+                .build());
         if (course.getChapters() != null) {
             for (Chapter chapter : course.getChapters()) {
-                ChapterProgress chapterProgress = ChapterProgress.builder()
+                chapterProgressRepository.save(ChapterProgress.builder()
                         .enrollment(enrollment)
                         .chapter(chapter)
                         .progressPercentage(BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP))
                         .isCompleted(false)
-                        .build();
-                chapterProgressRepository.save(chapterProgress);
-
+                        .build());
                 if (chapter.getLessons() != null) {
                     for (Lesson lesson : chapter.getLessons()) {
-                        LearningProgress learningProgress = LearningProgress.builder()
+                        learningProgressRepository.save(LearningProgress.builder()
                                 .enrollment(enrollment)
                                 .lesson(lesson)
                                 .completionStatus(CompletionStatus.IN_PROGRESS)
-                                .build();
-                        learningProgressRepository.save(learningProgress);
+                                .build());
                     }
                 }
             }
         }
-
-        return enrollmentMapper.toResponse(enrollment);
+        return enrollment;
     }
 
     public Page<EnrollmentResponse> getMyEnrollments(String studentId, Pageable pageable) {
