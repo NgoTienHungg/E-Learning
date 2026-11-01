@@ -1,0 +1,164 @@
+.role-page {
+  min-height: calc(100vh - 76px);
+  padding: 6vh 8%;
+  background: linear-gradient(135deg, #f6f8ff, #eef3ff 45%, #f4f8fb);
+}
+
+.role-header {
+  max-width: 700px;
+  margin-bottom: 32px;
+}
+
+.eyebrow {
+  margin: 0 0 10px;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #5b6bff;
+  font-weight: 700;
+}
+
+.role-header h1 {
+  margin: 0;
+  font-size: clamp(28px, 3.5vw, 42px);
+  line-height: 1.15;
+  color: #182338;
+}
+
+.muted {
+  margin-top: 12px;
+  color: #5d6472;
+  font-size: 15px;
+}
+
+.table-container {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(8px);
+  border: 1px solid #e1e8ff;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(29, 54, 117, 0.06);
+}
+
+.users-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.users-table th {
+  background: #f8faff;
+  padding: 16px 20px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #69748a;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid #e7ecf8;
+}
+
+.users-table td {
+  padding: 16px 20px;
+  font-size: 14px;
+  color: #2b3648;
+  border-bottom: 1px solid #f0f3fa;
+}
+
+.users-table tr:last-child td {
+  border-bottom: none;
+}
+
+.user-cell {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.table-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.table-avatar-fallback {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #eef2ff;
+  color: #4353ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.user-name {
+  font-weight: 600;
+  color: #182338;
+}
+
+.role-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #e8ecf8;
+  color: #4b5874;
+}
+
+.role-badge.admin {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.role-badge.teacher {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.role-badge.student,
+.role-badge.user {
+  background: #dbeafe;
+  color: #2563eb;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: #94a3b8;
+  background: #f1f5f9;
+}
+
+.status-badge.active {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.state-message {
+  padding: 40px;
+  text-align: center;
+  color: #69748a;
+}
+
+.empty-state {
+  padding: 48px;
+  text-align: center;
+  color: #69748a;
+  margin: 0;
+}
+
+.retry-btn {
+  margin-top: 12px;
+  padding: 8px 18px;
+  border-radius: 8px;
+  border: none;
+  background: #4353ff;
+  color: #fff;
+  cursor: pointer;
+  font-weight: 600;
+}

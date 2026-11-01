@@ -1,4 +1,4 @@
-import { Component, HostListener, inject } from '@angular/core';
+import { Component, HostListener, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../core/auth.service';
@@ -11,7 +11,7 @@ import { UserProfile, UserService } from '../core/user.service';
   templateUrl: './header.component.html',
   styleUrl: './header.component.css'
 })
-export class HeaderComponent {
+export class HeaderComponent implements OnInit {
   readonly auth = inject(AuthService);
   private readonly users = inject(UserService);
   menuOpen = false;
@@ -22,6 +22,29 @@ export class HeaderComponent {
   profileSuccess = '';
   profile: UserProfile | null = null;
   fullName = '';
+
+  ngOnInit(): void {
+    if (this.auth.isAuthenticated()) {
+      this.loadProfile();
+    }
+  }
+
+  loadProfile(): void {
+    this.users.getMyProfile().subscribe({
+      next: profile => {
+        this.profile = profile;
+        this.fullName = profile.fullName;
+      },
+      error: () => undefined
+    });
+  }
+
+  get userInitial(): string {
+    if (this.profile?.fullName) {
+      return this.profile.fullName.trim().charAt(0).toUpperCase();
+    }
+    return 'U';
+  }
 
   @HostListener('document:click', ['$event'])
   closeMenu(event: MouseEvent): void {

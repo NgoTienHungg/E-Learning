@@ -1,0 +1,434 @@
+/* Course Detail Styling */
+.detail-page {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 24px 20px 80px;
+}
+
+/* Breadcrumb */
+.breadcrumb-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 24px;
+}
+
+.breadcrumb-link:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.breadcrumb-sep {
+  color: var(--hairline);
+}
+
+.breadcrumb-current {
+  color: var(--ink);
+  font-weight: 500;
+  max-width: 500px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 2-Column Asymmetric Layout */
+.detail-layout {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 48px;
+  align-items: start;
+}
+
+/* Left Main Content (65%) */
+.detail-main {
+  min-width: 0;
+}
+
+.course-meta-header {
+  border-bottom: 1px solid var(--hairline);
+  padding-bottom: 24px;
+  margin-bottom: 32px;
+}
+
+.course-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.detail-course-title {
+  font-size: 2.25rem;
+  line-height: 1.25;
+  color: var(--ink);
+  margin-bottom: 16px;
+}
+
+.course-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Detail Sections */
+.detail-section {
+  background-color: var(--studio);
+  border: 1px solid var(--hairline);
+  border-radius: 4px;
+  padding: 28px 32px;
+  margin-bottom: 28px;
+}
+
+.section-title {
+  font-size: 1.25rem;
+  color: var(--ink);
+  margin-bottom: 12px;
+}
+
+.section-subtitle {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0;
+}
+
+.course-rich-desc p {
+  font-size: 15px;
+  line-height: 1.7;
+  color: #2D3D47;
+  margin: 0;
+}
+
+/* Curriculum Accordion */
+.curriculum-accordion {
+  border: 1px solid var(--hairline);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: 16px;
+}
+
+.chapter-block {
+  border-bottom: 1px solid var(--hairline);
+}
+
+.chapter-block:last-child {
+  border-bottom: none;
+}
+
+.chapter-toggle-btn {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  background-color: #F8F7F3;
+  text-align: left;
+  transition: background-color 0.15s ease;
+}
+
+.chapter-toggle-btn:hover {
+  background-color: #EFECE4;
+}
+
+.chapter-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.chapter-index {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--leaf);
+  letter-spacing: 0.5px;
+}
+
+.chapter-title {
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.chapter-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.chapter-chevron {
+  font-size: 10px;
+}
+
+/* Lesson List */
+.lesson-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background-color: var(--studio);
+}
+
+.lesson-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 20px 12px 36px;
+  border-bottom: 1px solid #F0EDE6;
+  font-size: 13.5px;
+}
+
+.lesson-row:last-child {
+  border-bottom: none;
+}
+
+.lesson-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+}
+
+.lesson-type-icon {
+  font-size: 12px;
+  color: var(--leaf);
+}
+
+.badge-preview {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--leaf);
+  background-color: #E6F3EE;
+  padding: 2px 6px;
+  border-radius: 2px;
+}
+
+.lesson-duration {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.empty-syllabus {
+  padding: 24px;
+  text-align: center;
+  background-color: var(--paper);
+  border-radius: 4px;
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 16px;
+}
+
+/* Review Box */
+.review-compose-box {
+  background-color: var(--paper);
+  border: 1px solid var(--hairline);
+  border-radius: 4px;
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.compose-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+.rating-picker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+
+.rating-select {
+  padding: 6px 10px;
+  border: 1px solid var(--hairline);
+  border-radius: 4px;
+  background: #ffffff;
+  font-size: 13px;
+}
+
+.review-textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 4px;
+  font-size: 13px;
+  background: #ffffff;
+  outline: none;
+  resize: vertical;
+  margin-bottom: 12px;
+}
+
+.review-textarea:focus {
+  border-color: var(--leaf);
+}
+
+.reviews-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.review-card {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.review-card:last-child {
+  border-bottom: none;
+}
+
+.review-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.review-stars {
+  font-weight: 700;
+  color: #D97724;
+  font-size: 13px;
+}
+
+.review-date {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.review-comment {
+  font-size: 13.5px;
+  color: var(--ink);
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* Right Sticky Aside (35%) */
+.detail-aside {
+  position: sticky;
+  top: 24px;
+}
+
+.enrollment-card {
+  background-color: var(--studio);
+  border: 1px solid var(--hairline);
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(19, 34, 43, 0.05);
+}
+
+.card-thumb-wrap {
+  position: relative;
+  width: 100%;
+  padding-top: 56.25%;
+  background-color: #EFECE4;
+}
+
+.card-thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.card-thumb-fallback {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36px;
+  font-weight: 800;
+  color: var(--leaf);
+  background-color: #E2EFEA;
+}
+
+.card-body {
+  padding: 24px;
+}
+
+.price-banner {
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+.price-val {
+  display: block;
+  font-size: 1.75rem;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+
+.price-val.free {
+  color: #2E7D32;
+}
+
+.price-val.paid {
+  color: var(--coral);
+}
+
+.price-sub {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.btn-enroll-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 14px;
+  background-color: var(--coral);
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 15px;
+  border-radius: 4px;
+  transition: background-color 0.15s ease;
+  margin-bottom: 24px;
+}
+
+.btn-enroll-action:hover:not(:disabled) {
+  background-color: #ba4e33;
+}
+
+.value-props {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.value-props li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--ink);
+  line-height: 1.4;
+}
+
+.prop-icon {
+  color: var(--leaf);
+  font-weight: 800;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .detail-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-aside {
+    position: static;
+    margin-top: 24px;
+  }
+}

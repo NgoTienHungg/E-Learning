@@ -1,0 +1,69 @@
+<main class="payment-result-page">
+  <div class="result-card">
+    @if (loading) {
+      <div class="result-loading">
+        <div class="skeleton-line skeleton w-1/3 mb-4" style="height: 24px; margin: 0 auto;"></div>
+        <div class="skeleton-line skeleton w-2/3" style="height: 16px; margin: 0 auto;"></div>
+        <p class="muted-text mt-4">Đang xác nhận kết quả giao dịch từ cổng thanh toán...</p>
+      </div>
+    } @else if (isSuccess()) {
+      <div class="result-status-icon success">✓</div>
+      <span class="result-kicker">GIAO DỊCH THÀNH CÔNG</span>
+      <h1 class="result-title">Thanh toán hoàn tất</h1>
+      <p class="result-desc">
+        Chúc mừng bạn đã ghi danh khóa học thành công. Quyền truy cập vào toàn bộ bài học và tài liệu đã được kích hoạt.
+      </p>
+
+      <div class="receipt-box">
+        <div class="receipt-row">
+          <span class="receipt-label">Mã đơn hàng:</span>
+          <strong class="receipt-value">{{ orderId }}</strong>
+        </div>
+        @if (order?.amount) {
+          <div class="receipt-row">
+            <span class="receipt-label">Số tiền thanh toán:</span>
+            <strong class="receipt-value text-coral">{{ formatPrice(order!.amount) }}</strong>
+          </div>
+        }
+        <div class="receipt-row">
+          <span class="receipt-label">Trạng thái:</span>
+          <span class="badge-free">Đã thanh toán (PAID)</span>
+        </div>
+      </div>
+
+      <div class="result-actions">
+        @if (order?.courseId) {
+          <a [routerLink]="['/learn', order!.courseId]" class="btn-primary">
+            Vào phòng học ngay →
+          </a>
+        } @else {
+          <a routerLink="/my-courses" class="btn-primary">
+            Xem khóa học của tôi →
+          </a>
+        }
+        <a routerLink="/courses" class="btn-secondary">Tiếp tục khám phá</a>
+      </div>
+    } @else {
+      <div class="result-status-icon failure">✕</div>
+      <span class="result-kicker text-coral">GIAO DỊCH KHÔNG THÀNH CÔNG</span>
+      <h1 class="result-title">Chưa hoàn tất thanh toán</h1>
+      <p class="result-desc">
+        Giao dịch bị hủy hoặc không thể hoàn tất qua cổng thanh toán VNPay. Tài khoản của bạn chưa bị trừ tiền cho đơn hàng này.
+      </p>
+
+      @if (orderId) {
+        <div class="receipt-box">
+          <div class="receipt-row">
+            <span class="receipt-label">Mã giao dịch:</span>
+            <strong class="receipt-value">{{ orderId }}</strong>
+          </div>
+        </div>
+      }
+
+      <div class="result-actions">
+        <a routerLink="/courses" class="btn-primary">Quay lại danh sách khóa học</a>
+        <a routerLink="/my-courses" class="btn-secondary">Bàn học của tôi</a>
+      </div>
+    }
+  </div>
+</main>

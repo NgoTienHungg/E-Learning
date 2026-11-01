@@ -20,6 +20,7 @@ export type UserRole = 'ADMIN' | 'TEACHER' | 'STUDENT' | 'USER';
 interface JwtClaims {
   scope?: unknown;
   userId?: unknown;
+  exp?: number;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -79,16 +80,31 @@ export class AuthService {
     const headers = new HttpHeaders({ Authorization: `Bearer ${token ?? ''}` });
     this.http.post(`${this.apiUrl}/auth/logout`, { token }, { headers }).pipe(
       finalize(() => {
-        localStorage.removeItem('accessToken');
-        localStorage.removeItem('refreshToken');
-        localStorage.removeItem('pendingToken');
+        this.clearSession();
         void this.router.navigate(['/login']);
       })
     ).subscribe({ error: () => undefined });
   }
 
+  clearSession(): void {
+    localStorage.removeItem('accessToken');
+    localStorage.removeItem('refreshToken');
+    localStorage.removeItem('pendingToken');
+  }
+
   isAuthenticated(): boolean {
-    return localStorage.getItem('accessToken') !== null;
+    const token = localStorage.getItem('accessToken');
+    if (!token) return false;
+    const claims = this.getClaims();
+    if (!claims) {
+      this.clearSession();
+      return false;
+    }
+    if (typeof claims.exp === 'number' && claims.exp * 1000 < Date.now()) {
+      this.clearSession();
+      return false;
+    }
+    return true;
   }
 
   hasPendingRole(): boolean {

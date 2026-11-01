@@ -12,7 +12,7 @@ spring:
   datasource:
     url: ${MEDIA_DB_URL:jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/media_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&createDatabaseIfNotExist=true}
     username: ${DB_USERNAME:root}
-    password: ${DB_PASSWORD}
+    password: ${DB_PASSWORD:}
     driver-class-name: com.mysql.cj.jdbc.Driver
   jpa:
     hibernate:
@@ -25,6 +25,21 @@ spring:
     multipart:
       max-file-size: 500MB
       max-request-size: 500MB
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9091,localhost:9092,localhost:9093}
+    topic:
+      partitions: ${KAFKA_TOPIC_PARTITIONS:3}
+      replication-factor: ${KAFKA_TOPIC_REPLICATION_FACTOR:3}
+    listener:
+      concurrency: ${KAFKA_LISTENER_CONCURRENCY:3}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+    consumer:
+      group-id: media-service-transcode
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
 
 eureka:
   client:
@@ -38,11 +53,11 @@ minio:
   public-endpoint: ${MINIO_PUBLIC_ENDPOINT:${MINIO_ENDPOINT:http://localhost:9000}}
   access-key: ${MINIO_ACCESS_KEY:minioadmin}
   secret-key: ${MINIO_SECRET_KEY:minioadmin}
-  bucket: ${MINIO_BUCKET:elearning-media}
+  bucket: ${MINIO_BUCKET:elearning}
 
 media:
+  video-transcode-command-topic: ${VIDEO_TRANSCODE_COMMAND_TOPIC:video-transcode-command-topic}
+  video-processed-event-topic: ${VIDEO_PROCESSED_EVENT_TOPIC:video-processed-event-topic}
   cleanup:
-    # Quét định kỳ mỗi giờ (hoặc tuỳ chỉnh bằng cron expression)
     cron: "0 0 * * * ?"
-    # Sau bao nhiêu giờ ở trạng thái PENDING thì bị coi là rác và xoá (mặc định 24h)
     pending-ttl-hours: 24

@@ -2,6 +2,8 @@ package com.elearning.media.service;
 
 import com.elearning.media.entity.MediaFile;
 import com.elearning.media.enums.FileStatus;
+import com.elearning.media.kafka.dto.VideoProcessedEvent;
+import com.elearning.media.kafka.producer.VideoProcessedProducer;
 import com.elearning.media.repository.MediaFileRepository;
 import io.minio.GetObjectArgs;
 import io.minio.MinioClient;
@@ -9,7 +11,6 @@ import io.minio.PutObjectArgs;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.util.FileSystemUtils;
 import ws.schild.jave.process.ffmpeg.DefaultFFMPEGLocator;
@@ -31,13 +32,17 @@ public class HlsTranscodeService {
 
     private final MinioClient minioClient;
     private final MediaFileRepository mediaFileRepository;
+    private final VideoProcessedProducer videoProcessedProducer;
 
     @Value("${minio.bucket}")
     private String bucket;
 
-    @Async("videoTranscodeExecutor")
     public void transcodeToHls(String mediaFileId) {
-        log.info("Starting background HLS transcode job for MediaFile ID: {}", mediaFileId);
+        transcodeToHls(mediaFileId, null, null);
+    }
+
+    public void transcodeToHls(String mediaFileId, String lessonId, String userId) {
+        log.info("Starting HLS transcode job for MediaFile ID: {}, lessonId: {}", mediaFileId, lessonId);
 
         MediaFile mediaFile = null;
         for (int i = 0; i < 5; i++) {
@@ -126,13 +131,21 @@ public class HlsTranscodeService {
                 mediaFile.setStatus(FileStatus.FAILED);
                 mediaFile.setErrorMessage("FFmpeg transcode failed with exit code " + exitCode);
                 mediaFileRepository.save(mediaFile);
+
+                videoProcessedProducer.sendProcessedEvent(VideoProcessedEvent.builder()
+                        .mediaId(mediaFile.getId())
+                        .lessonId(lessonId)
+                        .status("FAILED")
+                        .errorMessage("FFmpeg transcode failed with exit code " + exitCode)
+                        .userId(userId)
+                        .build());
                 return;
             }
 
             log.info("FFmpeg transcode succeeded. Uploading HLS segments to MinIO...");
 
             // 4. Upload toàn bộ các file sinh ra (master.m3u8 và segment_*.ts) lên MinIO
-            String hlsMinioPrefix = "hls/" + mediaFile.getId();
+            String hlsMinioPrefix = "lesson/hls/" + mediaFile.getId();
             try (Stream<Path> fileStream = Files.list(hlsOutputDir)) {
                 List<Path> hlsFiles = fileStream.toList();
                 for (Path file : hlsFiles) {
@@ -149,8 +162,7 @@ public class HlsTranscodeService {
                                         .object(objectName)
                                         .stream(fileInputStream, Files.size(file), -1)
                                         .contentType(contentType)
-                                        .build()
-                        );
+                                        .build());
                     }
                 }
             }
@@ -163,13 +175,30 @@ public class HlsTranscodeService {
 
             log.info("HLS Transcode completed successfully! Master playlist: {}", finalMasterPath);
 
+            // 6. Bắn event Kafka thông báo hoàn thành
+            videoProcessedProducer.sendProcessedEvent(VideoProcessedEvent.builder()
+                    .mediaId(mediaFile.getId())
+                    .lessonId(lessonId)
+                    .hlsMasterPath(finalMasterPath)
+                    .status("READY")
+                    .userId(userId)
+                    .build());
+
         } catch (Exception e) {
             log.error("Error during HLS transcoding for media ID {}: {}", mediaFileId, e.getMessage(), e);
             mediaFile.setStatus(FileStatus.FAILED);
             mediaFile.setErrorMessage(e.getMessage());
             mediaFileRepository.save(mediaFile);
+
+            videoProcessedProducer.sendProcessedEvent(VideoProcessedEvent.builder()
+                    .mediaId(mediaFileId)
+                    .lessonId(lessonId)
+                    .status("FAILED")
+                    .errorMessage(e.getMessage())
+                    .userId(userId)
+                    .build());
         } finally {
-            // 6. Luôn dọn sạch thư mục tạm trên ổ đĩa
+            // 7. Luôn dọn sạch thư mục tạm trên ổ đĩa
             if (tempDir != null) {
                 try {
                     FileSystemUtils.deleteRecursively(tempDir);

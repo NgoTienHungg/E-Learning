@@ -2,5 +2,10 @@ server:
   port: 0
 
 spring:
+  config:
+    import:
+      - optional:file:./backend/.env[.properties]
+      - optional:file:../.env[.properties]
+      - optional:file:./.env[.properties]
   application:
     name: common

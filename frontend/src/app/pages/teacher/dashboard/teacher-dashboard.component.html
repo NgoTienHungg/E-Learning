@@ -1,3 +1,591 @@
-<main class="role-page teacher-page">
-  <p class="role-message">Đây là trang dành cho giảng viên.</p>
+<main class="workspace-page">
+  <!-- Workspace Header -->
+  <header class="workspace-header">
+    <div class="workspace-header-content">
+      <span class="workspace-kicker">KHÔNG GIAN GIẢNG VIÊN</span>
+      <h1 class="workspace-title">Quản lý khóa học & Bài giảng</h1>
+      <p class="workspace-desc">
+        Soạn thảo đề cương, quản lý video bài giảng và phân phối tri thức tới học viên.
+      </p>
+    </div>
+
+    <button type="button" class="btn-primary" (click)="openCreateCourseModal()">
+      + Tạo khóa học mới
+    </button>
+  </header>
+
+  <!-- Metrics Bar -->
+  <div class="workspace-metrics">
+    <div class="metric-card">
+      <span class="metric-num">{{ courses.length }}</span>
+      <span class="metric-title">Tổng khóa học</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-num text-leaf">{{ publishedCount() }}</span>
+      <span class="metric-title">Đã công khai</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-num text-muted">{{ draftCount() }}</span>
+      <span class="metric-title">Bản nháp</span>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  @if (loading) {
+    <div class="workspace-table-card">
+      <div class="p-6">
+        <div class="skeleton-line skeleton w-1/4 mb-4" style="height: 20px;"></div>
+        <div class="skeleton-line skeleton w-full mb-3" style="height: 48px;"></div>
+        <div class="skeleton-line skeleton w-full mb-3" style="height: 48px;"></div>
+        <div class="skeleton-line skeleton w-full" style="height: 48px;"></div>
+      </div>
+    </div>
+  }
+
+  <!-- Error State -->
+  @if (!loading && error) {
+    <div class="state-container state-error" role="alert">
+      <div class="state-icon">⚠</div>
+      <h2 class="state-title">Đã xảy ra lỗi</h2>
+      <p class="state-desc">{{ error }}</p>
+      <button type="button" class="btn-primary" (click)="loadCourses()">Thử lại</button>
+    </div>
+  }
+
+  <!-- Empty State -->
+  @if (!loading && !error && courses.length === 0) {
+    <div class="state-container state-empty">
+      <div class="state-icon">📝</div>
+      <h2 class="state-title">Chưa có khóa học nào</h2>
+      <p class="state-desc">
+        Bạn chưa tạo khóa học nào. Hãy bắt đầu tạo khóa học đầu tiên để chia sẻ kiến thức.
+      </p>
+      <button type="button" class="btn-primary" (click)="openCreateCourseModal()">
+        Tạo khóa học ngay
+      </button>
+    </div>
+  }
+
+  <!-- Courses Table Area -->
+  @if (!loading && !error && courses.length > 0) {
+    <div class="workspace-table-card">
+      <table class="workspace-table" aria-label="Bảng danh sách khóa học">
+        <thead>
+          <tr>
+            <th scope="col" style="width: 320px;">Khóa học</th>
+            <th scope="col">Trình độ</th>
+            <th scope="col">Học phí</th>
+            <th scope="col">Trạng thái</th>
+            <th scope="col" style="text-align: right;">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (course of courses; track course.id) {
+            <tr>
+              <td>
+                <div class="table-course-info">
+                  @if (course.thumbnailUrl) {
+                    <img [src]="course.thumbnailUrl" [alt]="course.title" class="table-thumb" />
+                  } @else {
+                    <div class="table-thumb-fallback">
+                      {{ course.title.slice(0, 2).toUpperCase() }}
+                    </div>
+                  }
+                  <div class="table-course-text">
+                    <strong class="table-course-title">{{ course.title }}</strong>
+                    <span class="table-course-desc">{{ course.description || 'Chưa có mô tả' }}</span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="badge-level">{{ course.level }}</span>
+              </td>
+              <td>
+                @if (course.isFree) {
+                  <span class="badge-free">Miễn phí</span>
+                } @else {
+                  <span class="table-price">{{ course.price | number:'1.0-0' }} ₫</span>
+                }
+              </td>
+              <td>
+                <button
+                  type="button"
+                  class="badge-status-btn"
+                  [class.published]="course.publishStatus === 'PUBLISHED'"
+                  [class.draft]="course.publishStatus === 'DRAFT'"
+                  (click)="togglePublishStatus(course)"
+                  title="Bấm để đổi trạng thái"
+                >
+                  {{ course.publishStatus === 'PUBLISHED' ? '● Công khai' : '○ Bản nháp' }}
+                </button>
+              </td>
+              <td style="text-align: right;">
+                <div class="table-actions">
+                  <button
+                    type="button"
+                    class="btn-table-action primary"
+                    (click)="openCurriculumEditor(course)"
+                    title="Soạn thảo đề cương và bài học"
+                  >
+                    Đề cương
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-table-action"
+                    (click)="openEditCourseModal(course)"
+                    title="Chỉnh sửa thông tin cơ bản"
+                  >
+                    Sửa
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-table-action danger"
+                    (click)="deleteCourse(course.id)"
+                    title="Xóa khóa học"
+                  >
+                    Xóa
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <!-- MODAL 1: Create / Edit Course Modal -->
+  @if (courseModalOpen) {
+    <div class="modal-backdrop" (click)="closeCourseModal()">
+      <div class="modal-dialog" (click)="$event.stopPropagation()">
+        <header class="modal-header">
+          <h2 class="modal-title">
+            {{ editingCourseId ? 'Chỉnh sửa thông tin khóa học' : 'Tạo khóa học mới' }}
+          </h2>
+          <button type="button" class="modal-close" (click)="closeCourseModal()">✕</button>
+        </header>
+
+        <form class="modal-form" (ngSubmit)="saveCourse()">
+          <div class="form-group">
+            <label for="c-title">Tiêu đề khóa học *</label>
+            <input
+              id="c-title"
+              type="text"
+              class="form-control"
+              placeholder="VD: Lập trình Angular hiện đại từ số 0"
+              [(ngModel)]="courseForm.title"
+              name="title"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="c-desc">Mô tả tóm tắt *</label>
+            <textarea
+              id="c-desc"
+              rows="3"
+              class="form-control"
+              placeholder="Mục tiêu của khóa học, nội dung cốt lõi..."
+              [(ngModel)]="courseForm.description"
+              name="description"
+              required
+            ></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label for="c-level">Trình độ</label>
+              <select id="c-level" class="form-control" [(ngModel)]="courseForm.level" name="level">
+                <option value="BEGINNER">Cơ bản (Beginner)</option>
+                <option value="INTERMEDIATE">Trung cấp (Intermediate)</option>
+                <option value="ADVANCED">Nâng cao (Advanced)</option>
+              </select>
+            </div>
+
+            <div class="form-group flex-1">
+              <label for="c-free">Chế độ học phí</label>
+              <select
+                id="c-free"
+                class="form-control"
+                [(ngModel)]="courseForm.isFree"
+                name="isFree"
+              >
+                <option [ngValue]="true">Miễn phí (Free)</option>
+                <option [ngValue]="false">Có phí (Paid)</option>
+              </select>
+            </div>
+          </div>
+
+          @if (!courseForm.isFree) {
+            <div class="form-group">
+              <label for="c-price">Học phí (VNĐ) *</label>
+              <input
+                id="c-price"
+                type="number"
+                class="form-control"
+                placeholder="VD: 299000"
+                [(ngModel)]="courseForm.price"
+                name="price"
+                min="1000"
+              />
+            </div>
+          }
+
+          <!-- THUMBNAIL UPLOAD FROM MACHINE -->
+          <div class="form-group">
+            <label>Ảnh đại diện khóa học (Thumbnail)</label>
+            
+            <div class="thumbnail-upload-zone">
+              @if (thumbnailPreview || courseForm.thumbnailUrl) {
+                <div class="thumbnail-preview-wrap">
+                  <img
+                    [src]="thumbnailPreview || courseForm.thumbnailUrl"
+                    alt="Xem trước ảnh khóa học"
+                    class="thumbnail-preview-img"
+                  />
+                  <div class="thumbnail-actions">
+                    <label class="btn-sm-action">
+                      Đổi ảnh khác
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        (change)="onThumbnailSelected($event)"
+                        style="display: none;"
+                      />
+                    </label>
+                    <button type="button" class="btn-sm-action danger" (click)="removeThumbnail()">
+                      Xóa ảnh
+                    </button>
+                  </div>
+                </div>
+              } @else {
+                <label class="thumbnail-picker-box">
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    (change)="onThumbnailSelected($event)"
+                    style="display: none;"
+                  />
+                  <span class="picker-icon">🖼</span>
+                  <strong class="picker-text">Chọn ảnh từ máy tính của bạn</strong>
+                  <span class="picker-hint">Hỗ trợ PNG, JPG, WebP (Tải lên MinIO qua Media Service)</span>
+                </label>
+              }
+
+              @if (uploadingThumbnail) {
+                <div class="uploading-banner">
+                  <span class="spinner-small"></span> Đang tải ảnh lên MinIO...
+                </div>
+              }
+            </div>
+
+            <!-- Optional manual URL input toggle -->
+            <div class="manual-url-toggle">
+              <button
+                type="button"
+                class="btn-text-link"
+                (click)="manualThumbnailInput = !manualThumbnailInput"
+              >
+                {{ manualThumbnailInput ? '✕ Đóng nhập link trực tiếp' : 'Hoặc nhập đường dẫn ảnh (URL) trực tiếp' }}
+              </button>
+              @if (manualThumbnailInput) {
+                <input
+                  type="url"
+                  class="form-control mt-2"
+                  placeholder="https://..."
+                  [(ngModel)]="courseForm.thumbnailUrl"
+                  name="thumbnailUrl"
+                />
+              }
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="c-tags">Thẻ tags (phân cách bằng dấu phẩy)</label>
+            <input
+              id="c-tags"
+              type="text"
+              class="form-control"
+              placeholder="Angular, Frontend, Typescript"
+              [(ngModel)]="tagsInput"
+              name="tagsInput"
+            />
+          </div>
+
+          <div class="form-checkbox">
+            <label>
+              <input
+                type="checkbox"
+                [(ngModel)]="courseForm.allowSeeking"
+                name="allowSeeking"
+              />
+              Cho phép học viên tua tự do trong video bài học
+            </label>
+          </div>
+
+          <footer class="modal-footer">
+            <button type="button" class="btn-secondary" (click)="closeCourseModal()">
+              Hủy
+            </button>
+            <button
+              type="submit"
+              class="btn-primary"
+              [disabled]="savingCourse || !courseForm.title.trim() || uploadingThumbnail"
+            >
+              {{ savingCourse ? 'Đang lưu...' : 'Lưu khóa học' }}
+            </button>
+          </footer>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- MODAL 2: Curriculum Studio (Chapters & Lessons) -->
+  @if (curriculumModalOpen) {
+    <div class="modal-backdrop" (click)="closeCurriculumModal()">
+      <div class="modal-dialog modal-large" (click)="$event.stopPropagation()">
+        <header class="modal-header">
+          <div>
+            <span class="modal-kicker">SOẠN THẢO ĐỀ CƯƠNG BÀI GIẢNG</span>
+            <h2 class="modal-title">{{ selectedCourse?.title }}</h2>
+          </div>
+          <button type="button" class="modal-close" (click)="closeCurriculumModal()">✕</button>
+        </header>
+
+        <div class="curriculum-editor-body">
+          <!-- Add Chapter Bar -->
+          <div class="add-chapter-box">
+            <input
+              type="text"
+              class="form-control"
+              placeholder="Tên chương học mới (VD: Chương 1: Giới thiệu kiến trúc)..."
+              [(ngModel)]="newChapterTitle"
+              (keyup.enter)="addChapter()"
+            />
+            <button
+              type="button"
+              class="btn-primary"
+              [disabled]="addingChapter || !newChapterTitle.trim()"
+              (click)="addChapter()"
+            >
+              {{ addingChapter ? 'Đang thêm...' : '+ Thêm chương' }}
+            </button>
+          </div>
+
+          @if (loadingCurriculum) {
+            <p class="muted-text text-center py-8">Đang tải cấu trúc đề cương...</p>
+          } @else if (chapters.length === 0) {
+            <div class="empty-syllabus">
+              <p>Chưa có chương học nào. Hãy nhập tên chương và bấm <strong>"+ Thêm chương"</strong> ở trên.</p>
+            </div>
+          } @else {
+            <div class="editor-chapters-list">
+              @for (chapter of chapters; track chapter.id; let chIndex = $index) {
+                <div class="editor-chapter-card">
+                  <div class="editor-chapter-header">
+                    <div>
+                      <span class="group-num">Phần {{ chIndex + 1 }}</span>
+                      <strong class="editor-chapter-title">{{ chapter.title }}</strong>
+                    </div>
+                    <div class="editor-chapter-actions">
+                      <button
+                        type="button"
+                        class="btn-sm-action"
+                        (click)="openAddLessonForm(chapter.id)"
+                      >
+                        + Thêm bài học
+                      </button>
+                      <button
+                        type="button"
+                        class="btn-sm-action danger"
+                        (click)="deleteChapter(chapter.id)"
+                      >
+                        Xóa chương
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- New Lesson Form Inline inside this chapter -->
+                  @if (activeChapterForLesson === chapter.id) {
+                    <div class="inline-lesson-form">
+                      <h3 class="form-title">Tạo bài học mới</h3>
+                      <div class="form-group">
+                        <label>Tiêu đề bài học *</label>
+                        <input
+                          type="text"
+                          class="form-control"
+                          placeholder="VD: Cài đặt môi trường phát triển"
+                          [(ngModel)]="newLesson.title"
+                        />
+                      </div>
+
+                      <div class="form-group">
+                        <label>Loại bài giảng</label>
+                        <select class="form-control" [(ngModel)]="newLesson.type">
+                          <option value="VIDEO">Video bài giảng</option>
+                          <option value="DOCUMENT">Tài liệu văn bản</option>
+                        </select>
+                      </div>
+
+                      <!-- VIDEO UPLOAD FROM USER'S MACHINE -->
+                      @if (newLesson.type === 'VIDEO') {
+                        <div class="form-group">
+                          <label>Video bài giảng (Lấy file từ máy tính) *</label>
+
+                          <div class="video-upload-box">
+                            @if (!selectedVideoFile) {
+                              <label class="file-drop-area">
+                                <input
+                                  type="file"
+                                  accept="video/mp4,video/mkv,video/webm,video/quicktime,video/x-matroska"
+                                  (change)="onVideoFileSelected($event)"
+                                  style="display: none;"
+                                />
+                                <span class="drop-icon">🎬</span>
+                                <strong class="drop-title">Chọn video bài giảng từ máy tính của bạn</strong>
+                                <span class="drop-subtitle">Định dạng MP4, MKV, MOV, WebM</span>
+                              </label>
+                            } @else {
+                              <div class="selected-video-card">
+                                <div class="video-info-left">
+                                  <span class="video-icon">▶</span>
+                                  <div class="video-text-meta">
+                                    <strong class="video-name">{{ videoFileName }}</strong>
+                                    <span class="video-size">{{ videoFileSizeMB }}</span>
+                                  </div>
+                                </div>
+
+                                <div class="video-info-right">
+                                  <div class="auto-duration-badge">
+                                    <span class="duration-label">Thời lượng video:</span>
+                                    <strong>{{ videoDurationFormatted }}</strong>
+                                  </div>
+                                  <button type="button" class="btn-remove-video" (click)="removeSelectedVideo()">
+                                    ✕ Đổi file khác
+                                  </button>
+                                </div>
+                              </div>
+                            }
+
+                            <!-- Workflow note explaining MinIO & Kafka worker HLS transcode -->
+                            <div class="pipeline-note">
+                              <span class="note-icon">ℹ</span>
+                              <span>
+                                <strong>Quy trình xử lý:</strong> Video được đẩy lên Media Service và lưu vào <strong>MinIO</strong>. Sau khi lưu thành công, hệ thống gửi message qua <strong>Kafka</strong> để worker chạy FFmpeg chia nhỏ video thành các phân đoạn <strong>10s (HLS)</strong> và lưu lại MinIO để người học phát mượt mà không bị gián đoạn.
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      } @else {
+                        <div class="form-group">
+                          <label>Đường dẫn tài liệu (Document URL)</label>
+                          <input
+                            type="url"
+                            class="form-control"
+                            placeholder="https://..."
+                            [(ngModel)]="newLesson.documentUrl"
+                          />
+                        </div>
+                      }
+
+                      <div class="form-checkbox">
+                        <label>
+                          <input type="checkbox" [(ngModel)]="newLesson.isPreview" />
+                          Cho phép học viên xem thử miễn phí (Preview)
+                        </label>
+                      </div>
+
+                      <!-- Uploading status banner -->
+                      @if (uploadingVideo) {
+                        <div class="upload-progress-banner">
+                          <span class="spinner-small"></span>
+                          <span>{{ uploadingProgressText }}</span>
+                        </div>
+                      }
+
+                      <div class="form-actions-inline">
+                        <button type="button" class="btn-secondary" (click)="cancelAddLesson()" [disabled]="uploadingVideo">
+                          Hủy
+                        </button>
+                        <button
+                          type="button"
+                          class="btn-primary"
+                          [disabled]="addingLesson || uploadingVideo || !newLesson.title.trim() || (newLesson.type === 'VIDEO' && !selectedVideoFile && !newLesson.videoUrl)"
+                          (click)="saveLesson(chapter.id)"
+                        >
+                          {{ uploadingVideo ? 'Đang tải lên MinIO...' : (addingLesson ? 'Đang tạo...' : 'Lưu bài học') }}
+                        </button>
+                      </div>
+                    </div>
+                  }
+
+                  <!-- Lessons list inside chapter -->
+                  @if (chapter.lessons && chapter.lessons.length > 0) {
+                    <div class="editor-lessons-table">
+                      @for (lesson of chapter.lessons; track lesson.id) {
+                        <div class="editor-lesson-row">
+                          <div class="lesson-info">
+                            <span class="lesson-type-badge">{{ lesson.type }}</span>
+                            <span class="lesson-title">{{ lesson.title }}</span>
+                            @if (lesson.isPreview) {
+                              <span class="badge-preview">Học thử</span>
+                            }
+                            @if (lesson.videoUrl) {
+                              <span class="badge-hls-ready" title="Đã có luồng HLS trên MinIO">
+                                ✓ HLS Ready
+                              </span>
+                            } @else if (lesson.type === 'VIDEO') {
+                              <span class="badge-hls-pending" title="Chưa có file video hoặc đang xử lý qua Kafka">
+                                ⏳ Chờ video
+                              </span>
+                            }
+                          </div>
+                          <div class="lesson-meta-actions">
+                            <span class="muted-text text-xs">
+                              {{ (lesson.duration ? (lesson.duration / 60 | number:'1.0-0') : 0) }} phút ({{ lesson.duration || 0 }}s)
+                            </span>
+
+                            <!-- Upload video button for existing lesson -->
+                            @if (lesson.type === 'VIDEO') {
+                              <label class="btn-upload-lesson-video" title="Tải lên hoặc thay thế video từ máy tính">
+                                📤 Tải video
+                                <input
+                                  type="file"
+                                  accept="video/mp4,video/mkv,video/webm,video/quicktime"
+                                  (change)="triggerUploadForExistingLesson(lesson.id, $event, chapter)"
+                                  style="display: none;"
+                                />
+                              </label>
+                            }
+
+                            <button
+                              type="button"
+                              class="btn-del-lesson"
+                              (click)="deleteLesson(chapter.id, lesson.id)"
+                              title="Xóa bài học"
+                            >
+                              ✕
+                            </button>
+                          </div>
+                        </div>
+                      }
+                    </div>
+                  } @else {
+                    <p class="muted-text text-xs px-4 py-3 m-0">Chương này chưa có bài học nào.</p>
+                  }
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Toast Bar -->
+  @if (toastMessage) {
+    <div class="toast-bar" role="status">
+      <span>{{ toastMessage }}</span>
+    </div>
+  }
 </main>

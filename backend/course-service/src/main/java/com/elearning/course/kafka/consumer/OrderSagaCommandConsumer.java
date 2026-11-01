@@ -29,7 +29,9 @@ public class OrderSagaCommandConsumer {
             backOff = @BackOff(delay = 1000, multiplier = 2.0, maxDelay = 10000),
             retryTopicSuffix = "-enrollment-retry",
             dltTopicSuffix = "-enrollment-dlt")
-    @KafkaListener(topics = "${payment.order-saga-command-topic}", groupId = "course-service-order-saga")
+    @KafkaListener(
+            topics = "${payment.order-saga-command-topic}",
+            groupId = "${payment.order-saga-consumer-group:course-service-order-saga}")
     // Cấp quyền học và phát event thành công theo lệnh saga.
     public void onCommand(String payload) {
         try {

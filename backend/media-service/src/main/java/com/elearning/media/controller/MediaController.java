@@ -21,141 +21,148 @@ import java.util.List;
 @RequiredArgsConstructor
 public class MediaController {
 
-    private final MediaStorageService mediaStorageService;
+        private final MediaStorageService mediaStorageService;
 
-    @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ApiResponse<MediaResponse> uploadFile(
-            @RequestParam("file") MultipartFile file,
-            @RequestParam(value = "folder", required = false) String folder,
-            @RequestHeader(value = "X-User-Id", required = false) String userId) {
+        @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+        public ApiResponse<MediaResponse> uploadFile(
+                        @RequestParam("file") MultipartFile file,
+                        @RequestParam(value = "folder", required = false) String folder,
+                        @RequestHeader(value = "X-User-Id", required = false) String userId) {
 
-        MediaResponse response = mediaStorageService.uploadFile(file, folder, userId);
-        return ApiResponse.<MediaResponse>builder()
-                .code(200)
-                .message("File uploaded successfully (status: PENDING)")
-                .data(response)
-                .build();
-    }
+                MediaResponse response = mediaStorageService.uploadFile(file, folder, userId);
+                return ApiResponse.<MediaResponse>builder()
+                                .code(200)
+                                .message("File uploaded successfully (status: PENDING)")
+                                .data(response)
+                                .build();
+        }
 
-    @PostMapping(value = "/upload-video", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ApiResponse<MediaResponse> uploadVideoForHls(
-            @RequestParam("file") MultipartFile file,
-            @RequestHeader(value = "X-User-Id", required = false) String userId) {
+        @PostMapping(value = "/upload-video", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+        public ApiResponse<MediaResponse> uploadVideoForHls(
+                        @RequestParam("file") MultipartFile file,
+                        @RequestParam(value = "lessonId", required = false) String lessonId,
+                        @RequestHeader(value = "X-User-Id", required = false) String userId) {
 
-        MediaResponse response = mediaStorageService.uploadVideoForHls(file, userId);
-        return ApiResponse.<MediaResponse>builder()
-                .code(200)
-                .message("Video uploaded and transcoding to HLS started in background")
-                .data(response)
-                .build();
-    }
+                MediaResponse response = mediaStorageService.uploadVideoForHls(file, userId, lessonId);
+                return ApiResponse.<MediaResponse>builder()
+                                .code(200)
+                                .message("Video uploaded and transcoding command sent to Kafka")
+                                .data(response)
+                                .build();
+        }
 
-    @GetMapping("/status/{mediaId}")
-    public ApiResponse<MediaResponse> getMediaStatus(@PathVariable String mediaId) {
-        MediaResponse response = mediaStorageService.getMediaStatus(mediaId);
-        return ApiResponse.<MediaResponse>builder()
-                .code(200)
-                .message("Media status retrieved successfully")
-                .data(response)
-                .build();
-    }
+        @GetMapping("/status/{mediaId}")
+        public ApiResponse<MediaResponse> getMediaStatus(@PathVariable String mediaId) {
+                MediaResponse response = mediaStorageService.getMediaStatus(mediaId);
+                return ApiResponse.<MediaResponse>builder()
+                                .code(200)
+                                .message("Media status retrieved successfully")
+                                .data(response)
+                                .build();
+        }
 
-    @GetMapping(value = "/hls/{mediaId}/{fileName}")
-    public ResponseEntity<Resource> streamHlsFile(
-            @PathVariable String mediaId,
-            @PathVariable String fileName) {
+        @GetMapping(value = { "/hls/{mediaId}/{fileName}", "/lesson/hls/{mediaId}/{fileName}" })
+        public ResponseEntity<Resource> streamHlsFile(
+                        @PathVariable String mediaId,
+                        @PathVariable String fileName) {
 
-        String objectName = "hls/" + mediaId + "/" + fileName;
-        Resource resource = mediaStorageService.downloadFile(objectName);
-        String contentType = fileName.endsWith(".m3u8")
-                ? "application/vnd.apple.mpegurl"
-                : "video/MP2T";
+                Resource resource;
+                try {
+                        resource = mediaStorageService.downloadFile("lesson/hls/" + mediaId + "/" + fileName);
+                } catch (Exception e) {
+                        resource = mediaStorageService.downloadFile("hls/" + mediaId + "/" + fileName);
+                }
 
-        return ResponseEntity.ok()
-                .contentType(MediaType.parseMediaType(contentType))
-                .header(HttpHeaders.CACHE_CONTROL, "max-age=86400, public")
-                .body(resource);
-    }
+                String contentType = fileName.endsWith(".m3u8")
+                                ? "application/vnd.apple.mpegurl"
+                                : "video/MP2T";
 
-    @PostMapping(value = "/upload-multiple", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ApiResponse<List<MediaResponse>> uploadMultipleFiles(
-            @RequestParam("files") List<MultipartFile> files,
-            @RequestParam(value = "folder", required = false) String folder,
-            @RequestHeader(value = "X-User-Id", required = false) String userId) {
+                return ResponseEntity.ok()
+                                .contentType(MediaType.parseMediaType(contentType))
+                                .header(HttpHeaders.CACHE_CONTROL, "max-age=86400, public")
+                                .body(resource);
+        }
 
-        List<MediaResponse> responses = mediaStorageService.uploadMultipleFiles(files, folder, userId);
-        return ApiResponse.<List<MediaResponse>>builder()
-                .code(200)
-                .message("Files uploaded successfully (status: PENDING)")
-                .data(responses)
-                .build();
-    }
+        @PostMapping(value = "/upload-multiple", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+        public ApiResponse<List<MediaResponse>> uploadMultipleFiles(
+                        @RequestParam("files") List<MultipartFile> files,
+                        @RequestParam(value = "folder", required = false) String folder,
+                        @RequestHeader(value = "X-User-Id", required = false) String userId) {
 
-    @PutMapping("/confirm")
-    public ApiResponse<List<String>> confirmFiles(@RequestBody @Valid ConfirmFileRequest request) {
-        List<String> confirmed = mediaStorageService.confirmFiles(request.getFileNames());
-        return ApiResponse.<List<String>>builder()
-                .code(200)
-                .message("Files confirmed successfully")
-                .data(confirmed)
-                .build();
-    }
+                List<MediaResponse> responses = mediaStorageService.uploadMultipleFiles(files, folder, userId);
+                return ApiResponse.<List<MediaResponse>>builder()
+                                .code(200)
+                                .message("Files uploaded successfully (status: PENDING)")
+                                .data(responses)
+                                .build();
+        }
 
-    @PutMapping("/confirm-single")
-    public ApiResponse<Boolean> confirmSingleFile(@RequestParam("objectName") String objectName) {
-        boolean success = mediaStorageService.confirmFile(objectName);
-        return ApiResponse.<Boolean>builder()
-                .code(200)
-                .message(success ? "File confirmed successfully" : "File not found or already confirmed")
-                .data(success)
-                .build();
-    }
+        @PutMapping("/confirm")
+        public ApiResponse<List<String>> confirmFiles(@RequestBody @Valid ConfirmFileRequest request) {
+                List<String> confirmed = mediaStorageService.confirmFiles(request.getFileNames());
+                return ApiResponse.<List<String>>builder()
+                                .code(200)
+                                .message("Files confirmed successfully")
+                                .data(confirmed)
+                                .build();
+        }
 
-    @GetMapping("/presigned-url")
-    public ApiResponse<String> getPresignedUrl(
-            @RequestParam("objectName") String objectName,
-            @RequestParam(value = "expiry", defaultValue = "86400") int expiry) {
+        @PutMapping("/confirm-single")
+        public ApiResponse<Boolean> confirmSingleFile(@RequestParam("objectName") String objectName) {
+                boolean success = mediaStorageService.confirmFile(objectName);
+                return ApiResponse.<Boolean>builder()
+                                .code(200)
+                                .message(success ? "File confirmed successfully"
+                                                : "File not found or already confirmed")
+                                .data(success)
+                                .build();
+        }
 
-        String url = mediaStorageService.getPresignedUrl(objectName, expiry);
-        return ApiResponse.<String>builder()
-                .code(200)
-                .message("Presigned URL generated successfully")
-                .data(url)
-                .build();
-    }
+        @GetMapping("/presigned-url")
+        public ApiResponse<String> getPresignedUrl(
+                        @RequestParam("objectName") String objectName,
+                        @RequestParam(value = "expiry", defaultValue = "86400") int expiry) {
 
-    @DeleteMapping("/delete")
-    public ApiResponse<Void> deleteFile(@RequestParam("objectName") String objectName) {
-        mediaStorageService.deleteFile(objectName);
-        return ApiResponse.<Void>builder()
-                .code(200)
-                .message("File deleted successfully")
-                .build();
-    }
+                String url = mediaStorageService.getPresignedUrl(objectName, expiry);
+                return ApiResponse.<String>builder()
+                                .code(200)
+                                .message("Presigned URL generated successfully")
+                                .data(url)
+                                .build();
+        }
 
-    @GetMapping("/download")
-    public ResponseEntity<Resource> downloadFile(@RequestParam("objectName") String objectName) {
-        StatObjectResponse stat = mediaStorageService.getFileStat(objectName);
-        Resource resource = mediaStorageService.downloadFile(objectName);
+        @DeleteMapping("/delete")
+        public ApiResponse<Void> deleteFile(@RequestParam("objectName") String objectName) {
+                mediaStorageService.deleteFile(objectName);
+                return ApiResponse.<Void>builder()
+                                .code(200)
+                                .message("File deleted successfully")
+                                .build();
+        }
 
-        String filename = objectName.contains("/")
-                ? objectName.substring(objectName.lastIndexOf("/") + 1)
-                : objectName;
+        @GetMapping("/download")
+        public ResponseEntity<Resource> downloadFile(@RequestParam("objectName") String objectName) {
+                StatObjectResponse stat = mediaStorageService.getFileStat(objectName);
+                Resource resource = mediaStorageService.downloadFile(objectName);
 
-        return ResponseEntity.ok()
-                .contentType(MediaType.parseMediaType(stat.contentType()))
-                .contentLength(stat.size())
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
-                .body(resource);
-    }
+                String filename = objectName.contains("/")
+                                ? objectName.substring(objectName.lastIndexOf("/") + 1)
+                                : objectName;
 
-    @PostMapping("/trigger-cleanup")
-    public ApiResponse<Integer> triggerCleanup() {
-        int deleted = mediaStorageService.cleanupOrphanPendingFiles();
-        return ApiResponse.<Integer>builder()
-                .code(200)
-                .message("Orphan files cleanup triggered successfully")
-                .data(deleted)
-                .build();
-    }
+                return ResponseEntity.ok()
+                                .contentType(MediaType.parseMediaType(stat.contentType()))
+                                .contentLength(stat.size())
+                                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
+                                .body(resource);
+        }
+
+        @PostMapping("/trigger-cleanup")
+        public ApiResponse<Integer> triggerCleanup() {
+                int deleted = mediaStorageService.cleanupOrphanPendingFiles();
+                return ApiResponse.<Integer>builder()
+                                .code(200)
+                                .message("Orphan files cleanup triggered successfully")
+                                .data(deleted)
+                                .build();
+        }
 }

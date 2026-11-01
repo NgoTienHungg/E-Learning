@@ -54,7 +54,7 @@ public class MinioAvatarStorageService {
             case "image/webp" -> "webp";
             default -> throw new AppException(ErrorCode.INVALID_AVATAR);
         };
-        String objectName = userId + "/" + UUID.randomUUID() + "." + extension;
+        String objectName = "avatars/" + userId + "/" + UUID.randomUUID() + "." + extension;
 
         try {
             ensureBucket();
@@ -121,8 +121,12 @@ public class MinioAvatarStorageService {
             objectName = objectName.substring(legacyPrefix.length());
         }
 
-        if (!objectName.matches("[0-9a-fA-F-]{36}/[0-9a-fA-F-]{36}\\.(png|jpg|webp)")
-                || !objectName.startsWith(userId + "/")) {
+        boolean isNewFormat = objectName.matches("avatars/[0-9a-fA-F-]{36}/[0-9a-fA-F-]{36}\\.(png|jpg|webp)")
+                && objectName.startsWith("avatars/" + userId + "/");
+        boolean isLegacyFormat = objectName.matches("[0-9a-fA-F-]{36}/[0-9a-fA-F-]{36}\\.(png|jpg|webp)")
+                && objectName.startsWith(userId + "/");
+        if (!isNewFormat && !isLegacyFormat) {
+
             return null;
         }
         return objectName;

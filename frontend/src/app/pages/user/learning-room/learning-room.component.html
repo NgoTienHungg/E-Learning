@@ -1,0 +1,164 @@
+<div class="theater-shell">
+  <!-- Topbar for Learning Theater -->
+  <header class="theater-topbar">
+    <div class="topbar-left">
+      <a [routerLink]="['/courses', courseId]" class="btn-exit" title="Quay lại chi tiết khóa học">
+        ← Thoát
+      </a>
+      <div class="topbar-info">
+        <span class="course-kicker">{{ progress?.courseTitle || 'Đang học' }}</span>
+        <h1 class="lesson-top-title">{{ currentLessonTitle }}</h1>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <!-- Course Progress Indicator -->
+      <div class="progress-cluster">
+        <div class="progress-metric">
+          <span class="progress-label">Tiến độ khóa học:</span>
+          <strong>{{ progress?.progressPercentage || 0 }}%</strong>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div
+            class="progress-fill"
+            [style.width.%]="progress?.progressPercentage || 0"
+          ></div>
+        </div>
+      </div>
+
+      <!-- Mark Completed Button -->
+      <button
+        type="button"
+        class="btn-complete-lesson"
+        [class.completed]="isCurrentLessonCompleted"
+        [disabled]="completingLesson || isCurrentLessonCompleted"
+        (click)="markComplete()"
+      >
+        @if (completingLesson) {
+          Đang ghi nhận...
+        } @else if (isCurrentLessonCompleted) {
+          ✓ Đã hoàn thành
+        } @else {
+          Đánh dấu đã học ✓
+        }
+      </button>
+    </div>
+  </header>
+
+  <!-- Loading State -->
+  @if (loading) {
+    <div class="theater-loading">
+      <div class="skeleton-player skeleton"></div>
+      <p class="mt-4 muted-text">Đang kết nối phòng học và chuẩn bị bài giảng...</p>
+    </div>
+  }
+
+  <!-- Error State -->
+  @if (!loading && error) {
+    <div class="state-container state-error theater-error">
+      <div class="state-icon">🔒</div>
+      <h2 class="state-title">Không thể truy cập phòng học</h2>
+      <p class="state-desc">{{ error }}</p>
+      <a routerLink="/courses" class="btn-primary">Về danh sách khóa học</a>
+    </div>
+  }
+
+  <!-- Main Theater Workspace -->
+  @if (!loading && !error) {
+    <div class="theater-workspace">
+      <!-- Media Stage (Left Column 72%) -->
+      <main class="theater-stage" aria-label="Nội dung bài học">
+        <div class="player-wrapper">
+          @if (activeLesson?.videoUrl) {
+            <video
+              #videoPlayer
+              class="video-element"
+              controls
+              controlsList="nodownload"
+              [src]="videoStreamUrl"
+              (timeupdate)="onTimeUpdate($event)"
+              (ended)="onVideoEnded()"
+            >
+              Trình duyệt của bạn không hỗ trợ phát video HTML5.
+            </video>
+          } @else {
+            <div class="document-placeholder">
+              <div class="doc-icon">📄</div>
+              <h3>Bài giảng lý thuyết & Tài liệu đọc</h3>
+              <p>Nội dung bài giảng này được cung cấp dưới dạng tài liệu văn bản.</p>
+              @if (activeLesson?.documentUrl) {
+                <a [href]="activeLesson!.documentUrl" target="_blank" class="btn-primary">
+                  Mở tài liệu bài học ↗
+                </a>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Lesson Meta & Description Footer -->
+        <div class="lesson-details-card">
+          <div class="lesson-header-row">
+            <div>
+              <span class="chapter-context">{{ activeChapterTitle }}</span>
+              <h2 class="lesson-h2">{{ currentLessonTitle }}</h2>
+            </div>
+          </div>
+
+          <div class="lesson-notes">
+            <p>
+              Hãy ghi chép lại các kiến thức trọng tâm trong video và hoàn thành bài tập thực hành. Sau khi nắm vững kiến thức, bấm nút <strong>"Đánh dấu đã học"</strong> ở góc trên bên phải để ghi nhận tiến độ.
+            </p>
+          </div>
+        </div>
+      </main>
+
+      <!-- Curriculum Playlist Sidebar (Right Column 28%) -->
+      <aside class="theater-sidebar" aria-label="Danh mục bài học">
+        <div class="sidebar-header">
+          <h2 class="sidebar-title">Mục lục khóa học</h2>
+        </div>
+
+        <div class="sidebar-chapters">
+          @for (chapter of progress?.chapters; track chapter.chapterId; let chIdx = $index) {
+            <div class="chapter-group">
+              <div class="chapter-group-header">
+                <span class="group-num">Phần {{ chIdx + 1 }}</span>
+                <strong class="group-title">{{ chapter.chapterTitle }}</strong>
+              </div>
+
+              <div class="playlist-lessons">
+                @for (lesson of chapter.lessons; track lesson.lessonId) {
+                  <button
+                    type="button"
+                    class="playlist-item"
+                    [class.active]="lesson.lessonId === activeLessonId"
+                    [class.completed]="isLessonCompleted(lesson)"
+                    (click)="switchLesson(chapter.chapterTitle, lesson)"
+                  >
+                    <span class="playlist-status-icon">
+                      @if (isLessonCompleted(lesson)) {
+                        ✓
+                      } @else if (lesson.lessonId === activeLessonId) {
+                        ▶
+                      } @else {
+                        ○
+                      }
+                    </span>
+                    <span class="playlist-title">{{ lesson.lessonTitle }}</span>
+                  </button>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </aside>
+    </div>
+  }
+
+  <!-- Toast Notification -->
+  @if (toastMessage) {
+    <div class="toast-bar" role="status">
+      <span>{{ toastMessage }}</span>
+    </div>
+  }
+</div>

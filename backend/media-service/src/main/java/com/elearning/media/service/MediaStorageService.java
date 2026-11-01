@@ -5,6 +5,8 @@ import com.elearning.media.entity.MediaFile;
 import com.elearning.media.enums.FileStatus;
 import com.elearning.media.exception.AppException;
 import com.elearning.media.exception.ErrorCode;
+import com.elearning.media.kafka.dto.VideoTranscodeCommand;
+import com.elearning.media.kafka.producer.VideoTranscodeProducer;
 import com.elearning.media.repository.MediaFileRepository;
 import io.minio.*;
 import io.minio.http.Method;
@@ -32,7 +34,7 @@ public class MediaStorageService {
     private final MinioClient minioClient;
     private final MinioClient minioPresignClient;
     private final MediaFileRepository mediaFileRepository;
-    private final HlsTranscodeService hlsTranscodeService;
+    private final VideoTranscodeProducer videoTranscodeProducer;
 
     @Value("${minio.bucket}")
     private String bucket;
@@ -44,11 +46,11 @@ public class MediaStorageService {
             @Qualifier("minioClient") MinioClient minioClient,
             @Qualifier("minioPresignClient") MinioClient minioPresignClient,
             MediaFileRepository mediaFileRepository,
-            HlsTranscodeService hlsTranscodeService) {
+            VideoTranscodeProducer videoTranscodeProducer) {
         this.minioClient = minioClient;
         this.minioPresignClient = minioPresignClient;
         this.mediaFileRepository = mediaFileRepository;
-        this.hlsTranscodeService = hlsTranscodeService;
+        this.videoTranscodeProducer = videoTranscodeProducer;
     }
 
     @Transactional
@@ -118,6 +120,10 @@ public class MediaStorageService {
     }
 
     public MediaResponse uploadVideoForHls(MultipartFile file, String userId) {
+        return uploadVideoForHls(file, userId, null);
+    }
+
+    public MediaResponse uploadVideoForHls(MultipartFile file, String userId, String lessonId) {
         if (file == null || file.isEmpty()) {
             throw new AppException(ErrorCode.FILE_EMPTY);
         }
@@ -166,8 +172,14 @@ public class MediaStorageService {
 
             mediaFile = mediaFileRepository.saveAndFlush(mediaFile);
 
-            // 3. Kích hoạt transcode HLS bất đồng bộ (chạy ngầm, không block request)
-            hlsTranscodeService.transcodeToHls(mediaFile.getId());
+            // 3. Bắn event vào Kafka để worker xử lý HLS ngầm
+            videoTranscodeProducer.sendTranscodeCommand(VideoTranscodeCommand.builder()
+                    .mediaId(mediaFile.getId())
+                    .lessonId(lessonId)
+                    .rawFilePath(rawObjectName)
+                    .bucket(bucket)
+                    .userId(userId)
+                    .build());
 
             return MediaResponse.builder()
                     .id(mediaFile.getId())

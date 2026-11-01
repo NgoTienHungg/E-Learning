@@ -4,23 +4,23 @@
     @if (auth.getRole() === 'ADMIN') {
       <a routerLink="/admin/dashboard" routerLinkActive="active">Tổng quan</a>
       <a class="admin-users-link" routerLink="/admin/users" routerLinkActive="active">Người dùng</a>
-      <a routerLink="/courses" routerLinkActive="active">Khóa học</a>
+      <a routerLink="/courses" routerLinkActive="active">Khám phá</a>
     } @else if (auth.getRole() === 'TEACHER') {
-      <a routerLink="/teacher/dashboard" routerLinkActive="active">Khóa học của tôi</a>
-      <a routerLink="/courses">Xem khóa học</a>
+      <a routerLink="/teacher/dashboard" routerLinkActive="active">Quản lý khóa học</a>
+      <a routerLink="/courses" routerLinkActive="active">Thư viện</a>
     } @else {
-      <a routerLink="/courses" routerLinkActive="active">Khóa học</a>
-      <a routerLink="/courses">Tìm kiếm</a>
-      <a routerLink="/courses">Dành cho bạn</a>
+      <a routerLink="/courses" routerLinkActive="active">Khám phá khóa học</a>
+      <a routerLink="/my-courses" routerLinkActive="active">Khóa học của tôi</a>
     }
   </nav>
+
   @if (auth.isAuthenticated()) {
     <div class="account-menu">
       <button class="avatar-button" aria-label="Mở menu tài khoản" [attr.aria-expanded]="menuOpen" (click)="menuOpen = !menuOpen">
         @if (profile?.avatarUrl) {
           <img class="avatar" [src]="profile?.avatarUrl" [alt]="profile?.fullName || 'Ảnh đại diện'">
         } @else {
-          <span class="avatar">{{ profile?.fullName?.charAt(0) || 'H' }}</span>
+          <span class="avatar">{{ userInitial }}</span>
         }
         <span class="avatar-chevron">⌄</span>
       </button>
@@ -55,7 +55,7 @@
           @if (profile.avatarUrl) {
             <img class="profile-avatar" [src]="profile.avatarUrl" [alt]="profile.fullName">
           } @else {
-            <span class="profile-avatar profile-avatar-fallback">{{ profile.fullName.charAt(0) || '?' }}</span>
+            <span class="profile-avatar profile-avatar-fallback">{{ userInitial }}</span>
           }
           <div>
             <strong>{{ profile.fullName }}</strong>
