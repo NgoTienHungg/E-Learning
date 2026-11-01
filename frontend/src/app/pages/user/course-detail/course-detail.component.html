@@ -1,0 +1,259 @@
+<main class="detail-page">
+  <!-- Breadcrumb -->
+  <nav class="breadcrumb-bar" aria-label="Đường dẫn điều hướng">
+    <a routerLink="/courses" class="breadcrumb-link">Khám phá khóa học</a>
+    <span class="breadcrumb-sep">/</span>
+    <span class="breadcrumb-current">{{ course?.title || 'Chi tiết khóa học' }}</span>
+  </nav>
+
+  <!-- Loading State -->
+  @if (loading) {
+    <div class="detail-layout">
+      <div class="detail-main">
+        <div class="skeleton-line skeleton w-1/4 mb-4" style="height: 20px;"></div>
+        <div class="skeleton-line skeleton w-3/4 mb-6" style="height: 36px;"></div>
+        <div class="skeleton-line skeleton w-full mb-3" style="height: 16px;"></div>
+        <div class="skeleton-line skeleton w-5/6 mb-8" style="height: 16px;"></div>
+        <div class="skeleton-line skeleton w-full mb-4" style="height: 200px;"></div>
+      </div>
+      <div class="detail-aside">
+        <div class="skeleton-card skeleton" style="height: 360px;"></div>
+      </div>
+    </div>
+  }
+
+  <!-- Error State -->
+  @if (!loading && error) {
+    <div class="state-container state-error" role="alert">
+      <div class="state-icon">⚠</div>
+      <h2 class="state-title">Không thể tải thông tin khóa học</h2>
+      <p class="state-desc">{{ error }}</p>
+      <a routerLink="/courses" class="btn-primary">Quay lại danh sách khóa học</a>
+    </div>
+  }
+
+  <!-- Loaded Course Content -->
+  @if (!loading && !error && course) {
+    <div class="detail-layout">
+      <!-- Left Column: Syllabus & Details (65%) -->
+      <section class="detail-main" aria-label="Nội dung khóa học">
+        <div class="course-meta-header">
+          <div class="course-badges">
+            <span class="badge-level">{{ levelLabel(course.level) }}</span>
+            @if (course.isFree) {
+              <span class="badge-free">Miễn phí</span>
+            } @else {
+              <span class="badge-paid">{{ formatPrice(course.price) }}</span>
+            }
+          </div>
+
+          <h1 class="detail-course-title">{{ course.title }}</h1>
+
+          @if (course.tags && course.tags.length > 0) {
+            <div class="course-tags">
+              @for (tag of course.tags; track tag) {
+                <span class="badge-tag">{{ tag }}</span>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Course Description Section -->
+        <article class="detail-section">
+          <h2 class="section-title">Giới thiệu khóa học</h2>
+          <div class="course-rich-desc">
+            <p>{{ course.description || 'Chưa có thông tin mô tả chi tiết cho khóa học này.' }}</p>
+          </div>
+        </article>
+
+        <!-- Course Curriculum Section (Syllabus) -->
+        <article class="detail-section">
+          <div class="section-header-row">
+            <div>
+              <h2 class="section-title">Đề cương chi tiết</h2>
+              <p class="section-subtitle">
+                {{ curriculum?.chapters?.length || 0 }} chương • {{ totalLessons() }} bài học
+              </p>
+            </div>
+          </div>
+
+          @if (curriculum?.chapters && curriculum!.chapters.length > 0) {
+            <div class="curriculum-accordion">
+              @for (chapter of curriculum!.chapters; track chapter.id; let chIndex = $index) {
+                <div class="chapter-block" [class.open]="expandedChapters[chapter.id]">
+                  <button
+                    type="button"
+                    class="chapter-toggle-btn"
+                    (click)="toggleChapter(chapter.id)"
+                    [attr.aria-expanded]="expandedChapters[chapter.id]"
+                  >
+                    <div class="chapter-info">
+                      <span class="chapter-index">Phần {{ chIndex + 1 }}</span>
+                      <strong class="chapter-title">{{ chapter.title }}</strong>
+                    </div>
+                    <div class="chapter-meta">
+                      <span class="chapter-count">{{ chapter.lessons.length || 0 }} bài</span>
+                      <span class="chapter-chevron">{{ expandedChapters[chapter.id] ? '▲' : '▼' }}</span>
+                    </div>
+                  </button>
+
+                  @if (expandedChapters[chapter.id]) {
+                    <ul class="lesson-list">
+                      @for (lesson of chapter.lessons; track lesson.id; let lIndex = $index) {
+                        <li class="lesson-row">
+                          <div class="lesson-left">
+                            <span class="lesson-type-icon">
+                              @if (lesson.type === 'VIDEO') { ▶ }
+                              @else if (lesson.type === 'DOCUMENT') { 📄 }
+                              @else { ✍ }
+                            </span>
+                            <span class="lesson-title">{{ lesson.title }}</span>
+                            @if (lesson.isPreview) {
+                              <span class="badge-preview">Xem thử</span>
+                            }
+                          </div>
+                          <div class="lesson-right">
+                            <span class="lesson-duration">{{ formatDuration(lesson.duration) }}</span>
+                          </div>
+                        </li>
+                      }
+                    </ul>
+                  }
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="empty-syllabus">
+              <p>Đề cương bài giảng đang được cập nhật bởi giảng viên.</p>
+            </div>
+          }
+        </article>
+
+        <!-- Course Reviews Section -->
+        <article class="detail-section">
+          <h2 class="section-title">Nhận xét từ học viên</h2>
+          
+          <!-- Submit Review Form if enrolled -->
+          @if (isEnrolled) {
+            <div class="review-compose-box">
+              <h3 class="compose-title">Chia sẻ cảm nhận của bạn về khóa học</h3>
+              <div class="rating-picker">
+                <span class="rating-label">Điểm đánh giá:</span>
+                <select [(ngModel)]="newRating" class="rating-select">
+                  <option [ngValue]="5">5 sao - Rất xuất sắc</option>
+                  <option [ngValue]="4">4 sao - Tốt, bổ ích</option>
+                  <option [ngValue]="3">3 sao - Bình thường</option>
+                  <option [ngValue]="2">2 sao - Chưa đầy đủ</option>
+                  <option [ngValue]="1">1 sao - Cần cải thiện</option>
+                </select>
+              </div>
+
+              <textarea
+                class="review-textarea"
+                rows="3"
+                placeholder="Viết nhận xét của bạn..."
+                [(ngModel)]="newComment"
+              ></textarea>
+
+              @if (reviewError) {
+                <p class="form-error">{{ reviewError }}</p>
+              }
+
+              <button
+                type="button"
+                class="btn-primary"
+                [disabled]="submittingReview || !newComment.trim()"
+                (click)="submitReview()"
+              >
+                {{ submittingReview ? 'Đang gửi...' : 'Gửi nhận xét' }}
+              </button>
+            </div>
+          }
+
+          <!-- Reviews List -->
+          @if (reviews && reviews.length > 0) {
+            <div class="reviews-list">
+              @for (rev of reviews; track rev.id) {
+                <div class="review-card">
+                  <div class="review-header">
+                    <span class="review-stars">★ {{ rev.rating }}/5</span>
+                    <span class="review-date">{{ rev.createdAt | slice:0:10 }}</span>
+                  </div>
+                  <p class="review-comment">{{ rev.comment }}</p>
+                </div>
+              }
+            </div>
+          } @else {
+            <p class="muted-text">Chưa có đánh giá nào cho khóa học này. Hãy là người đầu tiên trải nghiệm!</p>
+          }
+        </article>
+      </section>
+
+      <!-- Right Column: Sticky Enrollment Box (35%) -->
+      <aside class="detail-aside" aria-label="Thông tin ghi danh">
+        <div class="enrollment-card">
+          <!-- Thumbnail Media preview -->
+          <div class="card-thumb-wrap">
+            @if (course.thumbnailUrl) {
+              <img [src]="course.thumbnailUrl" [alt]="course.title" class="card-thumb" />
+            } @else {
+              <div class="card-thumb-fallback">
+                <span>{{ course.title.slice(0, 2).toUpperCase() }}</span>
+              </div>
+            }
+          </div>
+
+          <div class="card-body">
+            <div class="price-banner">
+              @if (course.isFree) {
+                <span class="price-val free">Miễn phí</span>
+                <span class="price-sub">Truy cập học ngay không tính phí</span>
+              } @else {
+                <span class="price-val paid">{{ formatPrice(course.price) }}</span>
+                <span class="price-sub">Thanh toán một lần, học trọn đời</span>
+              }
+            </div>
+
+            <!-- Action CTA Button -->
+            <button
+              type="button"
+              class="btn-enroll-action"
+              [disabled]="enrolling"
+              (click)="handleEnroll()"
+            >
+              @if (enrolling) {
+                Đang xử lý...
+              } @else if (isEnrolled) {
+                Vào phòng học ngay →
+              } @else if (course.isFree) {
+                Ghi danh học miễn phí →
+              } @else {
+                Thanh toán & Bắt đầu học →
+              }
+            </button>
+
+            <!-- Value Proposition Checklist -->
+            <ul class="value-props">
+              <li>
+                <span class="prop-icon">✓</span>
+                <span>Truy cập trọn đời tất cả bài học</span>
+              </li>
+              <li>
+                <span class="prop-icon">✓</span>
+                <span>Học trên máy tính, máy tính bảng và điện thoại</span>
+              </li>
+              <li>
+                <span class="prop-icon">✓</span>
+                <span>Tài liệu thực hành và mã nguồn đính kèm</span>
+              </li>
+              <li>
+                <span class="prop-icon">✓</span>
+                <span>Ghi nhận tiến độ và hoàn thành khóa học</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </aside>
+    </div>
+  }
+</main>

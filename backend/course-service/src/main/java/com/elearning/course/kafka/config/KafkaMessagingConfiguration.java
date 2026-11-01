@@ -39,6 +39,14 @@ public class KafkaMessagingConfiguration {
     }
 
     @Bean
+    NewTopic videoProcessedEventTopic(
+            @Value("${media.video-processed-event-topic:video-processed-event-topic}") String topicName,
+            @Value("${spring.kafka.topic.partitions:3}") int partitions,
+            @Value("${spring.kafka.topic.replication-factor:3}") short replicationFactor) {
+        return TopicBuilder.name(topicName).partitions(partitions).replicas(replicationFactor).build();
+    }
+
+    @Bean
     ProducerFactory<String, String> courseProducerFactory(
             @Value("${spring.kafka.bootstrap-servers}") String bootstrapServers) {
         Map<String, Object> properties = new HashMap<>();
@@ -60,7 +68,7 @@ public class KafkaMessagingConfiguration {
     @Bean
     ConsumerFactory<String, String> courseConsumerFactory(
             @Value("${spring.kafka.bootstrap-servers}") String bootstrapServers,
-            @Value("${spring.kafka.consumer.group-id}") String groupId,
+            @Value("${spring.kafka.consumer.group-id:course-service-group}") String groupId,
             @Value("${spring.kafka.consumer.auto-offset-reset:earliest}") String offsetReset) {
         Map<String, Object> properties = new HashMap<>();
         properties.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);

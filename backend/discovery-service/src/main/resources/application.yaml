@@ -1,9 +1,14 @@
-spring:
-  application:
-    name: discovery-service
-
 server:
   port: 8761
+
+spring:
+  config:
+    import:
+      - optional:file:./backend/.env[.properties]
+      - optional:file:../.env[.properties]
+      - optional:file:./.env[.properties]
+  application:
+    name: discovery-service
 
 eureka:
   client:

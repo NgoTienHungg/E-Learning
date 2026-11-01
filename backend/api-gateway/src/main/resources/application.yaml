@@ -43,3 +43,6 @@ eureka:
 
 jwt:
   signerKey: ${JWT_SIGNER_KEY}
+
+app:
+  frontend-url: ${FRONTEND_URL:http://localhost:4200}

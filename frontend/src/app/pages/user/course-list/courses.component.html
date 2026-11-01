@@ -1,3 +1,244 @@
-<main class="role-placeholder">
-  Đây là trang dành cho học viên.
+<main class="catalog-page">
+  <!-- Page Header -->
+  <header class="catalog-header">
+    <div class="catalog-header-inner">
+      <span class="catalog-kicker">THƯ VIỆN BÀI GIẢNG ĐƯƠNG ĐẠI</span>
+      <h1 class="catalog-title">Khám phá tri thức & Kỹ năng số</h1>
+      <p class="catalog-desc">
+        Hệ thống khóa học được biên soạn có cấu trúc, từ nền tảng đến chuyên sâu. Học theo nhịp độ của riêng bạn với video chất lượng cao và tài liệu thực tế.
+      </p>
+    </div>
+  </header>
+
+  <div class="catalog-layout">
+    <!-- Filter Sidebar (Left Column) -->
+    <aside class="catalog-sidebar" aria-label="Bộ lọc khóa học">
+      <div class="filter-box">
+        <h2 class="filter-heading">Tìm kiếm</h2>
+        <div class="search-input-wrap">
+          <input
+            type="search"
+            class="search-input"
+            placeholder="Tên khóa học, chủ đề..."
+            [(ngModel)]="searchQuery"
+            (keyup.enter)="onSearch()"
+          />
+          <button type="button" class="search-btn" (click)="onSearch()" aria-label="Tìm kiếm">
+            🔍
+          </button>
+        </div>
+      </div>
+
+      <div class="filter-box">
+        <h2 class="filter-heading">Trình độ</h2>
+        <div class="filter-options">
+          <button
+            type="button"
+            class="filter-chip"
+            [class.active]="selectedLevel === 'ALL'"
+            (click)="filterLevel('ALL')"
+          >
+            Tất cả trình độ
+          </button>
+          <button
+            type="button"
+            class="filter-chip"
+            [class.active]="selectedLevel === 'BEGINNER'"
+            (click)="filterLevel('BEGINNER')"
+          >
+            Cơ bản (Beginner)
+          </button>
+          <button
+            type="button"
+            class="filter-chip"
+            [class.active]="selectedLevel === 'INTERMEDIATE'"
+            (click)="filterLevel('INTERMEDIATE')"
+          >
+            Trung cấp (Intermediate)
+          </button>
+          <button
+            type="button"
+            class="filter-chip"
+            [class.active]="selectedLevel === 'ADVANCED'"
+            (click)="filterLevel('ADVANCED')"
+          >
+            Nâng cao (Advanced)
+          </button>
+        </div>
+      </div>
+
+      <div class="filter-box">
+        <h2 class="filter-heading">Học phí</h2>
+        <div class="filter-options">
+          <button
+            type="button"
+            class="filter-chip"
+            [class.active]="selectedPricing === 'ALL'"
+            (click)="filterPricing('ALL')"
+          >
+            Tất cả
+          </button>
+          <button
+            type="button"
+            class="filter-chip"
+            [class.active]="selectedPricing === 'FREE'"
+            (click)="filterPricing('FREE')"
+          >
+            Khóa học miễn phí
+          </button>
+          <button
+            type="button"
+            class="filter-chip"
+            [class.active]="selectedPricing === 'PAID'"
+            (click)="filterPricing('PAID')"
+          >
+            Khóa học có phí
+          </button>
+        </div>
+      </div>
+
+      @if (searchQuery || selectedLevel !== 'ALL' || selectedPricing !== 'ALL') {
+        <button type="button" class="btn-clear-filters" (click)="resetFilters()">
+          ✕ Xóa tất cả bộ lọc
+        </button>
+      }
+    </aside>
+
+    <!-- Main Content Area (Right Column) -->
+    <section class="catalog-content" aria-label="Danh sách khóa học">
+      <!-- Catalog Controls / Result count -->
+      <div class="catalog-meta-bar">
+        <span class="result-count">
+          @if (!loading) {
+            Hiển thị <strong>{{ courses.length }}</strong> trên tổng số <strong>{{ totalItems }}</strong> khóa học
+          } @else {
+            Đang tải dữ liệu khóa học...
+          }
+        </span>
+      </div>
+
+      <!-- Loading State: Skeletons -->
+      @if (loading) {
+        <div class="course-grid">
+          @for (item of [1, 2, 3, 4, 5, 6]; track item) {
+            <div class="course-item skeleton-card">
+              <div class="skeleton-thumb skeleton"></div>
+              <div class="skeleton-text-wrap">
+                <div class="skeleton-line skeleton w-1/3"></div>
+                <div class="skeleton-line skeleton w-3/4"></div>
+                <div class="skeleton-line skeleton w-full"></div>
+                <div class="skeleton-line skeleton w-1/2"></div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Error State -->
+      @if (!loading && error) {
+        <div class="state-container state-error" role="alert">
+          <div class="state-icon">⚠</div>
+          <h2 class="state-title">Đã có lỗi xảy ra</h2>
+          <p class="state-desc">{{ error }}</p>
+          <button type="button" class="btn-secondary" (click)="loadCourses()">Thử lại ngay</button>
+        </div>
+      }
+
+      <!-- Empty State -->
+      @if (!loading && !error && courses.length === 0) {
+        <div class="state-container state-empty">
+          <div class="state-icon">📖</div>
+          <h2 class="state-title">Không tìm thấy khóa học nào</h2>
+          <p class="state-desc">
+            Không có khóa học nào khớp với tiêu chí tìm kiếm hoặc bộ lọc hiện tại của bạn.
+          </p>
+          <button type="button" class="btn-primary" (click)="resetFilters()">
+            Xóa bộ lọc & xem tất cả
+          </button>
+        </div>
+      }
+
+      <!-- Course List Grid -->
+      @if (!loading && !error && courses.length > 0) {
+        <div class="course-grid">
+          @for (course of courses; track course.id) {
+            <article class="course-item">
+              <a [routerLink]="['/courses', course.id]" class="course-thumb-link">
+                @if (course.thumbnailUrl) {
+                  <img
+                    [src]="course.thumbnailUrl"
+                    [alt]="course.title"
+                    class="course-thumb"
+                    loading="lazy"
+                  />
+                } @else {
+                  <div class="course-thumb-fallback">
+                    <span>{{ course.title.slice(0, 2).toUpperCase() }}</span>
+                  </div>
+                }
+              </a>
+
+              <div class="course-body">
+                <div class="course-badges">
+                  <span class="badge-level">{{ levelLabel(course.level) }}</span>
+                  @if (course.isFree) {
+                    <span class="badge-free">Miễn phí</span>
+                  } @else {
+                    <span class="badge-paid">{{ formatPrice(course.price) }}</span>
+                  }
+                </div>
+
+                <h2 class="course-item-title">
+                  <a [routerLink]="['/courses', course.id]">{{ course.title }}</a>
+                </h2>
+
+                <p class="course-item-desc">
+                  {{ course.description || 'Khóa học cung cấp kiến thức nền tảng và bài tập thực hành ứng dụng thực tế.' }}
+                </p>
+
+                @if (course.tags && course.tags.length > 0) {
+                  <div class="course-tags">
+                    @for (tag of course.tags; track tag) {
+                      <span class="badge-tag">{{ tag }}</span>
+                    }
+                  </div>
+                }
+
+                <div class="course-footer">
+                  <a [routerLink]="['/courses', course.id]" class="btn-explore">
+                    Khám phá khóa học →
+                  </a>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+
+        <!-- Pagination Bar -->
+        @if (totalPages > 1) {
+          <nav class="pagination-bar" aria-label="Phân trang danh sách khóa học">
+            <button
+              type="button"
+              class="pagination-btn"
+              [disabled]="currentPage === 0"
+              (click)="goToPage(currentPage - 1)"
+            >
+              ← Trang trước
+            </button>
+            <span class="pagination-info">
+              Trang <strong>{{ currentPage + 1 }}</strong> / {{ totalPages }}
+            </span>
+            <button
+              type="button"
+              class="pagination-btn"
+              [disabled]="currentPage >= totalPages - 1"
+              (click)="goToPage(currentPage + 1)"
+            >
+              Trang sau →
+            </button>
+          </nav>
+        }
+      }
+    </section>
+  </div>
 </main>

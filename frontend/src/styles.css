@@ -3,15 +3,18 @@
 @tailwind utilities;
 
 :root {
-  font-family: Roboto, Arial, sans-serif;
-  color: #172a35;
-  background: #f7f6f0;
+  font-family: Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  color: #13222B;
+  background: #F8F7F2;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  --ink: #172a35;
-  --leaf: #217a66;
-  --coral: #e47558;
-  --paper: #f7f6f0;
+  --ink: #13222B;
+  --leaf: #1B6353;
+  --coral: #CF5A3C;
+  --paper: #F8F7F2;
+  --studio: #FFFFFF;
+  --hairline: #E5E0D5;
+  --muted: #667279;
 }
 
 * {
@@ -22,6 +25,9 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  background-color: var(--paper);
+  color: var(--ink);
+  line-height: 1.6;
 }
 
 button,
@@ -43,13 +49,18 @@ a {
 
 button {
   color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
 }
 
+/* --- Brand & Typography --- */
 .brand {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font: 800 18px Roboto, Arial, sans-serif;
+  font-weight: 800;
+  font-size: 18px;
   white-space: nowrap;
 }
 
@@ -60,69 +71,209 @@ button {
   object-fit: contain;
 }
 
-.eyebrow {
-  color: var(--leaf);
-  font-size: 10px;
+h1, h2, h3, h4 {
+  color: var(--ink);
   font-weight: 700;
-  letter-spacing: 1.5px;
-  margin: 0 0 20px;
+  margin: 0 0 8px;
+  line-height: 1.25;
 }
 
-h1,
+h1 {
+  font-size: 2rem;
+  letter-spacing: -0.02em;
+}
+
 h2 {
-  font-family: Roboto, Arial, sans-serif;
-  letter-spacing: 0;
+  font-size: 1.5rem;
+  letter-spacing: -0.01em;
 }
 
-h1 em {
-  color: var(--leaf);
-  font-style: normal;
+h3 {
+  font-size: 1.15rem;
 }
 
-.muted {
-  color: #768087;
-  font-size: 13px;
-  line-height: 1.7;
+p {
+  margin: 0 0 12px;
 }
 
-.button {
-  border: 0;
-  cursor: pointer;
-  font-weight: 700;
+.muted-text {
+  color: var(--muted);
+  font-size: 0.9rem;
 }
 
-.button-dark {
-  height: 49px;
-  color: white;
-  background: var(--ink);
+/* --- Buttons & UI Elements --- */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background-color: var(--coral);
+  color: #FFFFFF;
+  font-weight: 600;
+  font-size: 14px;
   border-radius: 4px;
-  margin-top: 7px;
+  border: 1px solid transparent;
+  transition: background-color 0.15s ease;
 }
 
-.button-dark:hover {
-  background: var(--leaf);
+.btn-primary:hover {
+  background-color: #ba4e33;
 }
 
-.button:disabled,
-.role-option:disabled {
-  opacity: .6;
-  cursor: wait;
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  background-color: var(--studio);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 14px;
+  border-radius: 4px;
+  border: 1px solid var(--hairline);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-.form-error {
-  color: #b34835;
-  font-size: 12px;
-  line-height: 1.5;
+.btn-secondary:hover {
+  background-color: #f0ece3;
+  border-color: #d1cbbe;
 }
 
-@media (max-width: 440px) {
-  .brand {
-    font-size: 15px;
-    gap: 7px;
+.btn-outline-leaf {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background-color: transparent;
+  color: var(--leaf);
+  font-weight: 600;
+  font-size: 13px;
+  border-radius: 4px;
+  border: 1px solid var(--leaf);
+  transition: all 0.15s ease;
+}
+
+.btn-outline-leaf:hover {
+  background-color: var(--leaf);
+  color: #FFFFFF;
+}
+
+.btn-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background-color: var(--ink);
+  color: #FFFFFF;
+  font-weight: 600;
+  font-size: 14px;
+  border-radius: 4px;
+  transition: background-color 0.15s ease;
+}
+
+.btn-dark:hover {
+  background-color: var(--leaf);
+}
+
+.btn-disabled,
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed !important;
+}
+
+/* --- Badges & Tags --- */
+.badge-tag {
+  display: inline-block;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 3px;
+  background: #EAE6DC;
+  color: var(--ink);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.badge-level {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 3px;
+  background: #E5F0EC;
+  color: var(--leaf);
+  border: 1px solid #CDE2DA;
+}
+
+.badge-free {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 3px;
+  background: #E8F5E9;
+  color: #2E7D32;
+}
+
+.badge-paid {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 3px;
+  background: #FDF3E7;
+  color: #D35400;
+}
+
+/* --- Skeleton Shimmer Loader --- */
+.skeleton {
+  background: linear-gradient(90deg, #EAE6DC 25%, #F5F2EA 50%, #EAE6DC 75%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.5s infinite;
+  border-radius: 4px;
+}
+
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
   }
+  100% {
+    background-position: -200% 0;
+  }
+}
 
-  .brand-mark {
-    width: 92px;
-    height: auto;
+/* --- Clean Toast Notification --- */
+.toast-bar {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 9999;
+  padding: 12px 20px;
+  background-color: var(--ink);
+  color: #FFFFFF;
+  border-radius: 4px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  animation: toast-in 0.25s ease-out;
+}
+
+@keyframes toast-in {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
   }
 }

@@ -1,3 +1,111 @@
-<main class="role-page admin-page">
-  <p class="role-message">Đây là trang dành cho quản trị viên.</p>
+<main class="admin-dashboard-page">
+  <header class="admin-header">
+    <div>
+      <span class="admin-kicker">TRUNG TÂM ĐIỀU HÀNH HỆ THỐNG</span>
+      <h1 class="admin-title">Tổng quan Quản trị ZenEdu</h1>
+      <p class="admin-desc">
+        Giám sát toàn bộ hoạt động đào tạo, cơ sở người dùng và tình trạng khóa học trực tuyến.
+      </p>
+    </div>
+  </header>
+
+  <!-- Metrics Grid -->
+  <div class="metrics-grid">
+    <div class="metric-box">
+      <span class="metric-label">Tổng người dùng hệ thống</span>
+      <strong class="metric-number">{{ totalUsers }}</strong>
+      <span class="metric-sub">Bao gồm Học viên, Giảng viên, Admin</span>
+    </div>
+
+    <div class="metric-box">
+      <span class="metric-label">Khóa học trong hệ thống</span>
+      <strong class="metric-number text-leaf">{{ courses.length }}</strong>
+      <span class="metric-sub">{{ publishedCount() }} khóa đã công khai</span>
+    </div>
+
+    <div class="metric-box">
+      <span class="metric-label">Trạng thái API Gateway</span>
+      <strong class="metric-number text-leaf" style="font-size: 1.3rem;">● Hoạt động tốt</strong>
+      <span class="metric-sub">Port 8080 • Eureka Discovery</span>
+    </div>
+  </div>
+
+  <!-- Quick Actions Grid -->
+  <div class="admin-sections-grid">
+    <div class="admin-card">
+      <div class="card-icon">👥</div>
+      <h2 class="card-h2">Quản lý Tài khoản & Phân quyền</h2>
+      <p class="card-p">
+        Xem danh sách toàn bộ người dùng, trạng thái kích hoạt, kiểm tra vai trò (ADMIN, TEACHER, USER) và phân trang dữ liệu.
+      </p>
+      <a routerLink="/admin/users" class="btn-primary">
+        Đi đến Quản lý người dùng →
+      </a>
+    </div>
+
+    <div class="admin-card">
+      <div class="card-icon">📚</div>
+      <h2 class="card-h2">Kiểm duyệt & Khóa học</h2>
+      <p class="card-p">
+        Truy cập vào kho tài nguyên khóa học để kiểm tra nội dung bài giảng, mức giá và trạng thái xuất bản toàn hệ thống.
+      </p>
+      <a routerLink="/courses" class="btn-secondary">
+        Xem danh mục khóa học →
+      </a>
+    </div>
+  </div>
+
+  <!-- Recent Courses Table -->
+  <section class="recent-courses-section">
+    <div class="section-top">
+      <h2 class="section-heading">Khóa học cập nhật gần đây</h2>
+      <a routerLink="/courses" class="btn-link">Xem tất cả →</a>
+    </div>
+
+    @if (loading) {
+      <div class="skeleton-line skeleton w-full mb-3" style="height: 48px;"></div>
+      <div class="skeleton-line skeleton w-full" style="height: 48px;"></div>
+    } @else if (courses.length > 0) {
+      <div class="table-wrap">
+        <table class="simple-table" aria-label="Bảng khóa học mới nhất">
+          <thead>
+            <tr>
+              <th scope="col">Tên khóa học</th>
+              <th scope="col">Trình độ</th>
+              <th scope="col">Học phí</th>
+              <th scope="col">Trạng thái</th>
+              <th scope="col" style="text-align: right;">Hành động</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of courses; track c.id) {
+              <tr>
+                <td><strong>{{ c.title }}</strong></td>
+                <td><span class="badge-level">{{ c.level }}</span></td>
+                <td>
+                  @if (c.isFree) {
+                    <span class="badge-free">Miễn phí</span>
+                  } @else {
+                    <span>{{ c.price | number:'1.0-0' }} ₫</span>
+                  }
+                </td>
+                <td>
+                  <span class="badge-status {{ c.publishStatus.toLowerCase() }}">
+                    {{ c.publishStatus }}
+                  </span>
+                </td>
+                <td style="text-align: right;">
+                  <a [routerLink]="['/courses', c.id]" class="btn-outline-leaf">
+                    Chi tiết
+                  </a>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="muted-text">Chưa có khóa học nào được đăng ký trong cơ sở dữ liệu.</p>
+    }
+  </section>
 </main>

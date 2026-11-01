@@ -1,0 +1,152 @@
+<main class="desk-page">
+  <!-- Desk Header -->
+  <header class="desk-header">
+    <div class="desk-header-content">
+      <span class="desk-kicker">KHÔNG GIAN HỌC TẬP CỦA BẠN</span>
+      <h1 class="desk-title">Khóa học của tôi</h1>
+      <p class="desk-desc">
+        Theo dõi tiến trình bài giảng, tiếp tục các bài học đang dang dở và hoàn thành mục tiêu học tập của bạn.
+      </p>
+    </div>
+
+    <!-- Desk Metrics Bar -->
+    <div class="desk-metrics">
+      <div class="metric-card">
+        <span class="metric-num">{{ enrollments.length }}</span>
+        <span class="metric-title">Khóa học ghi danh</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-num text-leaf">{{ inProgressCount() }}</span>
+        <span class="metric-title">Đang học tập</span>
+      </div>
+      <div class="metric-card">
+        <span class="metric-num text-ink">{{ completedCount() }}</span>
+        <span class="metric-title">Đã tốt nghiệp</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <div class="desk-tabs-bar">
+    <div class="tabs-group">
+      <button
+        type="button"
+        class="desk-tab"
+        [class.active]="activeTab === 'ALL'"
+        (click)="setTab('ALL')"
+      >
+        Tất cả ({{ enrollments.length }})
+      </button>
+      <button
+        type="button"
+        class="desk-tab"
+        [class.active]="activeTab === 'IN_PROGRESS'"
+        (click)="setTab('IN_PROGRESS')"
+      >
+        Đang học ({{ inProgressCount() }})
+      </button>
+      <button
+        type="button"
+        class="desk-tab"
+        [class.active]="activeTab === 'COMPLETED'"
+        (click)="setTab('COMPLETED')"
+      >
+        Đã hoàn thành ({{ completedCount() }})
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  @if (loading) {
+    <div class="desk-grid">
+      @for (item of [1, 2, 3, 4]; track item) {
+        <div class="desk-card skeleton-card">
+          <div class="skeleton-thumb skeleton"></div>
+          <div class="skeleton-text-wrap">
+            <div class="skeleton-line skeleton w-3/4"></div>
+            <div class="skeleton-line skeleton w-full"></div>
+            <div class="skeleton-line skeleton w-1/2"></div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Error State -->
+  @if (!loading && error) {
+    <div class="state-container state-error" role="alert">
+      <div class="state-icon">⚠</div>
+      <h2 class="state-title">Đã xảy ra lỗi</h2>
+      <p class="state-desc">{{ error }}</p>
+      <button type="button" class="btn-primary" (click)="loadEnrollments()">Thử lại</button>
+    </div>
+  }
+
+  <!-- Empty State -->
+  @if (!loading && !error && filteredEnrollments().length === 0) {
+    <div class="state-container state-empty">
+      <div class="state-icon">📚</div>
+      <h2 class="state-title">Chưa có khóa học nào trong danh sách này</h2>
+      <p class="state-desc">
+        Hãy bắt đầu hành trình học tập bằng cách khám phá thư viện khóa học thực chiến.
+      </p>
+      <a routerLink="/courses" class="btn-primary">Khám phá khóa học ngay →</a>
+    </div>
+  }
+
+  <!-- Enrollments Grid -->
+  @if (!loading && !error && filteredEnrollments().length > 0) {
+    <div class="desk-grid">
+      @for (enrollment of filteredEnrollments(); track enrollment.id) {
+        <article class="desk-card">
+          <div class="card-thumb-area">
+            @if (enrollment.courseThumbnailUrl) {
+              <img
+                [src]="enrollment.courseThumbnailUrl"
+                [alt]="enrollment.courseTitle"
+                class="desk-thumb"
+              />
+            } @else {
+              <div class="desk-thumb-fallback">
+                <span>{{ enrollment.courseTitle.slice(0, 2).toUpperCase() }}</span>
+              </div>
+            }
+          </div>
+
+          <div class="card-body-area">
+            <h2 class="desk-course-title">
+              <a [routerLink]="['/learn', enrollment.courseId]">{{ enrollment.courseTitle }}</a>
+            </h2>
+
+            <!-- Progress Metric -->
+            <div class="desk-progress-wrap">
+              <div class="desk-progress-info">
+                <span>Tiến độ hoàn thành:</span>
+                <strong>{{ enrollment.progressPercentage }}%</strong>
+              </div>
+              <div class="desk-progress-track">
+                <div
+                  class="desk-progress-bar"
+                  [style.width.%]="enrollment.progressPercentage"
+                ></div>
+              </div>
+            </div>
+
+            <div class="card-actions-row">
+              <a [routerLink]="['/courses', enrollment.courseId]" class="btn-view-detail">
+                Chi tiết
+              </a>
+              <a [routerLink]="['/learn', enrollment.courseId]" class="btn-continue-learn">
+                @if (enrollment.progressPercentage >= 100) {
+                  Ôn lại bài học →
+                } @else {
+                  Tiếp tục học ngay →
+                }
+              </a>
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</main>

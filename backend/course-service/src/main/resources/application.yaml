@@ -12,7 +12,7 @@ spring:
   datasource:
     url: ${COURSE_DB_URL:jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/course_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true&createDatabaseIfNotExist=true}
     username: ${DB_USERNAME:root}
-    password: ${DB_PASSWORD}
+    password: ${DB_PASSWORD:}
     driver-class-name: com.mysql.cj.jdbc.Driver
   jpa:
     hibernate:
@@ -33,7 +33,7 @@ spring:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.apache.kafka.common.serialization.StringSerializer
     consumer:
-      group-id: course-service-order-saga
+      group-id: ${KAFKA_CONSUMER_GROUP_ID:course-service-group}
       auto-offset-reset: earliest
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
@@ -51,3 +51,8 @@ eureka:
 payment:
   order-saga-command-topic: ${ORDER_SAGA_COMMAND_TOPIC:order-saga-command-topic}
   order-saga-event-topic: ${ORDER_SAGA_EVENT_TOPIC:order-saga-event-topic}
+  order-saga-consumer-group: ${ORDER_SAGA_CONSUMER_GROUP:course-service-order-saga}
+
+media:
+  video-processed-event-topic: ${VIDEO_PROCESSED_EVENT_TOPIC:video-processed-event-topic}
+  video-processed-consumer-group: ${VIDEO_PROCESSED_CONSUMER_GROUP:course-service-video-consumer}

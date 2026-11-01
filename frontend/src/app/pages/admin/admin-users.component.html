@@ -1,0 +1,59 @@
+<main class="role-page admin-page">
+  <section class="role-header">
+    <p class="eyebrow">QUẢN LÝ HỆ THỐNG</p>
+    <h1>Danh sách người dùng</h1>
+    <p class="muted">Xem và quản lý tất cả tài khoản học viên, giảng viên và quản trị viên.</p>
+  </section>
+
+  @if (loading) {
+    <div class="state-message">
+      <div class="spinner"></div>
+      <p>Đang tải danh sách người dùng...</p>
+    </div>
+  } @else if (error) {
+    <div class="state-message error">
+      <p>{{ error }}</p>
+      <button class="retry-btn" type="button" (click)="loadUsers()">Thử lại</button>
+    </div>
+  } @else {
+    <section class="table-container">
+      @if (users.length === 0) {
+        <p class="empty-state">Chưa có người dùng nào trong hệ thống.</p>
+      } @else {
+        <table class="users-table">
+          <thead>
+            <tr>
+              <th>Người dùng</th>
+              <th>Email / Tên đăng nhập</th>
+              <th>Vai trò</th>
+              <th>Trạng thái</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (user of users; track user.id) {
+              <tr>
+                <td class="user-cell">
+                  @if (user.avatarUrl) {
+                    <img class="table-avatar" [src]="user.avatarUrl" [alt]="user.fullName">
+                  } @else {
+                    <span class="table-avatar-fallback">{{ user.fullName.charAt(0) || '?' }}</span>
+                  }
+                  <span class="user-name">{{ user.fullName || 'Chưa đặt tên' }}</span>
+                </td>
+                <td>{{ user.username }}</td>
+                <td>
+                  <span class="role-badge" [class]="user.role.toLowerCase()">{{ user.role }}</span>
+                </td>
+                <td>
+                  <span class="status-badge" [class.active]="user.accountStatus === 'ACTIVE'">
+                    {{ user.accountStatus || 'ACTIVE' }}
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </section>
+  }
+</main>

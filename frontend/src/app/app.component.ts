@@ -14,7 +14,13 @@ export class AppComponent {
 
   constructor(router: Router) {
     router.events.pipe(filter(event => event instanceof NavigationEnd)).subscribe(event => {
-      this.showHeader = !(event.urlAfterRedirects === '/admin/login' || event.urlAfterRedirects === '/select-role');
+      const url = event.urlAfterRedirects.split('?')[0];
+      this.showHeader = !(
+        url === '/login' ||
+        url === '/admin/login' ||
+        url === '/select-role' ||
+        url.startsWith('/learn')
+      );
     });
   }
 }
