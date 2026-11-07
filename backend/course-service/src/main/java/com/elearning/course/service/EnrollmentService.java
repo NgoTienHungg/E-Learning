@@ -51,34 +51,30 @@ public class EnrollmentService {
             throw new AppException(ErrorCode.ALREADY_ENROLLED);
         }
 
-        Enrollment enrollment = createEnrollment(course, studentId, null);
+        Enrollment enrollment = createEnrollment(course, studentId);
         return enrollmentMapper.toResponse(enrollment);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public Enrollment enrollPaidCourse(String courseId, String studentId, String activationCode) {
+    public Enrollment enrollPaidCourse(String courseId, String studentId) {
+        Optional<Enrollment> existingEnrollment =
+                enrollmentRepository.findByStudentIdAndCourseId(studentId, courseId);
+        if (existingEnrollment.isPresent()) {
+            return existingEnrollment.get();
+        }
+
         Course course = courseRepository.findById(courseId)
                 .orElseThrow(() -> new AppException(ErrorCode.COURSE_NOT_FOUND));
         if (course.getPublishStatus() != PublishStatus.PUBLISHED) {
             throw new AppException(ErrorCode.COURSE_NOT_PUBLISHED);
         }
-        Optional<Enrollment> existingEnrollment =
-                enrollmentRepository.findByStudentIdAndCourseId(studentId, courseId);
-        if (existingEnrollment.isPresent()) {
-            Enrollment enrollment = existingEnrollment.get();
-            if (activationCode != null && activationCode.equals(enrollment.getActivationCode())) {
-                return enrollment;
-            }
-            throw new AppException(ErrorCode.ALREADY_ENROLLED);
-        }
-        return createEnrollment(course, studentId, activationCode);
+        return createEnrollment(course, studentId);
     }
 
-    private Enrollment createEnrollment(Course course, String studentId, String activationCode) {
+    private Enrollment createEnrollment(Course course, String studentId) {
         Enrollment enrollment = enrollmentRepository.save(Enrollment.builder()
                 .studentId(studentId)
                 .course(course)
-                .activationCode(activationCode)
                 .progressPercentage(BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP))
                 .enrollmentStatus(EnrollmentStatus.ACTIVE)
                 .build());

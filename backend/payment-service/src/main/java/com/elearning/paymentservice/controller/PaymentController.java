@@ -5,6 +5,7 @@ import com.elearning.paymentservice.dto.response.CreateOrderResponse;
 import com.elearning.paymentservice.dto.response.OrderStatusResponse;
 import com.elearning.paymentservice.service.PaymentOrderService;
 import com.elearning.paymentservice.service.VnpayGatewayService;
+import elearning.common.dto.ApiResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -32,33 +33,32 @@ public class PaymentController {
     @Value("${payment.frontend-result-url}")
     private String frontendResultUrl;
 
+    // Tạo đơn PENDING và trả URL VNPay để người học thực hiện thanh toán.
     @PostMapping("/orders")
-    public CreateOrderResponse createOrder(
+    public ApiResponse<CreateOrderResponse> createOrder(
             @AuthenticationPrincipal Jwt jwt,
             @Valid @RequestBody CreateOrderRequest request,
             HttpServletRequest httpRequest) {
-        String studentId = userId(jwt);
-        String email = jwt.getClaimAsString("email");
-        if (email == null || email.isBlank()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "The authenticated user token must include an email claim");
-        }
-        String name = jwt.getClaimAsString("name");
-        if (name == null || name.isBlank()) {
-            name = jwt.getClaimAsString("fullName");
-        }
-        if (name == null || name.isBlank()) {
-            name = email;
-        }
-        return paymentOrderService.createOrder(
-                request.getCourseId(), studentId, name, email, httpRequest.getRemoteAddr());
+            String studentId = userId(jwt);
+            return ApiResponse.<CreateOrderResponse>builder()
+                    .code(HttpStatus.OK.value())
+                    .message("Payment order created successfully")
+                    .data(paymentOrderService.createOrder(
+                            request.getCourseId(), studentId, httpRequest.getRemoteAddr()))
+                    .build();
     }
 
     @GetMapping("/orders/{orderId}")
-    public OrderStatusResponse getOrder(@AuthenticationPrincipal Jwt jwt, @PathVariable String orderId) {
-        return paymentOrderService.getOrder(orderId, userId(jwt));
+    public ApiResponse<OrderStatusResponse> getOrder(
+            @AuthenticationPrincipal Jwt jwt, @PathVariable String orderId) {
+        return ApiResponse.<OrderStatusResponse>builder()
+                .code(HttpStatus.OK.value())
+                .message("Order status retrieved successfully")
+                .data(paymentOrderService.getOrder(orderId, userId(jwt)))
+                .build();
     }
 
+    // VNPay chuyển trình duyệt về đây; xác minh chữ ký rồi điều hướng người học về frontend.
     @GetMapping("/vnpay/return")
     public ResponseEntity<Void> vnpayReturn(@RequestParam Map<String, String> params) {
         log.info("Received VNPay return callback for order {}", params.get("vnp_TxnRef"));
@@ -73,6 +73,7 @@ public class PaymentController {
         return ResponseEntity.status(HttpStatus.FOUND).location(redirect).build();
     }
 
+    // IPN là kết quả server-to-server dùng để cập nhật đơn; chỉ phản hồi thành công sau khi xử lý hợp lệ.
     @GetMapping("/vnpay/ipn")
     public Map<String, String> vnpayIpn(@RequestParam Map<String, String> params) {
         log.info("Received VNPay IPN callback for order {}", params.get("vnp_TxnRef"));

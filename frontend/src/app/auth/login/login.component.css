@@ -119,39 +119,54 @@
 
 .google-button {
   width: 100%;
-  min-height: 54px;
+  min-height: 58px;
   margin-top: 32px;
-  padding: 0 16px;
-  background: white;
-  border: 1px solid #dfe2df;
-  border-radius: 5px;
+  padding: 0 20px;
+  color: #263a38;
+  background: linear-gradient(135deg, #fff 0%, #f8faf8 100%);
+  border: 1px solid #d8e1da;
+  border-radius: 9px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 12px;
   font-weight: 700;
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
-  transition: border-color .2s, background-color .2s, box-shadow .2s;
+  box-shadow: 0 3px 8px #18372a0a, inset 0 1px 0 #ffffff;
+  transition: transform .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease;
 }
 
 .google-button:hover {
-  border-color: #c6d0ca;
+  transform: translateY(-2px);
+  border-color: #a9c2b2;
   background: #fff;
-  box-shadow: 0 3px 12px #172a3510;
+  box-shadow: 0 8px 18px #18372a12, inset 0 1px 0 #ffffff;
+}
+
+.google-button:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 5px #18372a0d;
 }
 
 .google-button:focus-visible {
-  outline: 3px solid #217a6640;
+  outline: 3px solid #217a6645;
   outline-offset: 2px;
 }
 
+.google-button:disabled {
+  cursor: not-allowed;
+  opacity: .6;
+  transform: none;
+  box-shadow: none;
+}
+
 .google-logo {
-  width: 20px;
-  height: 20px;
+  width: 21px;
+  height: 21px;
   display: block;
   object-fit: contain;
-  flex: 0 0 20px;
+  flex: 0 0 21px;
 }
 
 .form-divider {
@@ -176,19 +191,6 @@
   color: #8c9495;
   line-height: 1.7;
   text-align: center;
-}
-
-.admin-link {
-  display: block;
-  text-align: center;
-  margin-top: 44px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--leaf);
-}
-
-.admin-link span {
-  margin-left: 4px;
 }
 
 @media (max-width: 760px) {

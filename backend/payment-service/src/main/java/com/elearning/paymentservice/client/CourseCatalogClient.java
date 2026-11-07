@@ -5,7 +5,7 @@ import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
-@FeignClient(name = "course-service", path = "/api/v1/courses")
+@FeignClient(name = "course-service", contextId = "courseCatalogClient", path = "/api/v1/courses")
 public interface CourseCatalogClient {
     @GetMapping("/{courseId}")
     CourseCatalogApiResponse getCourse(@PathVariable("courseId") String courseId);

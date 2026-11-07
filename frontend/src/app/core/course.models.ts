@@ -64,7 +64,6 @@ export interface Enrollment {
   courseId: string;
   courseTitle: string;
   courseThumbnailUrl?: string;
-  activationCode?: string;
   progressPercentage: number;
   enrollmentStatus: EnrollmentStatus;
   enrolledAt: string;

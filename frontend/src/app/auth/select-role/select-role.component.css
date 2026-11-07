@@ -125,8 +125,41 @@
 }
 
 .confirm-role {
-  min-width: 210px;
-  padding: 0 24px;
+  min-width: min(280px, 100%);
+  min-height: 54px;
+  margin-top: 28px;
+  padding: 0 28px;
+  border: 1px solid #214f49;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #28665b, #214f49);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .01em;
+  box-shadow: 0 6px 15px #214f4926, inset 0 1px 0 #ffffff20;
+  transition: transform .18s ease, background .18s ease, box-shadow .18s ease, opacity .18s ease;
+}
+
+.confirm-role:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, #317568, #286157);
+  box-shadow: 0 9px 20px #214f4933, inset 0 1px 0 #ffffff25;
+}
+
+.confirm-role:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 0 3px 8px #214f4926;
+}
+
+.confirm-role:focus-visible {
+  outline: 3px solid #217a6645;
+  outline-offset: 3px;
+}
+
+.confirm-role:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+  box-shadow: none;
 }
 
 @media (max-width: 760px) {

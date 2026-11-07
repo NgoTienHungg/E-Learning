@@ -53,12 +53,6 @@ public class Payment {
     @Column(name = "raw_response_data", columnDefinition = "TEXT")
     private String rawResponseData;
 
-    @Column(name = "refund_status", length = 30)
-    private String refundStatus;
-
-    @Column(name = "refund_response_data", columnDefinition = "TEXT")
-    private String refundResponseData;
-
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;

@@ -32,12 +32,6 @@ public class Order {
     @Column(name = "student_id", nullable = false, length = 36)
     private String studentId;
 
-    @Column(name = "student_name", nullable = false, length = 255)
-    private String studentName;
-
-    @Column(name = "student_email", nullable = false, length = 255)
-    private String studentEmail;
-
     @Column(name = "course_id", nullable = false, length = 36)
     private String courseId;
 
