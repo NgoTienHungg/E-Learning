@@ -54,7 +54,7 @@ export class CourseService {
     return new HttpHeaders(token ? { Authorization: `Bearer ${token}` } : {});
   }
 
-  // --- Course Discovery & Details ---
+  // --- Course Discovery & Details (Public / Student: chỉ lấy PUBLISHED) ---
   getCourses(page = 0, size = 12, search = ''): Observable<CoursePageResult> {
     let params = new HttpParams().set('page', page).set('size', size);
     if (search.trim()) {
@@ -62,6 +62,27 @@ export class CourseService {
     }
 
     return this.http.get<ApiResponse<Course[]>>(`${this.apiUrl}/api/v1/courses`, {
+      headers: this.authHeaders(),
+      params
+    }).pipe(
+      map(res => ({
+        courses: res.data || [],
+        currentPage: res.metadata?.currentPage ?? page + 1,
+        pageSize: res.metadata?.pageSize ?? size,
+        totalItems: res.metadata?.totalItems ?? (res.data ? res.data.length : 0),
+        totalPages: res.metadata?.totalPages ?? 1
+      }))
+    );
+  }
+
+  // --- Teacher Courses (Lấy danh sách khóa học của chính giáo viên: DRAFT, PUBLISHED, ARCHIVED) ---
+  getTeacherCourses(page = 0, size = 50, search = ''): Observable<CoursePageResult> {
+    let params = new HttpParams().set('page', page).set('size', size);
+    if (search.trim()) {
+      params = params.set('search', search.trim());
+    }
+
+    return this.http.get<ApiResponse<Course[]>>(`${this.apiUrl}/api/v1/courses/teacher/my-courses`, {
       headers: this.authHeaders(),
       params
     }).pipe(
