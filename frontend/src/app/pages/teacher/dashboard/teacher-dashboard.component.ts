@@ -97,7 +97,7 @@ export class TeacherDashboardComponent implements OnInit {
     this.loading = true;
     this.error = '';
 
-    this.courseService.getCourses(0, 50).subscribe({
+    this.courseService.getTeacherCourses(0, 50).subscribe({
       next: res => {
         this.courses = res.courses;
         this.loading = false;
@@ -167,11 +167,11 @@ export class TeacherDashboardComponent implements OnInit {
         this.uploadingThumbnail = false;
         // Set presigned URL or direct URL
         this.courseForm.thumbnailUrl = res.url || res.fileName || '';
-        this.showToast('Ảnh đại diện đã được lưu vào MinIO thành công.');
+        this.showToast('Ảnh đại diện đã được lưu thành công.');
       },
       error: () => {
         this.uploadingThumbnail = false;
-        this.showToast('Không thể tải ảnh lên MinIO. Vui lòng thử lại.');
+        this.showToast('Không thể tải ảnh. Vui lòng thử lại.');
       }
     });
   }
@@ -184,6 +184,11 @@ export class TeacherDashboardComponent implements OnInit {
 
   saveCourse(): void {
     if (!this.courseForm.title.trim() || this.savingCourse) return;
+
+    if (!this.courseForm.isFree && (!this.courseForm.price || this.courseForm.price <= 0)) {
+      this.showToast('Khóa học trả phí phải có học phí lớn hơn 0 VNĐ.');
+      return;
+    }
     this.savingCourse = true;
 
     // Process tags
@@ -205,9 +210,10 @@ export class TeacherDashboardComponent implements OnInit {
           this.closeCourseModal();
           this.showToast('Đã cập nhật thông tin khóa học thành công.');
         },
-        error: () => {
+        error: (err: any) => {
           this.savingCourse = false;
-          this.showToast('Lỗi khi cập nhật khóa học. Vui lòng kiểm tra lại thông tin.');
+          const msg = err?.error?.message || 'Lỗi khi cập nhật khóa học. Vui lòng kiểm tra lại thông tin.';
+          this.showToast(msg);
         }
       });
     } else {
@@ -218,9 +224,10 @@ export class TeacherDashboardComponent implements OnInit {
           this.closeCourseModal();
           this.showToast('Khóa học mới đã được tạo thành công.');
         },
-        error: () => {
+        error: (err: any) => {
           this.savingCourse = false;
-          this.showToast('Lỗi khi tạo khóa học. Vui lòng kiểm tra lại thông tin.');
+          const msg = err?.error?.message || 'Lỗi khi tạo khóa học. Vui lòng kiểm tra lại thông tin.';
+          this.showToast(msg);
         }
       });
     }
@@ -427,7 +434,7 @@ export class TeacherDashboardComponent implements OnInit {
   // Upload video file to media-service, Kafka triggers worker HLS transcode (10s segments)
   private uploadVideoForLesson(lessonId: string, file: File, chapterRef?: Chapter): void {
     this.uploadingVideo = true;
-    this.uploadingProgressText = 'Đang lưu video lên MinIO và gửi Kafka điều phối worker cắt HLS...';
+    this.uploadingProgressText = 'Đang tải video lên';
 
     this.mediaService.uploadVideo(file, lessonId).subscribe({
       next: mediaRes => {
@@ -444,12 +451,12 @@ export class TeacherDashboardComponent implements OnInit {
           }
         }
 
-        this.showToast('Video đã được lưu vào MinIO! Worker Kafka đang xử lý cắt video HLS (10s/đoạn).');
+        this.showToast('PROCESSING');
       },
       error: () => {
         this.uploadingVideo = false;
         this.addingLesson = false;
-        this.showToast('Tạo bài học thành công nhưng tải video lên MinIO thất bại. Bạn có thể tải lại video sau.');
+        this.showToast('Tải video thất bại.');
       }
     });
   }
@@ -461,7 +468,7 @@ export class TeacherDashboardComponent implements OnInit {
     if (!file) return;
 
     this.uploadingLessonId = lessonId;
-    this.showToast('Đang tải video bài giảng lên MinIO...');
+    this.showToast('UPLOADING');
 
     this.mediaService.uploadVideo(file, lessonId).subscribe({
       next: mediaRes => {
@@ -471,12 +478,12 @@ export class TeacherDashboardComponent implements OnInit {
         if (l) {
           l.videoUrl = mediaRes.hlsMasterPath || `lesson/hls/${mediaRes.id}/master.m3u8`;
         }
-        this.showToast('Video đã được đẩy lên MinIO! Kafka worker đang xử lý cắt HLS 10s.');
+        this.showToast('Đang tải video lên.');
       },
       error: () => {
         this.uploadingLessonId = null;
         input.value = '';
-        this.showToast('Lỗi tải video lên MinIO.');
+        this.showToast('Lỗi tải video.');
       }
     });
   }

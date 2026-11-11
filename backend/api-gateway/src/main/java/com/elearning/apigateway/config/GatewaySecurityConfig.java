@@ -36,6 +36,7 @@ public class GatewaySecurityConfig {
                         .pathMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .pathMatchers("/auth/**", "/oauth2/**", "/login/oauth2/**").permitAll()
                         .pathMatchers(HttpMethod.GET, "/api/v1/**").permitAll()
+                        .pathMatchers(HttpMethod.GET, "/media/hls/**", "/media/lesson/hls/**").permitAll()
                         .anyExchange().authenticated())
                 .oauth2ResourceServer(resourceServer -> resourceServer
                         .jwt(jwt -> jwt

@@ -5,6 +5,10 @@ import com.elearning.course.dto.request.CoursePublishRequest;
 import com.elearning.course.dto.request.CourseUpdateRequest;
 import com.elearning.course.dto.response.CourseCurriculumResponse;
 import com.elearning.course.dto.response.CourseResponse;
+import com.elearning.course.enums.CourseLevel;
+import com.elearning.course.enums.PublishStatus;
+import com.elearning.course.exception.AppException;
+import com.elearning.course.exception.ErrorCode;
 import com.elearning.course.security.AuthenticatedUserId;
 import com.elearning.course.service.CourseService;
 import elearning.common.dto.ApiResponse;
@@ -39,29 +43,61 @@ public class CourseController {
     }
 
     @GetMapping("/{id}")
-    public ApiResponse<CourseResponse> getCourse(@PathVariable String id) {
+    public ApiResponse<CourseResponse> getCourse(
+            @PathVariable String id,
+            @AuthenticationPrincipal Jwt jwt) {
+        String currentUserId = AuthenticatedUserId.from(jwt);
         return ApiResponse.<CourseResponse>builder()
                 .code(200)
-                .data(courseService.getCourseById(id))
+                .data(courseService.getCourseById(id, currentUserId))
                 .message("Get course successfully")
                 .build();
     }
 
+    /**
+     * API công khai lấy danh sách / tìm kiếm khóa học cho Học viên & Khách:
+     * - Chỉ trả về các khóa học đã PUBLISHED.
+     */
     @GetMapping
     public ApiResponse<List<CourseResponse>> getCourses(
             @RequestParam(required = false) String search,
             @RequestParam(required = false) String querySearch,
+            @RequestParam(required = false) CourseLevel level,
+            @RequestParam(required = false) Boolean isFree,
             @PageableDefault(size = 10) Pageable pageable) {
 
         String keyword = (querySearch != null && !querySearch.isBlank()) ? querySearch : search;
-        return courseService.getCourses(pageable, keyword);
+        return courseService.getPublishedCourses(pageable, keyword, level, isFree);
+    }
+
+    /**
+     * API riêng cho Giáo viên lấy danh sách toàn bộ khóa học do chính mình tạo (DRAFT, PUBLISHED, ARCHIVED)
+     */
+    @GetMapping("/teacher/my-courses")
+    public ApiResponse<List<CourseResponse>> getTeacherCourses(
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String querySearch,
+            @RequestParam(required = false) PublishStatus status,
+            @AuthenticationPrincipal Jwt jwt,
+            @PageableDefault(size = 10) Pageable pageable) {
+
+        String teacherId = AuthenticatedUserId.from(jwt);
+        if (teacherId == null) {
+            throw new AppException(ErrorCode.UNAUTHORIZED_ACTION);
+        }
+
+        String keyword = (querySearch != null && !querySearch.isBlank()) ? querySearch : search;
+        return courseService.getTeacherCourses(teacherId, pageable, keyword, status);
     }
 
     @GetMapping("/{id}/curriculum")
-    public ApiResponse<CourseCurriculumResponse> getCurriculum(@PathVariable String id) {
+    public ApiResponse<CourseCurriculumResponse> getCurriculum(
+            @PathVariable String id,
+            @AuthenticationPrincipal Jwt jwt) {
+        String currentUserId = AuthenticatedUserId.from(jwt);
         return ApiResponse.<CourseCurriculumResponse>builder()
                 .code(200)
-                .data(courseService.getCurriculum(id))
+                .data(courseService.getCurriculum(id, currentUserId))
                 .message("Get course curriculum successfully")
                 .build();
     }
