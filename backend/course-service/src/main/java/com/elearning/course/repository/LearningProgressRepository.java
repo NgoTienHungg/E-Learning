@@ -16,4 +16,6 @@ public interface LearningProgressRepository extends JpaRepository<LearningProgre
     List<LearningProgress> findByEnrollmentId(String enrollmentId);
 
     long countByEnrollmentIdAndLessonChapterIdAndCompletionStatus(String enrollmentId, String chapterId, CompletionStatus status);
+
+    void deleteByLessonId(String lessonId);
 }

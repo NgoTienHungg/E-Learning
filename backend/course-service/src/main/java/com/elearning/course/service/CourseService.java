@@ -13,6 +13,7 @@ import com.elearning.course.exception.ErrorCode;
 import com.elearning.course.mapper.ChapterMapper;
 import com.elearning.course.mapper.CourseMapper;
 import com.elearning.course.repository.CourseRepository;
+import com.elearning.course.repository.QuizAttemptRepository;
 import elearning.common.dto.ApiResponse;
 import elearning.common.dto.MetaData;
 import elearning.common.service.GetListPageableService;
@@ -33,12 +34,16 @@ public class CourseService extends GetListPageableService<Course, CourseResponse
     private final CourseRepository courseRepository;
     private final CourseMapper courseMapper;
     private final ChapterMapper chapterMapper;
+    private final QuizAttemptRepository quizAttemptRepository;
 
-    public CourseService(CourseRepository courseRepository, CourseMapper courseMapper, ChapterMapper chapterMapper) {
+    public CourseService(
+            CourseRepository courseRepository, CourseMapper courseMapper, ChapterMapper chapterMapper,
+            QuizAttemptRepository quizAttemptRepository) {
         super(courseRepository, courseMapper);
         this.courseRepository = courseRepository;
         this.courseMapper = courseMapper;
         this.chapterMapper = chapterMapper;
+        this.quizAttemptRepository = quizAttemptRepository;
     }
 
     @Override
@@ -296,6 +301,8 @@ public class CourseService extends GetListPageableService<Course, CourseResponse
             throw new AppException(ErrorCode.UNAUTHORIZED_ACTION);
         }
 
+        course.getChapters().forEach(chapter -> chapter.getLessons()
+                .forEach(lesson -> quizAttemptRepository.deleteByLessonId(lesson.getId())));
         courseRepository.delete(course);
     }
 }

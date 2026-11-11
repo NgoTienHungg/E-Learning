@@ -3,6 +3,8 @@ export type PublishStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
 export type LessonType = 'VIDEO' | 'DOCUMENT' | 'QUIZ';
 export type EnrollmentStatus = 'ACTIVE' | 'COMPLETED' | 'CANCELLED';
 export type CompletionStatus = 'IN_PROGRESS' | 'COMPLETED';
+export type QuizDifficulty = 'EASY' | 'MEDIUM' | 'HARD';
+export type QuizQuestionType = 'SINGLE' | 'MULTIPLE';
 
 export interface Course {
   id: string;
@@ -28,6 +30,7 @@ export interface Lesson {
   videoUrl?: string;
   documentUrl?: string;
   duration?: number;
+  quizQuestionCount?: number;
   orderIndex: number;
   isPreview: boolean;
   allowSeeking: boolean;
@@ -79,6 +82,7 @@ export interface LearningProgress {
   videoUrl?: string;
   documentUrl?: string;
   duration?: number;
+  quizQuestionCount?: number;
   isPreview: boolean;
   allowSeeking: boolean;
   completionStatus: CompletionStatus;
@@ -131,7 +135,58 @@ export interface CreateLessonRequest {
   videoUrl?: string;
   documentUrl?: string;
   duration?: number;
+  quizQuestionCount?: number;
   orderIndex: number;
   isPreview?: boolean;
   allowSeeking?: boolean;
+}
+
+export interface QuizQuestion {
+  id: string;
+  questionText: string;
+  difficulty: QuizDifficulty;
+  type: QuizQuestionType;
+  answerA: string;
+  answerB: string;
+  answerC: string;
+  answerD: string;
+  correctAnswers?: string;
+}
+
+export interface QuizQuestionRequest extends Omit<QuizQuestion, 'id' | 'correctAnswers'> {
+  correctAnswers: string;
+}
+
+export interface QuizSubmissionResult {
+  correctCount: number;
+  incorrectCount: number;
+  unansweredCount: number;
+  totalQuestions: number;
+  scorePercentage: number;
+  elapsedSeconds: number;
+  submittedAt: string;
+}
+
+export interface QuizAttempt {
+  attemptId: string;
+  startedAt: string;
+  expiresAt: string;
+  timeLimitSeconds: number;
+  questions: QuizQuestion[];
+}
+
+export interface QuizAttemptHistory {
+  attemptId: string;
+  correctCount: number;
+  incorrectCount: number;
+  unansweredCount: number;
+  totalQuestions: number;
+  scorePercentage: number;
+  elapsedSeconds: number;
+  submittedAt: string;
+}
+
+export interface QuizAnswerSubmission {
+  questionId: string;
+  selectedAnswers: string[];
 }

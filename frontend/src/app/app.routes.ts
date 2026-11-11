@@ -9,7 +9,10 @@ import { AdminUsersComponent } from './pages/admin/users/admin-users.component';
 import { TeacherDashboardComponent } from './pages/teacher/dashboard/teacher-dashboard.component';
 import { CourseCatalogComponent } from './pages/user/course-list/courses.component';
 import { CourseDetailComponent } from './pages/user/course-detail/course-detail.component';
-import { LearningRoomComponent } from './pages/user/learning-room/learning-room.component';
+import {
+  canDeactivateLearningRoom,
+  LearningRoomComponent
+} from './pages/user/learning-room/learning-room.component';
 import { MyCoursesComponent } from './pages/user/my-courses/my-courses.component';
 import { PaymentResultComponent } from './pages/user/payment-result/payment-result.component';
 
@@ -32,8 +35,18 @@ export const routes: Routes = [
   // Student & Course Experience
   { path: 'courses', component: CourseCatalogComponent, canActivate: [roleGuard(authenticatedRoles)] },
   { path: 'courses/:id', component: CourseDetailComponent, canActivate: [roleGuard(authenticatedRoles)] },
-  { path: 'learn/:courseId', component: LearningRoomComponent, canActivate: [roleGuard(authenticatedRoles)] },
-  { path: 'learn/:courseId/lesson/:lessonId', component: LearningRoomComponent, canActivate: [roleGuard(authenticatedRoles)] },
+  {
+    path: 'learn/:courseId',
+    component: LearningRoomComponent,
+    canActivate: [roleGuard(authenticatedRoles)],
+    canDeactivate: [canDeactivateLearningRoom]
+  },
+  {
+    path: 'learn/:courseId/lesson/:lessonId',
+    component: LearningRoomComponent,
+    canActivate: [roleGuard(authenticatedRoles)],
+    canDeactivate: [canDeactivateLearningRoom]
+  },
   { path: 'my-courses', component: MyCoursesComponent, canActivate: [roleGuard(authenticatedRoles)] },
   { path: 'payment/result', component: PaymentResultComponent, canActivate: [roleGuard(authenticatedRoles)] },
 

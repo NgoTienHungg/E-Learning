@@ -19,6 +19,7 @@ public class LessonCreationRequest {
     private String videoUrl;
     private String documentUrl;
     private Integer duration;
+    private Integer quizQuestionCount;
     private Integer orderIndex;
     private Boolean isPreview;
     private Boolean allowSeeking;

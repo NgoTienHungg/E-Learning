@@ -139,6 +139,7 @@ public class EnrollmentService {
                                 .videoUrl(lesson.getVideoUrl())
                                 .documentUrl(lesson.getDocumentUrl())
                                 .duration(lesson.getDuration())
+                                .quizQuestionCount(lesson.getQuizQuestionCount())
                                 .isPreview(lesson.getIsPreview())
                                 .allowSeeking(lesson.getAllowSeeking())
                                 .completionStatus(lp != null ? lp.getCompletionStatus() : CompletionStatus.IN_PROGRESS)
@@ -178,7 +179,23 @@ public class EnrollmentService {
     public CourseProgressResponse completeLesson(String lessonId, String studentId) {
         Lesson lesson = lessonRepository.findById(lessonId)
                 .orElseThrow(() -> new AppException(ErrorCode.LESSON_NOT_FOUND));
+        if (lesson.getType() == com.elearning.course.enums.LessonType.QUIZ) {
+            throw new AppException(ErrorCode.INVALID_DATA, "Quiz phải được hoàn thành bằng cách nộp câu trả lời.");
+        }
+        return updateLessonProgress(lesson, studentId);
+    }
 
+    @Transactional
+    public CourseProgressResponse completeQuiz(String lessonId, String studentId) {
+        Lesson lesson = lessonRepository.findById(lessonId)
+                .orElseThrow(() -> new AppException(ErrorCode.LESSON_NOT_FOUND));
+        if (lesson.getType() != com.elearning.course.enums.LessonType.QUIZ) {
+            throw new AppException(ErrorCode.INVALID_DATA, "Bài học này không phải quiz.");
+        }
+        return updateLessonProgress(lesson, studentId);
+    }
+
+    private CourseProgressResponse updateLessonProgress(Lesson lesson, String studentId) {
         Chapter chapter = lesson.getChapter();
         Course course = chapter.getCourse();
 
