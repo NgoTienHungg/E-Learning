@@ -12,6 +12,8 @@ import {
   CreateCourseRequest,
   CreateLessonRequest,
   LessonType,
+  QuizQuestion,
+  QuizQuestionRequest,
   PublishStatus
 } from '../../../core/course.models';
 
@@ -71,6 +73,7 @@ export class TeacherDashboardComponent implements OnInit {
     videoUrl: '',
     documentUrl: '',
     duration: 0,
+    quizQuestionCount: 10,
     orderIndex: 1,
     isPreview: false,
     allowSeeking: true
@@ -88,6 +91,17 @@ export class TeacherDashboardComponent implements OnInit {
 
   // Existing lesson upload video state
   uploadingLessonId: string | null = null;
+
+  activeQuizLessonId: string | null = null;
+  quizQuestions: QuizQuestion[] = [];
+  loadingQuizQuestions = false;
+  importingQuiz = false;
+  editingQuizQuestionId: string | null = null;
+  showNewQuizQuestionForm = false;
+  savingQuizSettings = false;
+  quizSettings = { questionCount: 10, durationMinutes: 10 };
+  quizDurationMinutes = 10;
+  quizQuestionForm: QuizQuestionRequest = this.emptyQuizQuestion();
 
   ngOnInit(): void {
     this.loadCourses();
@@ -283,6 +297,10 @@ export class TeacherDashboardComponent implements OnInit {
   closeCurriculumModal(): void {
     this.curriculumModalOpen = false;
     this.selectedCourse = null;
+    this.activeQuizLessonId = null;
+    this.quizQuestions = [];
+    this.resetQuizQuestionForm();
+    this.showNewQuizQuestionForm = false;
     this.resetLessonForm();
   }
 
@@ -336,6 +354,15 @@ export class TeacherDashboardComponent implements OnInit {
     this.resetLessonForm();
   }
 
+  onLessonTypeChange(type: LessonType): void {
+    if (type !== 'VIDEO') {
+      this.newLesson.isPreview = false;
+    }
+    if (type !== 'QUIZ') {
+      this.newLesson.quizQuestionCount = 10;
+    }
+  }
+
   private resetLessonForm(): void {
     this.newLesson = {
       title: '',
@@ -343,6 +370,7 @@ export class TeacherDashboardComponent implements OnInit {
       videoUrl: '',
       documentUrl: '',
       duration: 0,
+      quizQuestionCount: 10,
       orderIndex: 1,
       isPreview: false,
       allowSeeking: true
@@ -354,6 +382,7 @@ export class TeacherDashboardComponent implements OnInit {
     this.detectingDuration = false;
     this.uploadingVideo = false;
     this.uploadingProgressText = '';
+    this.quizDurationMinutes = 10;
   }
 
   // Handle video file selected from user machine & calculate real duration
@@ -403,10 +432,29 @@ export class TeacherDashboardComponent implements OnInit {
 
   saveLesson(chapterId: string): void {
     if (!this.newLesson.title.trim() || this.addingLesson) return;
+    if (this.newLesson.type === 'QUIZ') {
+      if (this.quizDurationMinutes < 1 || this.quizDurationMinutes > 180) {
+        this.showToast('Thời lượng quiz phải từ 1 đến 180 phút.');
+        return;
+      }
+      if (!Number.isInteger(this.newLesson.quizQuestionCount)
+        || !this.newLesson.quizQuestionCount || this.newLesson.quizQuestionCount < 1
+        || this.newLesson.quizQuestionCount > 500) {
+        this.showToast('Số câu hỏi phải từ 1 đến 500.');
+        return;
+      }
+      this.newLesson.duration = this.quizDurationMinutes * 60;
+    }
+    const creatingQuiz = this.newLesson.type === 'QUIZ';
+    const payload: CreateLessonRequest = {
+      ...this.newLesson,
+      isPreview: this.newLesson.type === 'VIDEO' && this.newLesson.isPreview
+    };
+    const videoFile = this.newLesson.type === 'VIDEO' ? this.selectedVideoFile : null;
     this.addingLesson = true;
 
     // Step 1: Create lesson in course-service
-    this.courseService.createLesson(chapterId, this.newLesson).subscribe({
+    this.courseService.createLesson(chapterId, payload).subscribe({
       next: created => {
         const targetChapter = this.chapters.find(ch => ch.id === chapterId);
         if (targetChapter) {
@@ -415,13 +463,25 @@ export class TeacherDashboardComponent implements OnInit {
         }
 
         // Step 2: If user chose a video file, upload to media-service with lessonId
-        if (this.selectedVideoFile && this.newLesson.type === 'VIDEO') {
-          this.uploadVideoForLesson(created.id, this.selectedVideoFile, targetChapter);
+        if (videoFile) {
+          this.uploadVideoForLesson(created.id, videoFile, targetChapter);
         } else {
           this.addingLesson = false;
           this.activeChapterForLesson = null;
           this.resetLessonForm();
-          this.showToast('Đã tạo bài học mới thành công.');
+          if (creatingQuiz) {
+            this.activeQuizLessonId = null;
+            this.toggleQuizManager(created.id);
+            setTimeout(() => {
+              document.getElementById(`quiz-manager-${created.id}`)?.scrollIntoView({
+                behavior: 'smooth',
+                block: 'center'
+              });
+            });
+            this.showToast('Đã tạo quiz. Bạn có thể cấu hình và thêm câu hỏi ngay bên dưới.');
+          } else {
+            this.showToast('Đã tạo bài học mới thành công.');
+          }
         }
       },
       error: () => {
@@ -497,12 +557,230 @@ export class TeacherDashboardComponent implements OnInit {
         if (targetChapter && targetChapter.lessons) {
           targetChapter.lessons = targetChapter.lessons.filter(l => l.id !== lessonId);
         }
+        if (this.activeQuizLessonId === lessonId) {
+          this.activeQuizLessonId = null;
+          this.quizQuestions = [];
+        }
         this.showToast('Đã xóa bài học.');
       },
       error: () => {
         this.showToast('Không thể xóa bài học.');
       }
     });
+  }
+
+  private emptyQuizQuestion(): QuizQuestionRequest {
+    return {
+      questionText: '',
+      difficulty: 'EASY',
+      type: 'SINGLE',
+      answerA: '',
+      answerB: '',
+      answerC: '',
+      answerD: '',
+      correctAnswers: ''
+    };
+  }
+
+  toggleQuizManager(lessonId: string): void {
+    if (this.activeQuizLessonId === lessonId) {
+      this.activeQuizLessonId = null;
+      return;
+    }
+    this.activeQuizLessonId = lessonId;
+    this.resetQuizQuestionForm();
+    this.showNewQuizQuestionForm = false;
+    const lesson = this.chapters.flatMap(chapter => chapter.lessons || [])
+      .find(item => item.id === lessonId);
+    this.quizSettings = {
+      questionCount: lesson?.quizQuestionCount || 10,
+      durationMinutes: Math.max(1, Math.ceil((lesson?.duration || 600) / 60))
+    };
+    this.loadQuizQuestions(lessonId);
+  }
+
+  saveQuizSettings(lessonId: string): void {
+    const { questionCount, durationMinutes } = this.quizSettings;
+    if (!Number.isInteger(questionCount) || questionCount < 1 || questionCount > 500
+      || !Number.isInteger(durationMinutes) || durationMinutes < 1 || durationMinutes > 180) {
+      this.showToast('Số câu phải từ 1 đến 500 và thời lượng từ 1 đến 180 phút.');
+      return;
+    }
+    if (this.quizQuestions.length > 0 && questionCount > this.quizQuestions.length) {
+      this.showToast(`Ngân hàng mới có ${this.quizQuestions.length} câu, chưa đủ số câu đã chọn.`);
+      return;
+    }
+    if (this.savingQuizSettings) return;
+    this.savingQuizSettings = true;
+    this.courseService.updateLesson(lessonId, {
+      quizQuestionCount: questionCount,
+      duration: durationMinutes * 60
+    }).subscribe({
+      next: updated => {
+        const lesson = this.chapters.flatMap(chapter => chapter.lessons || [])
+          .find(item => item.id === lessonId);
+        if (lesson) {
+          lesson.quizQuestionCount = updated.quizQuestionCount;
+          lesson.duration = updated.duration;
+        }
+        this.savingQuizSettings = false;
+        this.showToast('Đã lưu cấu hình bài kiểm tra.');
+      },
+      error: error => {
+        this.savingQuizSettings = false;
+        this.showToast(this.apiErrorMessage(error, 'Không thể lưu cấu hình bài kiểm tra.'));
+      }
+    });
+  }
+
+  private loadQuizQuestions(lessonId: string): void {
+    this.loadingQuizQuestions = true;
+    this.courseService.getQuizQuestions(lessonId).subscribe({
+      next: questions => {
+        this.quizQuestions = questions;
+        this.loadingQuizQuestions = false;
+      },
+      error: error => {
+        this.quizQuestions = [];
+        this.loadingQuizQuestions = false;
+        this.showToast(this.apiErrorMessage(error, 'Không thể tải câu hỏi quiz.'));
+      }
+    });
+  }
+
+  downloadQuizTemplate(lessonId: string): void {
+    this.courseService.downloadQuizTemplate(lessonId).subscribe({
+      next: file => {
+        const url = URL.createObjectURL(file);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'quiz-template.xlsx';
+        link.click();
+        URL.revokeObjectURL(url);
+      },
+      error: error => this.showToast(this.apiErrorMessage(error, 'Không thể tải mẫu Excel.'))
+    });
+  }
+
+  importQuizFile(lessonId: string, event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    if (!file.name.toLowerCase().endsWith('.xlsx')) {
+      this.showToast('Chỉ chấp nhận file Excel .xlsx.');
+      input.value = '';
+      return;
+    }
+
+    this.importingQuiz = true;
+    this.courseService.importQuizQuestions(lessonId, file).subscribe({
+      next: imported => {
+        this.quizQuestions = [...this.quizQuestions, ...imported];
+        this.showNewQuizQuestionForm = false;
+        this.importingQuiz = false;
+        input.value = '';
+        this.showToast(`Đã nhập ${imported.length} câu hỏi.`);
+      },
+      error: error => {
+        this.importingQuiz = false;
+        input.value = '';
+        this.showToast(this.apiErrorMessage(error, 'File Excel không đúng định dạng.'));
+      }
+    });
+  }
+
+  saveQuizQuestion(lessonId: string): void {
+    const question = this.quizQuestionForm;
+    const answers = question.correctAnswers.split(',').map(value => value.trim().toUpperCase()).filter(Boolean);
+    if (
+      !question.questionText.trim() ||
+      !question.answerA.trim() || !question.answerB.trim() ||
+      !question.answerC.trim() || !question.answerD.trim() ||
+      !answers.length || (question.type === 'SINGLE' && answers.length !== 1) ||
+      (question.type === 'MULTIPLE' && answers.length < 2) ||
+      answers.some(answer => !['A', 'B', 'C', 'D'].includes(answer)) ||
+      new Set(answers).size !== answers.length
+    ) {
+      this.showToast('Vui lòng nhập đủ nội dung, 4 lựa chọn và đáp án đúng hợp lệ.');
+      return;
+    }
+
+    const request = { ...question, correctAnswers: answers.join(',') };
+    const saveRequest = this.editingQuizQuestionId
+      ? this.courseService.updateQuizQuestion(lessonId, this.editingQuizQuestionId, request)
+      : this.courseService.createQuizQuestion(lessonId, request);
+    saveRequest.subscribe({
+      next: saved => {
+        if (this.editingQuizQuestionId) {
+          this.quizQuestions = this.quizQuestions.map(item => item.id === saved.id ? saved : item);
+        } else {
+          this.quizQuestions = [...this.quizQuestions, saved];
+        }
+        this.resetQuizQuestionForm();
+        this.showNewQuizQuestionForm = false;
+        this.showToast('Đã lưu câu hỏi quiz.');
+      },
+      error: error => this.showToast(this.apiErrorMessage(error, 'Không thể lưu câu hỏi quiz.'))
+    });
+  }
+
+  editQuizQuestion(question: QuizQuestion): void {
+    this.showNewQuizQuestionForm = false;
+    this.editingQuizQuestionId = question.id;
+    this.quizQuestionForm = {
+      questionText: question.questionText,
+      difficulty: question.difficulty,
+      type: question.type,
+      answerA: question.answerA,
+      answerB: question.answerB,
+      answerC: question.answerC,
+      answerD: question.answerD,
+      correctAnswers: question.correctAnswers || ''
+    };
+  }
+
+  deleteQuizQuestion(lessonId: string, questionId: string): void {
+    if (!confirm('Bạn có chắc chắn muốn xóa câu hỏi này?')) return;
+    this.courseService.deleteQuizQuestion(lessonId, questionId).subscribe({
+      next: () => {
+        this.quizQuestions = this.quizQuestions.filter(question => question.id !== questionId);
+        if (this.editingQuizQuestionId === questionId) this.resetQuizQuestionForm();
+        this.showToast('Đã xóa câu hỏi.');
+      },
+      error: error => this.showToast(this.apiErrorMessage(error, 'Không thể xóa câu hỏi.'))
+    });
+  }
+
+  deleteAllQuizQuestions(lessonId: string): void {
+    if (!confirm('Xóa tất cả câu hỏi trong quiz này?')) return;
+    this.courseService.deleteAllQuizQuestions(lessonId).subscribe({
+      next: () => {
+        this.quizQuestions = [];
+        this.resetQuizQuestionForm();
+        this.showNewQuizQuestionForm = false;
+        this.showToast('Đã xóa tất cả câu hỏi trong quiz.');
+      },
+      error: error => this.showToast(this.apiErrorMessage(error, 'Không thể xóa câu hỏi.'))
+    });
+  }
+
+  cancelQuizQuestionEdit(): void {
+    this.resetQuizQuestionForm();
+    this.showNewQuizQuestionForm = false;
+  }
+
+  addQuizQuestion(): void {
+    this.resetQuizQuestionForm();
+    this.showNewQuizQuestionForm = true;
+  }
+
+  private resetQuizQuestionForm(): void {
+    this.quizQuestionForm = this.emptyQuizQuestion();
+    this.editingQuizQuestionId = null;
+  }
+
+  private apiErrorMessage(error: { error?: { message?: string } }, fallback: string): string {
+    return error.error?.message || fallback;
   }
 
   showToast(msg: string): void {

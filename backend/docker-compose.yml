@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   minio:
     image: minio/minio:latest
@@ -55,6 +53,9 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
       KAFKA_MIN_INSYNC_REPLICAS: 2
+      KAFKA_NUM_PARTITIONS: 3
+    volumes:
+      - kafka1_data:/var/lib/kafka/data
     depends_on:
       - zookeeper
     networks:
@@ -77,6 +78,9 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
       KAFKA_MIN_INSYNC_REPLICAS: 2
+      KAFKA_NUM_PARTITIONS: 3
+    volumes:
+      - kafka2_data:/var/lib/kafka/data
     depends_on:
       - zookeeper
     networks:
@@ -99,6 +103,9 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
       KAFKA_MIN_INSYNC_REPLICAS: 2
+      KAFKA_NUM_PARTITIONS: 3
+    volumes:
+      - kafka3_data:/var/lib/kafka/data
     depends_on:
       - zookeeper
     networks:
@@ -122,6 +129,9 @@ services:
 volumes:
   minio_data:
   mysql_data:
+  kafka1_data:
+  kafka2_data:
+  kafka3_data:
 
 networks:
   elearning-net:

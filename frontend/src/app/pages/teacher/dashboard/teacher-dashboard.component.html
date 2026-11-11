@@ -273,16 +273,16 @@
           <span class="modal-kicker">SOẠN THẢO ĐỀ CƯƠNG BÀI GIẢNG</span>
           <h2 class="modal-title">{{ selectedCourse?.title }}</h2>
         </div>
-        <button type="button" class="modal-close" (click)="closeCurriculumModal()">✕</button>
+        <button type="button" class="modal-close curriculum-close" (click)="closeCurriculumModal()">✕</button>
       </header>
 
       <div class="curriculum-editor-body">
         <!-- Add Chapter Bar -->
         <div class="add-chapter-box">
-          <input type="text" class="form-control"
+          <input type="text" class="form-control chapter-name-input"
             placeholder="Tên chương học mới (VD: Chương 1: Giới thiệu kiến trúc)..." [(ngModel)]="newChapterTitle"
             (keyup.enter)="addChapter()" />
-          <button type="button" class="btn-primary" [disabled]="addingChapter || !newChapterTitle.trim()"
+          <button type="button" class="btn-primary btn-add-chapter" [disabled]="addingChapter || !newChapterTitle.trim()"
             (click)="addChapter()">
             {{ addingChapter ? 'Đang thêm...' : '+ Thêm chương' }}
           </button>
@@ -325,9 +325,11 @@
 
               <div class="form-group">
                 <label>Loại bài giảng</label>
-                <select class="form-control" [(ngModel)]="newLesson.type">
+                <select class="form-control" [(ngModel)]="newLesson.type"
+                  (ngModelChange)="onLessonTypeChange($event)">
                   <option value="VIDEO">Video bài giảng</option>
                   <option value="DOCUMENT">Tài liệu văn bản</option>
+                  <option value="QUIZ">Quiz cuối chương</option>
                 </select>
               </div>
 
@@ -376,19 +378,23 @@
                             </div> -->
                 </div>
               </div>
-              } @else {
+              } @else if (newLesson.type === 'DOCUMENT') {
               <div class="form-group">
                 <label>Đường dẫn tài liệu (Document URL)</label>
                 <input type="url" class="form-control" placeholder="https://..." [(ngModel)]="newLesson.documentUrl" />
               </div>
+              } @else {
+              <p class="quiz-config-hint">Câu hỏi sẽ được chọn ngẫu nhiên từ ngân hàng câu hỏi của quiz.</p>
               }
 
+              @if (newLesson.type === 'VIDEO') {
               <div class="form-checkbox">
                 <label>
                   <input type="checkbox" [(ngModel)]="newLesson.isPreview" />
                   Cho phép học viên xem thử miễn phí (Preview)
                 </label>
               </div>
+              }
 
               <!-- Uploading status banner -->
               @if (uploadingVideo) {
@@ -417,7 +423,10 @@
               @for (lesson of chapter.lessons; track lesson.id) {
               <div class="editor-lesson-row">
                 <div class="lesson-info">
-                  <span class="lesson-type-badge">{{ lesson.type }}</span>
+                  <span class="lesson-type-badge" [class.quiz]="lesson.type === 'QUIZ'"
+                    [class.video]="lesson.type === 'VIDEO'">
+                    {{ lesson.type === 'QUIZ' ? '✦ QUIZ' : lesson.type }}
+                  </span>
                   <span class="lesson-title">{{ lesson.title }}</span>
                   @if (lesson.isPreview) {
                   <span class="badge-preview">Học thử</span>
@@ -433,10 +442,16 @@
                   }
                 </div>
                 <div class="lesson-meta-actions">
+                  @if (lesson.type === 'QUIZ') {
+                  <span class="quiz-lesson-meta">
+                    {{ lesson.quizQuestionCount || 10 }} câu · {{ ((lesson.duration || 600) / 60) | number:'1.0-0' }} phút
+                  </span>
+                  } @else {
                   <span class="muted-text text-xs">
                     {{ (lesson.duration ? (lesson.duration / 60 | number:'1.0-0') : 0) }} phút ({{ lesson.duration || 0
                     }}s)
                   </span>
+                  }
 
                   <!-- Upload video button for existing lesson -->
                   @if (lesson.type === 'VIDEO') {
@@ -446,6 +461,12 @@
                       (change)="triggerUploadForExistingLesson(lesson.id, $event, chapter)" style="display: none;" />
                   </label>
                   }
+                  @if (lesson.type === 'QUIZ') {
+                  <button type="button" class="btn-sm-action btn-quiz-manager"
+                    [class.open]="activeQuizLessonId === lesson.id" (click)="toggleQuizManager(lesson.id)">
+                    {{ activeQuizLessonId === lesson.id ? 'Đóng câu hỏi' : 'Quản lý câu hỏi' }}
+                  </button>
+                  }
 
                   <button type="button" class="btn-del-lesson" (click)="deleteLesson(chapter.id, lesson.id)"
                     title="Xóa bài học">
@@ -453,6 +474,139 @@
                   </button>
                 </div>
               </div>
+              @if (lesson.type === 'QUIZ' && activeQuizLessonId === lesson.id) {
+              <section class="quiz-management" [id]="'quiz-manager-' + lesson.id">
+                <div class="quiz-management-header">
+                    <div>
+                      <span class="quiz-bank-kicker">NGÂN HÀNG ĐỀ</span>
+                      <h3>Câu hỏi quiz: {{ lesson.title }}</h3>
+                      <p class="quiz-bank-count">Tổng cộng <strong>{{ quizQuestions.length }}</strong> câu hỏi</p>
+                    </div>
+                    <div class="quiz-file-actions">
+                      <button type="button" class="btn-add-quiz-question" (click)="addQuizQuestion()">
+                        + Thêm câu hỏi
+                      </button>
+                      <button type="button" class="btn-secondary btn-quiz-file"
+                        (click)="downloadQuizTemplate(lesson.id)">
+                        Tải mẫu Excel
+                      </button>
+                      <label class="btn-secondary btn-quiz-file" [class.disabled]="importingQuiz">
+                        {{ importingQuiz ? 'Đang nhập...' : 'Nhập Excel' }}
+                        <input type="file" accept=".xlsx" (change)="importQuizFile(lesson.id, $event)"
+                          [disabled]="importingQuiz" hidden />
+                      </label>
+                      @if (quizQuestions.length > 0) {
+                      <button type="button" class="btn-sm-action danger btn-delete-all-questions"
+                        (click)="deleteAllQuizQuestions(lesson.id)">
+                        Xóa tất cả câu hỏi
+                      </button>
+                      }
+                    </div>
+                </div>
+
+                @if (loadingQuizQuestions) {
+                <p class="muted-text">Đang tải câu hỏi...</p>
+                } @else {
+                @if (quizQuestions.length > 0) {
+                <section class="quiz-settings-card">
+                  <div class="quiz-settings-heading">
+                    <div>
+                      <strong>Cấu hình bài kiểm tra</strong>
+                      <p>Đề thi sẽ lấy câu hỏi ngẫu nhiên trong ngân hàng mỗi lượt làm bài.</p>
+                    </div>
+                    <span class="quiz-random-badge">✦ Trộn câu hỏi</span>
+                  </div>
+                  <div class="quiz-settings-fields">
+                    <label class="form-group">
+                      <span>Số câu mỗi lượt</span>
+                      <input class="form-control" type="number" min="1" max="500"
+                        [(ngModel)]="quizSettings.questionCount" />
+                      <small>Ngân hàng hiện có {{ quizQuestions.length }} câu.</small>
+                    </label>
+                    <label class="form-group">
+                      <span>Thời gian (phút)</span>
+                      <input class="form-control" type="number" min="1" max="180"
+                        [(ngModel)]="quizSettings.durationMinutes" />
+                      <small>Hết giờ, bài sẽ tự động được nộp.</small>
+                    </label>
+                    <button type="button" class="btn-save-quiz-settings"
+                      [disabled]="savingQuizSettings" (click)="saveQuizSettings(lesson.id)">
+                      {{ savingQuizSettings ? 'Đang lưu...' : 'Lưu cấu hình' }}
+                    </button>
+                  </div>
+                </section>
+                }
+
+                @if (showNewQuizQuestionForm) {
+                <ng-container *ngTemplateOutlet="quizQuestionEditor; context: { lessonId: lesson.id }"></ng-container>
+                }
+
+                @if (quizQuestions.length === 0) {
+                <p class="muted-text">Quiz chưa có câu hỏi nào.</p>
+                } @else {
+                <div class="quiz-question-list">
+                    @for (question of quizQuestions; track question.id; let qIndex = $index) {
+                    <article class="quiz-question-item">
+                      <div class="quiz-question-content">
+                        <span class="quiz-question-number">Câu {{ qIndex + 1 }}</span>
+                        <strong>{{ question.questionText }}</strong>
+                        <p>{{ question.type === 'SINGLE' ? 'Một đáp án' : 'Nhiều đáp án' }} · {{ question.difficulty }}
+                          · Đáp án đúng: {{ question.correctAnswers }}</p>
+                      </div>
+                      <div class="quiz-question-actions">
+                        <button type="button" class="btn-quiz-edit" (click)="editQuizQuestion(question)">✎ Sửa</button>
+                        <button type="button" class="btn-quiz-delete"
+                          (click)="deleteQuizQuestion(lesson.id, question.id)">Xóa</button>
+                      </div>
+                      @if (editingQuizQuestionId === question.id) {
+                      <ng-container *ngTemplateOutlet="quizQuestionEditor; context: { lessonId: lesson.id }"></ng-container>
+                      }
+                    </article>
+                    }
+                </div>
+                }
+                <ng-template #quizQuestionEditor let-lessonId="lessonId">
+                  <div class="quiz-question-form">
+                    <h4>{{ editingQuizQuestionId ? 'Chỉnh sửa câu hỏi' : 'Thêm câu hỏi mới' }}</h4>
+                    <label class="form-group">
+                      <span>Nội dung câu hỏi *</span>
+                      <textarea class="form-control" rows="2" [(ngModel)]="quizQuestionForm.questionText"></textarea>
+                    </label>
+                    <div class="quiz-form-row">
+                      <label class="form-group">
+                        <span>Độ khó *</span>
+                        <select class="form-control" [(ngModel)]="quizQuestionForm.difficulty">
+                          <option value="EASY">Dễ</option><option value="MEDIUM">Trung bình</option><option value="HARD">Khó</option>
+                        </select>
+                      </label>
+                      <label class="form-group">
+                        <span>Loại câu hỏi *</span>
+                        <select class="form-control" [(ngModel)]="quizQuestionForm.type">
+                          <option value="SINGLE">Chọn một đáp án</option><option value="MULTIPLE">Chọn nhiều đáp án</option>
+                        </select>
+                      </label>
+                      <label class="form-group">
+                        <span>Đáp án đúng *</span>
+                        <input class="form-control" [(ngModel)]="quizQuestionForm.correctAnswers" placeholder="A,C" />
+                      </label>
+                    </div>
+                    <div class="quiz-options-grid">
+                      <label class="form-group"><span>Đáp án A *</span><input class="form-control" [(ngModel)]="quizQuestionForm.answerA" /></label>
+                      <label class="form-group"><span>Đáp án B *</span><input class="form-control" [(ngModel)]="quizQuestionForm.answerB" /></label>
+                      <label class="form-group"><span>Đáp án C *</span><input class="form-control" [(ngModel)]="quizQuestionForm.answerC" /></label>
+                      <label class="form-group"><span>Đáp án D *</span><input class="form-control" [(ngModel)]="quizQuestionForm.answerD" /></label>
+                    </div>
+                    <div class="form-actions-inline">
+                      <button type="button" class="btn-secondary" (click)="cancelQuizQuestionEdit()">Hủy</button>
+                      <button type="button" class="btn-primary" (click)="saveQuizQuestion(lessonId)">
+                        {{ editingQuizQuestionId ? 'Lưu thay đổi' : 'Thêm vào ngân hàng' }}
+                      </button>
+                    </div>
+                  </div>
+                </ng-template>
+                }
+              </section>
+              }
               }
             </div>
             } @else {

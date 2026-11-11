@@ -23,22 +23,6 @@ import java.util.Map;
 @Configuration
 public class KafkaMessagingConfiguration {
     @Bean
-    NewTopic orderSagaCommandTopic(
-            @Value("${payment.order-saga-command-topic}") String topicName,
-            @Value("${spring.kafka.topic.partitions:3}") int partitions,
-            @Value("${spring.kafka.topic.replication-factor:3}") short replicationFactor) {
-        return TopicBuilder.name(topicName).partitions(partitions).replicas(replicationFactor).build();
-    }
-
-    @Bean
-    NewTopic orderSagaEventTopic(
-            @Value("${payment.order-saga-event-topic}") String topicName,
-            @Value("${spring.kafka.topic.partitions:3}") int partitions,
-            @Value("${spring.kafka.topic.replication-factor:3}") short replicationFactor) {
-        return TopicBuilder.name(topicName).partitions(partitions).replicas(replicationFactor).build();
-    }
-
-    @Bean
     NewTopic videoProcessedEventTopic(
             @Value("${media.video-processed-event-topic:video-processed-event-topic}") String topicName,
             @Value("${spring.kafka.topic.partitions:3}") int partitions,

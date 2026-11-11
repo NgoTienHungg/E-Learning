@@ -1,13 +1,17 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, CanDeactivateFn, Router, RouterLink } from '@angular/router';
 import { CourseService } from '../../../core/course.service';
 import { environment } from '../../../../environments/environment';
 import {
   ChapterProgress,
   CourseProgress,
   LearningProgress,
-  Lesson
+  Lesson,
+  QuizAttempt,
+  QuizAttemptHistory,
+  QuizQuestion,
+  QuizSubmissionResult
 } from '../../../core/course.models';
 
 @Component({
@@ -35,6 +39,17 @@ export class LearningRoomComponent implements OnInit, OnDestroy {
   error = '';
   completingLesson = false;
   toastMessage = '';
+  quizQuestions: QuizQuestion[] = [];
+  quizLoading = false;
+  quizSubmitting = false;
+  studentAnswers: Record<string, string[]> = {};
+  quizResult: QuizSubmissionResult | null = null;
+  quizAttemptId = '';
+  quizExpiresAt = '';
+  quizSecondsLeft = 0;
+  quizHistory: QuizAttemptHistory[] = [];
+  quizQuestionListOpen = false;
+  private quizTimer: ReturnType<typeof setInterval> | null = null;
 
   // Max watched time for anti-seeking enforcement
   private maxTimeWatched = 0;
@@ -54,6 +69,7 @@ export class LearningRoomComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.clearQuizTimer();
     if (this.hlsInstance) {
       this.hlsInstance.destroy();
       this.hlsInstance = null;
@@ -97,9 +113,7 @@ export class LearningRoomComponent implements OnInit, OnDestroy {
     if (this.activeLessonId) {
       const found = allLessons.find(item => item.lesson.lessonId === this.activeLessonId);
       if (found) {
-        this.activeLesson = found.lesson;
-        this.activeChapterTitle = found.chapterTitle;
-        this.resetVideoPlayer();
+        this.activateLesson(found.chapterTitle, found.lesson);
         return;
       }
     }
@@ -107,17 +121,238 @@ export class LearningRoomComponent implements OnInit, OnDestroy {
     // Default: find first incompleted lesson, or the first lesson
     const firstIncomplete = allLessons.find(item => item.lesson.completionStatus !== 'COMPLETED');
     const target = firstIncomplete || allLessons[0];
-    this.activeLesson = target.lesson;
+    this.activateLesson(target.chapterTitle, target.lesson);
     this.activeLessonId = target.lesson.lessonId;
-    this.activeChapterTitle = target.chapterTitle;
-    this.resetVideoPlayer();
   }
 
   switchLesson(chTitle: string, lesson: LearningProgress): void {
+    if (!this.canDeactivate()) return;
+    this.activateLesson(chTitle, lesson);
+  }
+
+  canDeactivate(): boolean {
+    if (this.quizSubmitting) {
+      this.showToast('Vui lòng đợi hệ thống nộp bài kiểm tra.');
+      return false;
+    }
+    if (!this.hasUnfinishedQuiz()) return true;
+    return confirm('Bạn có chắc muốn hủy bài kiểm tra và rời khỏi trang không? Các câu trả lời chưa nộp sẽ bị mất.');
+  }
+
+  @HostListener('window:beforeunload', ['$event'])
+  confirmBeforeUnload(event: BeforeUnloadEvent): void {
+    if (!this.hasUnfinishedQuiz()) return;
+    event.preventDefault();
+    event.returnValue = '';
+  }
+
+  private activateLesson(chTitle: string, lesson: LearningProgress): void {
+    this.clearQuizTimer();
     this.activeChapterTitle = chTitle;
     this.activeLesson = lesson;
     this.activeLessonId = lesson.lessonId;
+    this.quizQuestions = [];
+    this.quizLoading = false;
+    this.quizSubmitting = false;
+    this.studentAnswers = {};
+    this.quizResult = null;
+    this.quizAttemptId = '';
+    this.quizExpiresAt = '';
+    this.quizSecondsLeft = 0;
+    this.quizHistory = [];
+    this.quizQuestionListOpen = false;
     this.resetVideoPlayer();
+    if (lesson.type === 'QUIZ') {
+      this.loadStudentQuiz(lesson.lessonId);
+    }
+  }
+
+  private loadStudentQuiz(lessonId: string): void {
+    this.quizLoading = true;
+    this.courseService.startStudentQuiz(lessonId).subscribe({
+      next: (attempt: QuizAttempt) => {
+        if (this.activeLessonId !== lessonId) return;
+        this.quizQuestions = attempt.questions;
+        this.quizAttemptId = attempt.attemptId;
+        this.quizExpiresAt = attempt.expiresAt;
+        this.updateQuizCountdown();
+        this.quizLoading = false;
+        this.startQuizTimer();
+      },
+      error: error => {
+        if (this.activeLessonId !== lessonId) return;
+        this.quizLoading = false;
+        this.showToast(error.error?.message || 'Không thể bắt đầu quiz. Vui lòng thử lại.');
+      }
+    });
+    this.loadQuizHistory(lessonId);
+  }
+
+  private loadQuizHistory(lessonId: string): void {
+    this.courseService.getStudentQuizHistory(lessonId).subscribe({
+      next: history => {
+        if (this.activeLessonId === lessonId) this.quizHistory = history;
+      },
+      error: () => {
+        if (this.activeLessonId === lessonId) this.showToast('Không thể tải lịch sử làm bài quiz.');
+      }
+    });
+  }
+
+  private startQuizTimer(): void {
+    this.clearQuizTimer();
+    this.quizTimer = setInterval(() => {
+      this.updateQuizCountdown();
+      if (this.quizSecondsLeft === 0) {
+        this.clearQuizTimer();
+        this.submitQuiz(true);
+      }
+    }, 1000);
+  }
+
+  private updateQuizCountdown(): void {
+    this.quizSecondsLeft = Math.max(0, Math.ceil(
+      (new Date(this.quizExpiresAt).getTime() - Date.now()) / 1000
+    ));
+  }
+
+  private clearQuizTimer(): void {
+    if (this.quizTimer) {
+      clearInterval(this.quizTimer);
+      this.quizTimer = null;
+    }
+  }
+
+  private hasUnfinishedQuiz(): boolean {
+    if (this.activeLesson?.type !== 'QUIZ' || this.quizResult || this.quizSubmitting) return false;
+    if (this.quizLoading) return true;
+    return !!this.quizAttemptId && !!this.quizExpiresAt
+      && new Date(this.quizExpiresAt).getTime() > Date.now();
+  }
+
+  quizOptions(question: QuizQuestion): { key: string; text: string }[] {
+    return [
+      { key: 'A', text: question.answerA },
+      { key: 'B', text: question.answerB },
+      { key: 'C', text: question.answerC },
+      { key: 'D', text: question.answerD }
+    ];
+  }
+
+  isQuizAnswerSelected(questionId: string, answer: string): boolean {
+    return this.studentAnswers[questionId]?.includes(answer) ?? false;
+  }
+
+  isQuizQuestionAnswered(questionId: string): boolean {
+    return (this.studentAnswers[questionId]?.length || 0) > 0;
+  }
+
+  updateQuizAnswer(question: QuizQuestion, answer: string, event: Event): void {
+    const checked = (event.target as HTMLInputElement).checked;
+    const current = this.studentAnswers[question.id] || [];
+    this.studentAnswers[question.id] = question.type === 'SINGLE'
+      ? (checked ? [answer] : [])
+      : (checked ? [...current, answer] : current.filter(value => value !== answer));
+    this.quizResult = null;
+  }
+
+  get canSubmitQuiz(): boolean {
+    return this.quizQuestions.length > 0
+      && !!this.quizAttemptId
+      && !this.quizResult
+      && !this.quizSubmitting;
+  }
+
+  get answeredQuizCount(): number {
+    return this.quizQuestions.filter(question => (this.studentAnswers[question.id]?.length || 0) > 0).length;
+  }
+
+  get unansweredQuizCount(): number {
+    return this.quizQuestions.length - this.answeredQuizCount;
+  }
+
+  submitQuiz(isTimeout = false): void {
+    if (!this.activeLessonId || !this.canSubmitQuiz) return;
+    if (!isTimeout && this.quizSecondsLeft > 0) {
+      const message = this.unansweredQuizCount > 0
+        ? `Bạn còn ${this.unansweredQuizCount} câu chưa trả lời. Bạn có chắc muốn nộp bài sớm không?`
+        : 'Bạn vẫn còn thời gian làm bài. Bạn có chắc muốn nộp bài sớm không?';
+      if (!confirm(message)) return;
+    }
+    this.quizSubmitting = true;
+    this.clearQuizTimer();
+    const submittedLessonId = this.activeLessonId;
+    const submittedAttemptId = this.quizAttemptId;
+    const answers = this.quizQuestions
+      .filter(question => (this.studentAnswers[question.id]?.length || 0) > 0)
+      .map(question => ({
+      questionId: question.id,
+      selectedAnswers: this.studentAnswers[question.id]
+    }));
+    this.courseService.submitQuiz(submittedLessonId, submittedAttemptId, answers).subscribe({
+      next: result => {
+        if (this.activeLessonId !== submittedLessonId || this.quizAttemptId !== submittedAttemptId) return;
+        this.quizResult = result;
+        this.quizSubmitting = false;
+        this.quizAttemptId = '';
+        this.loadQuizHistory(submittedLessonId);
+        this.courseService.getCourseProgress(this.courseId).subscribe({
+          next: progress => {
+            this.progress = progress;
+            const current = progress.chapters
+              .flatMap(chapter => chapter.lessons)
+              .find(lesson => lesson.lessonId === this.activeLessonId);
+            if (current) this.activeLesson = current;
+          },
+          error: () => this.showToast('Đã nộp quiz nhưng không thể tải lại tiến độ.')
+        });
+      },
+      error: error => {
+        if (this.activeLessonId !== submittedLessonId || this.quizAttemptId !== submittedAttemptId) return;
+        this.quizSubmitting = false;
+        if (!isTimeout && this.quizSecondsLeft > 0) this.startQuizTimer();
+        this.showToast(error.error?.message || 'Không thể nộp quiz. Vui lòng kiểm tra câu trả lời.');
+      }
+    });
+  }
+
+  restartQuiz(): void {
+    if (!this.activeLessonId || this.quizLoading) return;
+    this.quizQuestions = [];
+    this.studentAnswers = {};
+    this.quizResult = null;
+    this.quizAttemptId = '';
+    this.loadStudentQuiz(this.activeLessonId);
+  }
+
+  goToQuizQuestion(index: number): void {
+    this.quizQuestionListOpen = false;
+    document.getElementById(`quiz-question-${index}`)?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'center'
+    });
+  }
+
+  toggleQuizQuestionList(): void {
+    this.quizQuestionListOpen = !this.quizQuestionListOpen;
+  }
+
+  returnToLessonList(): void {
+    this.quizQuestionListOpen = false;
+    this.router.navigate(['/courses', this.courseId]);
+  }
+
+  formatQuizTime(seconds: number): string {
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const remainingSeconds = seconds % 60;
+    return [hours, minutes, remainingSeconds].map(value => value.toString().padStart(2, '0')).join(':');
+  }
+
+  formatAttemptDuration(seconds: number): string {
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
+    return `${minutes} phút ${remainingSeconds} giây`;
   }
 
   get videoStreamUrl(): string {
@@ -199,7 +434,7 @@ export class LearningRoomComponent implements OnInit, OnDestroy {
   }
 
   markComplete(): void {
-    if (!this.activeLessonId || this.completingLesson) return;
+    if (!this.activeLessonId || this.completingLesson || this.activeLesson?.type === 'QUIZ') return;
     this.completingLesson = true;
 
     this.courseService.completeLesson(this.activeLessonId).subscribe({
@@ -269,3 +504,6 @@ export class LearningRoomComponent implements OnInit, OnDestroy {
     return false;
   }
 }
+
+export const canDeactivateLearningRoom: CanDeactivateFn<LearningRoomComponent> =
+  component => component.canDeactivate();

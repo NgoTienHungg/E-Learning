@@ -10,9 +10,15 @@
       <div class="result-status-icon success">✓</div>
       <span class="result-kicker">GIAO DỊCH THÀNH CÔNG</span>
       <h1 class="result-title">Thanh toán hoàn tất</h1>
-      <p class="result-desc">
-        Chúc mừng bạn đã ghi danh khóa học thành công. Quyền truy cập vào toàn bộ bài học và tài liệu đã được kích hoạt.
-      </p>
+      @if (hasCourseAccess()) {
+        <p class="result-desc">
+          Chúc mừng bạn đã ghi danh khóa học thành công. Quyền truy cập vào toàn bộ bài học và tài liệu đã được kích hoạt.
+        </p>
+      } @else {
+        <p class="result-desc">
+          Thanh toán đã được ghi nhận. Hệ thống đang cấp quyền truy cập khóa học và sẽ tự động cập nhật trạng thái tại đây.
+        </p>
+      }
 
       <div class="receipt-box">
         <div class="receipt-row">
@@ -27,18 +33,20 @@
         }
         <div class="receipt-row">
           <span class="receipt-label">Trạng thái:</span>
-          <span class="badge-free">Đã thanh toán (PAID)</span>
+          <span class="badge-free">
+            {{ hasCourseAccess() ? 'Đã cấp quyền (ENROLLED)' : 'Đã thanh toán - đang cấp quyền (PAID)' }}
+          </span>
         </div>
       </div>
 
       <div class="result-actions">
-        @if (order?.courseId) {
+        @if (hasCourseAccess() && order?.courseId) {
           <a [routerLink]="['/learn', order!.courseId]" class="btn-primary">
             Vào phòng học ngay →
           </a>
         } @else {
           <a routerLink="/my-courses" class="btn-primary">
-            Xem khóa học của tôi →
+            Kiểm tra khóa học của tôi →
           </a>
         }
         <a routerLink="/courses" class="btn-secondary">Tiếp tục khám phá</a>

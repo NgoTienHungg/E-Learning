@@ -10,7 +10,9 @@ import com.elearning.course.exception.AppException;
 import com.elearning.course.exception.ErrorCode;
 import com.elearning.course.mapper.LessonMapper;
 import com.elearning.course.repository.ChapterRepository;
+import com.elearning.course.repository.LearningProgressRepository;
 import com.elearning.course.repository.LessonRepository;
+import com.elearning.course.repository.QuizAttemptRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,8 +22,10 @@ import org.springframework.transaction.annotation.Transactional;
 public class LessonService {
 
     private final LessonRepository lessonRepository;
+    private final LearningProgressRepository learningProgressRepository;
     private final ChapterRepository chapterRepository;
     private final LessonMapper lessonMapper;
+    private final QuizAttemptRepository quizAttemptRepository;
 
     @Transactional
     public LessonResponse createLesson(String chapterId, LessonCreationRequest request, String teacherId) {
@@ -34,6 +38,7 @@ public class LessonService {
 
         Lesson lesson = lessonMapper.toEntity(request);
         lesson.setChapter(chapter);
+        if (lesson.getType() == null) lesson.setType(LessonType.VIDEO);
 
         if (lesson.getOrderIndex() == null) {
             int nextOrder = lessonRepository.findTopByChapterIdOrderByOrderIndexDesc(chapterId)
@@ -42,9 +47,16 @@ public class LessonService {
             lesson.setOrderIndex(nextOrder);
         }
 
-        if (lesson.getDuration() == null) lesson.setDuration(0);
+        if (lesson.getDuration() == null) lesson.setDuration(lesson.getType() == LessonType.QUIZ ? 1800 : 0);
+        if (lesson.getType() == LessonType.QUIZ && lesson.getDuration() <= 0) lesson.setDuration(1800);
+        if (lesson.getQuizQuestionCount() == null) lesson.setQuizQuestionCount(10);
+        if (lesson.getType() == LessonType.QUIZ
+                && (lesson.getDuration() < 60 || lesson.getDuration() > 10800
+                || lesson.getQuizQuestionCount() < 1 || lesson.getQuizQuestionCount() > 500)) {
+            throw new AppException(ErrorCode.INVALID_DATA,
+                    "Quiz cần có từ 1 đến 500 câu và thời lượng từ 1 phút đến 3 giờ.");
+        }
         if (lesson.getIsPreview() == null) lesson.setIsPreview(false);
-        if (lesson.getType() == null) lesson.setType(LessonType.VIDEO);
 
         // Mặc định ban đầu cờ của video sẽ ăn theo cờ của course chứa video đó
         if (lesson.getAllowSeeking() == null) {
@@ -72,6 +84,13 @@ public class LessonService {
         }
 
         lessonMapper.updateLessonFromRequest(request, lesson);
+        if (lesson.getType() == LessonType.QUIZ
+                && (lesson.getDuration() == null || lesson.getDuration() < 60 || lesson.getDuration() > 10800
+                || lesson.getQuizQuestionCount() == null || lesson.getQuizQuestionCount() < 1
+                || lesson.getQuizQuestionCount() > 500)) {
+            throw new AppException(ErrorCode.INVALID_DATA,
+                    "Quiz cần có từ 1 đến 500 câu và thời lượng từ 1 phút đến 3 giờ.");
+        }
         lesson = lessonRepository.save(lesson);
         return lessonMapper.toResponse(lesson);
     }
@@ -99,6 +118,8 @@ public class LessonService {
             throw new AppException(ErrorCode.UNAUTHORIZED_ACTION);
         }
 
+        learningProgressRepository.deleteByLessonId(lessonId);
+        quizAttemptRepository.deleteByLessonId(lessonId);
         lessonRepository.delete(lesson);
     }
 }

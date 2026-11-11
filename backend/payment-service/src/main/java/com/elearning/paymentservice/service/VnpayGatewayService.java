@@ -1,7 +1,7 @@
 package com.elearning.paymentservice.service;
 
-import org.springframework.beans.factory.annotation.Value;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.Mac;
@@ -11,13 +11,10 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.SortedMap;
 import java.util.TreeMap;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -49,11 +46,12 @@ public class VnpayGatewayService {
         this.orderType = orderType;
     }
 
-    public String createPaymentUrl(String orderId, BigDecimal amount, String ipAddress) {
+    // Tạo URL thanh toán VNPay với tham số đã ký; VNPay dùng URL này để thu tiền từ người học.
+    public String createPaymentUrl(
+            String orderId, BigDecimal amount, String ipAddress, LocalDateTime transactionCreateDate) {
         if (tmnCode.isBlank() || hashSecret.isBlank()) {
             throw new IllegalStateException("VNPay TMN code and hash secret must be configured");
         }
-        LocalDateTime now = LocalDateTime.now(ZoneId.of("Asia/Ho_Chi_Minh"));
         SortedMap<String, String> params = new TreeMap<>();
         params.put("vnp_Version", version);
         params.put("vnp_Command", command);
@@ -66,14 +64,15 @@ public class VnpayGatewayService {
         params.put("vnp_Locale", "vn");
         params.put("vnp_ReturnUrl", returnUrl);
         params.put("vnp_IpAddr", ipAddress);
-        params.put("vnp_CreateDate", now.format(VNPAY_DATE));
-        params.put("vnp_ExpireDate", now.plusMinutes(15).format(VNPAY_DATE));
+        params.put("vnp_CreateDate", transactionCreateDate.format(VNPAY_DATE));
+        params.put("vnp_ExpireDate", transactionCreateDate.plusMinutes(15).format(VNPAY_DATE));
 
         String query = encode(params);
         log.info("Generated VNPay payment URL for order {}", orderId);
         return paymentUrl + "?" + query + "&vnp_SecureHash=" + hmacSha512(query);
     }
 
+    // Kiểm tra chữ ký callback để chỉ xử lý kết quả thanh toán do VNPay gửi và chưa bị sửa đổi.
     public boolean hasValidSignature(Map<String, String> requestParams) {
         if (hashSecret.isBlank()) {
             throw new IllegalStateException("VNPay hash secret must be configured");
@@ -92,72 +91,6 @@ public class VnpayGatewayService {
         byte[] expected = hmacSha512(encode(params)).getBytes(StandardCharsets.US_ASCII);
         byte[] supplied = suppliedHash.getBytes(StandardCharsets.US_ASCII);
         return MessageDigest.isEqual(expected, supplied);
-    }
-
-    public Map<String, String> mockRefundApiResponse(String orderId, long amount, String failureReason) {
-        if (tmnCode.isBlank() || hashSecret.isBlank()) {
-            throw new IllegalStateException("VNPay TMN code and hash secret must be configured");
-        }
-        if (orderId == null || orderId.isBlank() || amount <= 0
-                || failureReason == null || failureReason.isBlank()) {
-            throw new IllegalArgumentException("Order id, positive amount, and failure reason are required");
-        }
-
-        LocalDateTime now = LocalDateTime.now(ZoneId.of("Asia/Ho_Chi_Minh"));
-        Map<String, String> response = new LinkedHashMap<>();
-        response.put("vnp_ResponseId", UUID.randomUUID().toString().replace("-", ""));
-        response.put("vnp_Command", "refund");
-        response.put("vnp_TmnCode", tmnCode);
-        response.put("vnp_TxnRef", orderId);
-        response.put("vnp_Amount", Long.toString(amount));
-        String orderInfo = "Mock full refund for order " + orderId + ": " + failureReason;
-        response.put("vnp_OrderInfo", orderInfo.substring(0, Math.min(orderInfo.length(), 255)));
-        response.put("vnp_ResponseCode", "00");
-        response.put("vnp_Message", "Refund request accepted by mock VNPay sandbox");
-        response.put("vnp_BankCode", "MOCK");
-        response.put("vnp_PayDate", now.format(VNPAY_DATE));
-        response.put("vnp_TransactionNo", Long.toString(System.currentTimeMillis()));
-        response.put("vnp_TransactionType", "02");
-        response.put("vnp_TransactionStatus", "06");
-        response.put("vnp_SecureHash", hmacSha512(refundResponseHashData(response)));
-        log.info("Generated mock VNPay refund response for order {}", orderId);
-        return response;
-    }
-
-    public boolean hasValidRefundResponseSignature(Map<String, String> response) {
-        String suppliedHash = response.get("vnp_SecureHash");
-        if (suppliedHash == null || hashSecret.isBlank()) {
-            return false;
-        }
-        for (String key : new String[] {
-                "vnp_ResponseId", "vnp_Command", "vnp_ResponseCode", "vnp_Message", "vnp_TmnCode",
-                "vnp_TxnRef", "vnp_Amount", "vnp_BankCode", "vnp_PayDate", "vnp_TransactionNo",
-                "vnp_TransactionType", "vnp_TransactionStatus", "vnp_OrderInfo"
-        }) {
-            if (response.get(key) == null) {
-                return false;
-            }
-        }
-        byte[] expected = hmacSha512(refundResponseHashData(response)).getBytes(StandardCharsets.US_ASCII);
-        byte[] supplied = suppliedHash.getBytes(StandardCharsets.US_ASCII);
-        return MessageDigest.isEqual(expected, supplied);
-    }
-
-    private String refundResponseHashData(Map<String, String> response) {
-        return String.join("|",
-                response.get("vnp_ResponseId"),
-                response.get("vnp_Command"),
-                response.get("vnp_ResponseCode"),
-                response.get("vnp_Message"),
-                response.get("vnp_TmnCode"),
-                response.get("vnp_TxnRef"),
-                response.get("vnp_Amount"),
-                response.get("vnp_BankCode"),
-                response.get("vnp_PayDate"),
-                response.get("vnp_TransactionNo"),
-                response.get("vnp_TransactionType"),
-                response.get("vnp_TransactionStatus"),
-                response.get("vnp_OrderInfo"));
     }
 
     private String encode(SortedMap<String, String> params) {

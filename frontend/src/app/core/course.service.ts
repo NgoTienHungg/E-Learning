@@ -13,6 +13,12 @@ import {
   CreateLessonRequest,
   Enrollment,
   Lesson,
+  QuizAnswerSubmission,
+  QuizQuestion,
+  QuizQuestionRequest,
+  QuizAttempt,
+  QuizAttemptHistory,
+  QuizSubmissionResult,
   PublishStatus
 } from './course.models';
 
@@ -262,5 +268,82 @@ export class CourseService {
     return this.http.delete<ApiResponse<void>>(`${this.apiUrl}/api/v1/lessons/${lessonId}`, {
       headers: this.authHeaders()
     }).pipe(map(() => undefined));
+  }
+
+  // --- Quiz Management ---
+  getQuizQuestions(lessonId: string): Observable<QuizQuestion[]> {
+    return this.http.get<ApiResponse<QuizQuestion[]>>(
+      `${this.apiUrl}/api/v1/lessons/${lessonId}/quiz/questions`,
+      { headers: this.authHeaders() }
+    ).pipe(map(res => res.data || []));
+  }
+
+  createQuizQuestion(lessonId: string, payload: QuizQuestionRequest): Observable<QuizQuestion> {
+    return this.http.post<ApiResponse<QuizQuestion>>(
+      `${this.apiUrl}/api/v1/lessons/${lessonId}/quiz/questions`, payload,
+      { headers: this.authHeaders() }
+    ).pipe(map(res => res.data));
+  }
+
+  updateQuizQuestion(
+    lessonId: string, questionId: string, payload: QuizQuestionRequest
+  ): Observable<QuizQuestion> {
+    return this.http.put<ApiResponse<QuizQuestion>>(
+      `${this.apiUrl}/api/v1/lessons/${lessonId}/quiz/questions/${questionId}`, payload,
+      { headers: this.authHeaders() }
+    ).pipe(map(res => res.data));
+  }
+
+  deleteQuizQuestion(lessonId: string, questionId: string): Observable<void> {
+    return this.http.delete<ApiResponse<void>>(
+      `${this.apiUrl}/api/v1/lessons/${lessonId}/quiz/questions/${questionId}`,
+      { headers: this.authHeaders() }
+    ).pipe(map(() => undefined));
+  }
+
+  deleteAllQuizQuestions(lessonId: string): Observable<void> {
+    return this.http.delete<ApiResponse<void>>(
+      `${this.apiUrl}/api/v1/lessons/${lessonId}/quiz/questions`,
+      { headers: this.authHeaders() }
+    ).pipe(map(() => undefined));
+  }
+
+  downloadQuizTemplate(lessonId: string): Observable<Blob> {
+    return this.http.get(`${this.apiUrl}/api/v1/lessons/${lessonId}/quiz/template`, {
+      headers: this.authHeaders(),
+      responseType: 'blob'
+    });
+  }
+
+  importQuizQuestions(lessonId: string, file: File): Observable<QuizQuestion[]> {
+    const formData = new FormData();
+    formData.append('file', file);
+    return this.http.post<ApiResponse<QuizQuestion[]>>(
+      `${this.apiUrl}/api/v1/lessons/${lessonId}/quiz/import`, formData,
+      { headers: this.authHeaders() }
+    ).pipe(map(res => res.data || []));
+  }
+
+  startStudentQuiz(lessonId: string): Observable<QuizAttempt> {
+    return this.http.post<ApiResponse<QuizAttempt>>(
+      `${this.apiUrl}/api/v1/enrollments/lessons/${lessonId}/quiz/attempts`, {},
+      { headers: this.authHeaders() }
+    ).pipe(map(res => res.data));
+  }
+
+  getStudentQuizHistory(lessonId: string): Observable<QuizAttemptHistory[]> {
+    return this.http.get<ApiResponse<QuizAttemptHistory[]>>(
+      `${this.apiUrl}/api/v1/enrollments/lessons/${lessonId}/quiz/history`,
+      { headers: this.authHeaders() }
+    ).pipe(map(res => res.data || []));
+  }
+
+  submitQuiz(
+    lessonId: string, attemptId: string, answers: QuizAnswerSubmission[]
+  ): Observable<QuizSubmissionResult> {
+    return this.http.post<ApiResponse<QuizSubmissionResult>>(
+      `${this.apiUrl}/api/v1/enrollments/lessons/${lessonId}/quiz/submit`, { attemptId, answers },
+      { headers: this.authHeaders() }
+    ).pipe(map(res => res.data));
   }
 }

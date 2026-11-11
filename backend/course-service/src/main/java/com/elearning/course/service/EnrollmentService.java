@@ -51,34 +51,30 @@ public class EnrollmentService {
             throw new AppException(ErrorCode.ALREADY_ENROLLED);
         }
 
-        Enrollment enrollment = createEnrollment(course, studentId, null);
+        Enrollment enrollment = createEnrollment(course, studentId);
         return enrollmentMapper.toResponse(enrollment);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    public Enrollment enrollPaidCourse(String courseId, String studentId, String activationCode) {
+    public Enrollment enrollPaidCourse(String courseId, String studentId) {
+        Optional<Enrollment> existingEnrollment =
+                enrollmentRepository.findByStudentIdAndCourseId(studentId, courseId);
+        if (existingEnrollment.isPresent()) {
+            return existingEnrollment.get();
+        }
+
         Course course = courseRepository.findById(courseId)
                 .orElseThrow(() -> new AppException(ErrorCode.COURSE_NOT_FOUND));
         if (course.getPublishStatus() != PublishStatus.PUBLISHED) {
             throw new AppException(ErrorCode.COURSE_NOT_PUBLISHED);
         }
-        Optional<Enrollment> existingEnrollment =
-                enrollmentRepository.findByStudentIdAndCourseId(studentId, courseId);
-        if (existingEnrollment.isPresent()) {
-            Enrollment enrollment = existingEnrollment.get();
-            if (activationCode != null && activationCode.equals(enrollment.getActivationCode())) {
-                return enrollment;
-            }
-            throw new AppException(ErrorCode.ALREADY_ENROLLED);
-        }
-        return createEnrollment(course, studentId, activationCode);
+        return createEnrollment(course, studentId);
     }
 
-    private Enrollment createEnrollment(Course course, String studentId, String activationCode) {
+    private Enrollment createEnrollment(Course course, String studentId) {
         Enrollment enrollment = enrollmentRepository.save(Enrollment.builder()
                 .studentId(studentId)
                 .course(course)
-                .activationCode(activationCode)
                 .progressPercentage(BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP))
                 .enrollmentStatus(EnrollmentStatus.ACTIVE)
                 .build());
@@ -143,6 +139,7 @@ public class EnrollmentService {
                                 .videoUrl(lesson.getVideoUrl())
                                 .documentUrl(lesson.getDocumentUrl())
                                 .duration(lesson.getDuration())
+                                .quizQuestionCount(lesson.getQuizQuestionCount())
                                 .isPreview(lesson.getIsPreview())
                                 .allowSeeking(lesson.getAllowSeeking())
                                 .completionStatus(lp != null ? lp.getCompletionStatus() : CompletionStatus.IN_PROGRESS)
@@ -182,7 +179,23 @@ public class EnrollmentService {
     public CourseProgressResponse completeLesson(String lessonId, String studentId) {
         Lesson lesson = lessonRepository.findById(lessonId)
                 .orElseThrow(() -> new AppException(ErrorCode.LESSON_NOT_FOUND));
+        if (lesson.getType() == com.elearning.course.enums.LessonType.QUIZ) {
+            throw new AppException(ErrorCode.INVALID_DATA, "Quiz phải được hoàn thành bằng cách nộp câu trả lời.");
+        }
+        return updateLessonProgress(lesson, studentId);
+    }
 
+    @Transactional
+    public CourseProgressResponse completeQuiz(String lessonId, String studentId) {
+        Lesson lesson = lessonRepository.findById(lessonId)
+                .orElseThrow(() -> new AppException(ErrorCode.LESSON_NOT_FOUND));
+        if (lesson.getType() != com.elearning.course.enums.LessonType.QUIZ) {
+            throw new AppException(ErrorCode.INVALID_DATA, "Bài học này không phải quiz.");
+        }
+        return updateLessonProgress(lesson, studentId);
+    }
+
+    private CourseProgressResponse updateLessonProgress(Lesson lesson, String studentId) {
         Chapter chapter = lesson.getChapter();
         Course course = chapter.getCourse();
 

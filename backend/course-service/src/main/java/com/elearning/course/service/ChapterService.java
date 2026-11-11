@@ -10,6 +10,8 @@ import com.elearning.course.exception.ErrorCode;
 import com.elearning.course.mapper.ChapterMapper;
 import com.elearning.course.repository.ChapterRepository;
 import com.elearning.course.repository.CourseRepository;
+import com.elearning.course.repository.LearningProgressRepository;
+import com.elearning.course.repository.QuizAttemptRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,7 +22,9 @@ public class ChapterService {
 
     private final ChapterRepository chapterRepository;
     private final CourseRepository courseRepository;
+    private final LearningProgressRepository learningProgressRepository;
     private final ChapterMapper chapterMapper;
+    private final QuizAttemptRepository quizAttemptRepository;
 
     @Transactional
     public ChapterResponse createChapter(String courseId, ChapterCreationRequest request, String teacherId) {
@@ -82,6 +86,10 @@ public class ChapterService {
             throw new AppException(ErrorCode.UNAUTHORIZED_ACTION);
         }
 
+        chapter.getLessons().forEach(lesson -> {
+            learningProgressRepository.deleteByLessonId(lesson.getId());
+            quizAttemptRepository.deleteByLessonId(lesson.getId());
+        });
         chapterRepository.delete(chapter);
     }
 }

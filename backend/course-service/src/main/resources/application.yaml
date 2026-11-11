@@ -41,17 +41,15 @@ spring:
 jwt:
   signerKey: ${JWT_SIGNER_KEY}
 
+internal:
+  service-api-key: ${INTERNAL_SERVICE_API_KEY:}
+
 eureka:
   client:
     service-url:
       defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka/}
   instance:
     prefer-ip-address: true
-
-payment:
-  order-saga-command-topic: ${ORDER_SAGA_COMMAND_TOPIC:order-saga-command-topic}
-  order-saga-event-topic: ${ORDER_SAGA_EVENT_TOPIC:order-saga-event-topic}
-  order-saga-consumer-group: ${ORDER_SAGA_CONSUMER_GROUP:course-service-order-saga}
 
 media:
   video-processed-event-topic: ${VIDEO_PROCESSED_EVENT_TOPIC:video-processed-event-topic}

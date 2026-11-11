@@ -4,6 +4,9 @@ import com.elearning.course.enums.LessonType;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Entity
 @Table(name = "lessons")
 @Getter
@@ -40,6 +43,10 @@ public class Lesson {
     @Builder.Default
     private Integer duration = 0; // Giây
 
+    @Column(name = "quiz_question_count", nullable = false)
+    @Builder.Default
+    private Integer quizQuestionCount = 10;
+
     @Column(name = "order_index", nullable = false)
     private Integer orderIndex;
 
@@ -50,4 +57,9 @@ public class Lesson {
     @Column(name = "allow_seeking", nullable = false)
     @Builder.Default
     private Boolean allowSeeking = true;
+
+    @OneToMany(mappedBy = "lesson", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("id ASC")
+    @Builder.Default
+    private List<QuizQuestion> quizQuestions = new ArrayList<>();
 }

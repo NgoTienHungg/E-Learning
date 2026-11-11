@@ -27,6 +27,7 @@
       </div>
 
       <!-- Mark Completed Button -->
+      @if (activeLesson?.type !== 'QUIZ') {
       <button
         type="button"
         class="btn-complete-lesson"
@@ -42,6 +43,7 @@
           Đánh dấu đã học ✓
         }
       </button>
+      }
     </div>
   </header>
 
@@ -65,11 +67,170 @@
 
   <!-- Main Theater Workspace -->
   @if (!loading && !error) {
-    <div class="theater-workspace">
+    <div class="theater-workspace" [class.quiz-workspace]="activeLesson?.type === 'QUIZ'">
       <!-- Media Stage (Left Column 72%) -->
       <main class="theater-stage" aria-label="Nội dung bài học">
         <div class="player-wrapper">
-          @if (activeLesson?.videoUrl) {
+          @if (activeLesson?.type === 'QUIZ') {
+            <section class="quiz-stage">
+              <div class="quiz-stage-heading">
+                <span>PHÒNG KIỂM TRA</span>
+                <h2>{{ currentLessonTitle }}</h2>
+                <p>Câu hỏi được chọn ngẫu nhiên từ ngân hàng. Bạn có thể nộp bài bất cứ lúc nào.</p>
+              </div>
+              @if (quizLoading) {
+                <div class="quiz-state-card">
+                  <span class="quiz-loading-spinner"></span>
+                  <p>Đang chuẩn bị đề thi ngẫu nhiên...</p>
+                </div>
+              } @else if (quizQuestions.length === 0) {
+                <div class="quiz-state-card">
+                  <strong>Chưa thể bắt đầu bài kiểm tra</strong>
+                  <p>Ngân hàng câu hỏi chưa đủ số câu theo cấu hình hoặc chưa có câu hỏi.</p>
+                  @if (quizHistory.length > 0) {
+                    <p>Bạn có thể xem lại lịch sử các lần làm bài bên dưới.</p>
+                  }
+                  <button type="button" class="btn-quiz-retry" (click)="restartQuiz()">Thử lại</button>
+                </div>
+              } @else {
+                @if (!quizResult) {
+                <div class="quiz-live-bar">
+                  <div class="quiz-countdown" [class.urgent]="quizSecondsLeft <= 60">
+                    <span class="countdown-caption">THỜI GIAN CÒN LẠI</span>
+                    <strong aria-live="polite">{{ formatQuizTime(quizSecondsLeft) }}</strong>
+                  </div>
+                  <div class="quiz-answer-summary">
+                    <span class="quiz-answer-pill done">Đã trả lời <strong>{{ answeredQuizCount }}</strong></span>
+                    <span class="quiz-answer-pill todo">Chưa trả lời <strong>{{ unansweredQuizCount }}</strong></span>
+                  </div>
+                </div>
+
+                }
+
+                <div class="quiz-question-cards">
+                  @for (question of quizQuestions; track question.id; let qIndex = $index) {
+                    <article class="student-quiz-question" [id]="'quiz-question-' + qIndex">
+                      <div class="student-question-meta">
+                        <strong class="student-question-number">Câu {{ qIndex + 1 }}</strong>
+                        <span>{{ question.difficulty }} · {{ question.type === 'SINGLE' ? 'Chọn một đáp án' : 'Chọn nhiều đáp án' }}</span>
+                      </div>
+                      <h3>{{ question.questionText }}</h3>
+                      <div class="student-quiz-options">
+                        @for (option of quizOptions(question); track option.key) {
+                          <label class="student-quiz-option">
+                            <input
+                              [type]="question.type === 'SINGLE' ? 'radio' : 'checkbox'"
+                              [name]="'quiz-' + question.id"
+                              [checked]="isQuizAnswerSelected(question.id, option.key)"
+                              [disabled]="quizSubmitting || !!quizResult"
+                              (change)="updateQuizAnswer(question, option.key, $event)"
+                            />
+                            <span class="quiz-option-letter">{{ option.key }}</span>
+                            <span>{{ option.text }}</span>
+                          </label>
+                        }
+                      </div>
+                    </article>
+                  }
+                </div>
+                @if (quizResult) {
+                  <div class="quiz-result-card" role="status">
+                    <div class="quiz-result-score">
+                      <span>KẾT QUẢ BÀI LÀM</span>
+                      <strong>{{ quizResult.scorePercentage }}<small>%</small></strong>
+                    </div>
+                    <div class="quiz-result-details">
+                      <div><strong>{{ quizResult.correctCount }}</strong><span>Câu đúng</span></div>
+                      <div><strong>{{ quizResult.incorrectCount }}</strong><span>Câu sai</span></div>
+                      <div><strong>{{ quizResult.unansweredCount }}</strong><span>Chưa trả lời</span></div>
+                      <div><strong>{{ formatAttemptDuration(quizResult.elapsedSeconds) }}</strong><span>Thời gian làm</span></div>
+                    </div>
+                    <p>Quiz đã được ghi nhận hoàn thành trong tiến độ khóa học.</p>
+                    <div class="quiz-result-actions">
+                      <button type="button" class="btn-quiz-retry" (click)="restartQuiz()">Làm bài kiểm tra mới</button>
+                      <button type="button" class="btn-quiz-retry" (click)="returnToLessonList()">
+                        Quay lại danh sách bài học
+                      </button>
+                    </div>
+                  </div>
+                } @else {
+                  <div class="quiz-submit-bar">
+                    <span>
+                      @if (unansweredQuizCount > 0) {
+                        Còn {{ unansweredQuizCount }} câu chưa trả lời.
+                      } @else {
+                        Bạn đã hoàn thành tất cả câu hỏi.
+                      }
+                    </span>
+                    <button type="button" class="btn-submit-quiz"
+                      [disabled]="!canSubmitQuiz" (click)="submitQuiz()">
+                      {{ quizSubmitting ? 'Đang nộp bài...' : 'Nộp bài kiểm tra' }}
+                    </button>
+                  </div>
+                }
+              }
+              @if (quizHistory.length > 0) {
+                <section class="quiz-history">
+                  <div class="quiz-history-heading">
+                    <div><strong>Lịch sử làm bài</strong><span>20 lần gần nhất</span></div>
+                  </div>
+                  <div class="quiz-history-list">
+                    @for (attempt of quizHistory; track attempt.attemptId; let historyIndex = $index) {
+                      <article class="quiz-history-row">
+                        <span class="history-attempt-number">Lần {{ quizHistory.length - historyIndex }}</span>
+                        <strong class="history-score">{{ attempt.scorePercentage }}%</strong>
+                        <span>{{ attempt.correctCount }}/{{ attempt.totalQuestions }} câu đúng</span>
+                        <span>{{ formatAttemptDuration(attempt.elapsedSeconds) }}</span>
+                        <time>{{ attempt.submittedAt | date:'dd/MM/yyyy HH:mm' }}</time>
+                      </article>
+                    }
+                  </div>
+                </section>
+              }
+              @if (quizQuestions.length > 0) {
+                <button type="button" class="quiz-question-list-trigger"
+                  [class.has-unanswered]="unansweredQuizCount > 0 && !quizResult"
+                  (click)="toggleQuizQuestionList()">
+                  <span class="question-list-trigger-icon">☷</span>
+                  <span>{{ quizResult ? 'Xem câu hỏi' : 'Danh sách câu hỏi' }}</span>
+                  @if (!quizResult) {
+                    <span class="question-list-trigger-count">{{ answeredQuizCount }}/{{ quizQuestions.length }}</span>
+                  }
+                </button>
+              }
+              @if (quizQuestionListOpen) {
+                <div class="quiz-question-modal-backdrop" (click)="toggleQuizQuestionList()">
+                  <section class="quiz-question-modal" role="dialog" aria-modal="true"
+                    aria-labelledby="quiz-question-modal-title" (click)="$event.stopPropagation()">
+                    <header class="quiz-question-modal-header">
+                      <div>
+                        <span>ĐIỀU HƯỚNG BÀI LÀM</span>
+                        <h3 id="quiz-question-modal-title">Danh sách câu hỏi</h3>
+                        <p>{{ answeredQuizCount }} đã trả lời · {{ unansweredQuizCount }} chưa trả lời</p>
+                      </div>
+                      <button type="button" class="quiz-question-modal-close"
+                        aria-label="Đóng danh sách câu hỏi" (click)="toggleQuizQuestionList()">✕</button>
+                    </header>
+                    <div class="quiz-review-grid">
+                      @for (question of quizQuestions; track question.id; let qIndex = $index) {
+                        <button type="button" class="quiz-review-number"
+                          [class.answered]="isQuizQuestionAnswered(question.id)"
+                          [class.unanswered]="!isQuizQuestionAnswered(question.id)"
+                          [attr.aria-label]="'Đi tới câu ' + (qIndex + 1)"
+                          (click)="goToQuizQuestion(qIndex)">
+                          {{ qIndex + 1 }}
+                        </button>
+                      }
+                    </div>
+                    <div class="quiz-review-legend">
+                      <span><i class="legend-dot answered"></i> Đã làm</span>
+                      <span><i class="legend-dot unanswered"></i> Chưa làm</span>
+                    </div>
+                  </section>
+                </div>
+              }
+            </section>
+          } @else if (activeLesson?.videoUrl) {
             <video
               #videoPlayer
               class="video-element"
@@ -96,6 +257,7 @@
         </div>
 
         <!-- Lesson Meta & Description Footer -->
+        @if (activeLesson?.type !== 'QUIZ') {
         <div class="lesson-details-card">
           <div class="lesson-header-row">
             <div>
@@ -110,6 +272,7 @@
             </p>
           </div>
         </div>
+        }
       </main>
 
       <!-- Curriculum Playlist Sidebar (Right Column 28%) -->

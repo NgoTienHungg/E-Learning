@@ -20,6 +20,7 @@ public class LearningProgressResponse {
     private String videoUrl;
     private String documentUrl;
     private Integer duration;
+    private Integer quizQuestionCount;
     private Boolean isPreview;
     private Boolean allowSeeking;
     private CompletionStatus completionStatus;

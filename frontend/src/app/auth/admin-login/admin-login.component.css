@@ -29,6 +29,43 @@
   gap: 19px;
 }
 
+.form-stack .button-dark {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 5px;
+  padding: 0 20px;
+  border: 1px solid #214f49;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #28665b, #214f49);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 5px 12px #214f4926, inset 0 1px 0 #ffffff20;
+  transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
+}
+
+.form-stack .button-dark:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, #317568, #286157);
+  box-shadow: 0 8px 17px #214f4933, inset 0 1px 0 #ffffff25;
+}
+
+.form-stack .button-dark:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 0 3px 7px #214f4926;
+}
+
+.form-stack .button-dark:focus-visible {
+  outline: 3px solid #217a6645;
+  outline-offset: 3px;
+}
+
+.form-stack .button-dark:disabled {
+  cursor: wait;
+  opacity: .72;
+  box-shadow: none;
+}
+
 .form-stack label {
   display: grid;
   gap: 8px;

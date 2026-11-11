@@ -30,9 +30,6 @@ public class Enrollment {
     @Column(name = "student_id", nullable = false, length = 36)
     private String studentId; // Logical Ref -> Auth.users.id
 
-    @Column(name = "activation_code", length = 64)
-    private String activationCode;
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "course_id", nullable = false)
     private Course course;
