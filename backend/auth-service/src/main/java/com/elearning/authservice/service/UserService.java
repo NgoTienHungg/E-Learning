@@ -12,9 +12,11 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.UUID;
@@ -59,6 +61,41 @@ public class UserService {
         return toResponse(findUser(userId));
     }
 
+    @Transactional(readOnly = true)
+    public UserResponse getUser(String userId) {
+        return toResponse(findUser(userId), false);
+    }
+
+    @Transactional(readOnly = true)
+    public ApiResponse<List<UserResponse>> searchUsers(String query, int page, int size) {
+        String keyword = query == null ? "" : query.trim();
+        if (keyword.length() < 2) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Search query must contain at least two characters");
+        }
+        if (page < 0 || size < 1) {
+            throw new AppException(ErrorCode.INVALID_PAGINATION);
+        }
+
+        Page<User> users = userRepository.findByFullNameContainingIgnoreCaseOrUsernameContainingIgnoreCase(
+                keyword, keyword,
+                PageRequest.of(page, Math.min(size, MAX_PAGE_SIZE), Sort.by(Sort.Direction.ASC, "fullName")));
+        List<UserResponse> response = users.getContent().stream()
+                .map(user -> toResponse(user, false))
+                .toList();
+        MetaData metadata = MetaData.builder()
+                .currentPage(users.getNumber() + 1)
+                .pageSize(users.getSize())
+                .totalItems(users.getTotalElements())
+                .totalPages(users.getTotalPages())
+                .build();
+        return ApiResponse.<List<UserResponse>>builder()
+                .code(200)
+                .message("Tìm người dùng thành công")
+                .data(response)
+                .metaData(metadata)
+                .build();
+    }
+
     @Transactional
     public UserResponse updateMyProfile(String userId, UpdateProfileRequest request) {
         User user = findUser(userId);
@@ -101,12 +138,18 @@ public class UserService {
     }
 
     private UserResponse toResponse(User user) {
+        return toResponse(user, true);
+    }
+
+    private UserResponse toResponse(User user, boolean resolveAvatar) {
         return UserResponse.builder()
                 .id(user.getId())
                 .username(user.getUsername())
                 .fullName(user.getFullName())
                 .role(user.getRole())
-                .avatarUrl(avatarStorageService.resolveAvatarUrl(user.getId(), user.getAvatarUrl()))
+                .avatarUrl(resolveAvatar
+                        ? avatarStorageService.resolveAvatarUrl(user.getId(), user.getAvatarUrl())
+                        : null)
                 .accountStatus(user.getAccountStatus())
                 .createdAt(user.getCreatedAt())
                 .updatedAt(user.getUpdatedAt())

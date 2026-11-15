@@ -4,9 +4,12 @@
     @if (auth.getRole() === 'ADMIN') {
       <a routerLink="/admin/dashboard" routerLinkActive="active">Tổng quan</a>
       <a class="admin-users-link" routerLink="/admin/users" routerLinkActive="active">Người dùng</a>
+      <a routerLink="/admin/purchases" routerLinkActive="active">Đơn hàng</a>
+      <a routerLink="/admin/reports" routerLinkActive="active">Báo cáo và thống kê</a>
       <a routerLink="/courses" routerLinkActive="active">Khám phá</a>
     } @else if (auth.getRole() === 'TEACHER') {
       <a routerLink="/teacher/dashboard" routerLinkActive="active">Quản lý khóa học</a>
+      <a routerLink="/teacher/revenue" routerLinkActive="active">Doanh thu</a>
       <a routerLink="/courses" routerLinkActive="active">Thư viện</a>
     } @else {
       <a routerLink="/courses" routerLinkActive="active">Khám phá khóa học</a>

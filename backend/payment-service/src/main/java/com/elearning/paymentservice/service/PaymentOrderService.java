@@ -1,28 +1,46 @@
 package com.elearning.paymentservice.service;
 
 import com.elearning.paymentservice.client.PaidEnrollmentClient;
+import com.elearning.paymentservice.client.UserProfileClient;
 import com.elearning.paymentservice.dto.request.PaidEnrollmentRequest;
+import com.elearning.paymentservice.dto.response.CourseRevenueItemResponse;
+import com.elearning.paymentservice.dto.response.CourseRevenueReportResponse;
 import com.elearning.paymentservice.dto.response.CreateOrderResponse;
 import com.elearning.paymentservice.dto.response.CourseDetails;
+import com.elearning.paymentservice.dto.response.OrderHistoryResponse;
 import com.elearning.paymentservice.dto.response.OrderStatusResponse;
+import com.elearning.paymentservice.dto.response.TeacherRevenueItemResponse;
+import com.elearning.paymentservice.dto.response.TeacherRevenueReportResponse;
+import com.elearning.paymentservice.dto.response.UserProfileResponse;
 import com.elearning.paymentservice.mapper.OrderMapper;
 import com.elearning.paymentservice.entity.Order;
 import com.elearning.paymentservice.entity.OrderStatus;
 import com.elearning.paymentservice.entity.Payment;
+import com.elearning.paymentservice.repository.CourseRevenueProjection;
 import com.elearning.paymentservice.repository.OrderRepository;
 import com.elearning.paymentservice.repository.PaymentRepository;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -32,6 +50,7 @@ public class PaymentOrderService {
     private final PaymentRepository paymentRepository;
     private final CourseCatalogService courseCatalogService;
     private final PaidEnrollmentClient paidEnrollmentClient;
+    private final UserProfileClient userProfileClient;
     private final VnpayGatewayService vnpayGatewayService;
     private final OrderMapper orderMapper;
     private final ObjectMapper objectMapper;
@@ -42,6 +61,7 @@ public class PaymentOrderService {
             PaymentRepository paymentRepository,
             CourseCatalogService courseCatalogService,
             PaidEnrollmentClient paidEnrollmentClient,
+            UserProfileClient userProfileClient,
             VnpayGatewayService vnpayGatewayService,
             OrderMapper orderMapper,
             ObjectMapper objectMapper,
@@ -50,6 +70,7 @@ public class PaymentOrderService {
         this.paymentRepository = paymentRepository;
         this.courseCatalogService = courseCatalogService;
         this.paidEnrollmentClient = paidEnrollmentClient;
+        this.userProfileClient = userProfileClient;
         this.vnpayGatewayService = vnpayGatewayService;
         this.orderMapper = orderMapper;
         this.objectMapper = objectMapper;
@@ -73,6 +94,115 @@ public class PaymentOrderService {
                 order.getId(), course.getPrice(), ipAddress, vnpayTransactionDate);
         log.info("Created payment order {} with status {}", order.getId(), order.getStatus());
         return orderMapper.toCreateOrderResponse(order, paymentUrl);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<OrderHistoryResponse> getAdminOrderHistory(String status, String search, int page, int size) {
+        String normalizedStatus = status == null || status.isBlank() ? null : status.trim().toUpperCase();
+        if (normalizedStatus != null
+                && !List.of("PENDING", "PAID", "ENROLLED", "CANCELLED").contains(normalizedStatus)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Order status is invalid");
+        }
+        String normalizedSearch = search == null || search.isBlank() ? null : search.trim();
+        List<String> matchingStudentIds = findStudentIdsByName(normalizedSearch);
+        List<String> queryStudentIds = matchingStudentIds.isEmpty() ? List.of("") : matchingStudentIds;
+        Page<Order> orders = orderRepository.searchOrderHistory(
+                normalizedStatus,
+                normalizedSearch,
+                queryStudentIds,
+                !matchingStudentIds.isEmpty(),
+                pageRequest(page, size, "createdAt"));
+        Map<String, UserProfileResponse> students = new HashMap<>();
+        Map<String, CourseDetails> courses = new HashMap<>();
+        return orders.map(order -> {
+            UserProfileResponse student = students.computeIfAbsent(
+                    order.getStudentId(), this::getAdminUser);
+            CourseDetails course = courses.computeIfAbsent(
+                    order.getCourseId(), courseCatalogService::getCourseDetails);
+            return OrderHistoryResponse.builder()
+                    .orderId(order.getId())
+                    .studentName(displayValue(student.getFullName(), "Học viên"))
+                    .studentId(order.getStudentId())
+                    .studentEmail(student.getUsername())
+                    .courseId(order.getCourseId())
+                    .courseTitle(displayValue(course.getTitle(), "Khóa học"))
+                    .amount(order.getAmount())
+                    .status(order.getStatus())
+                    .createdAt(order.getCreatedAt())
+                    .updatedAt(order.getUpdatedAt())
+                    .build();
+        });
+    }
+
+    @Transactional(readOnly = true)
+    public TeacherRevenueReportResponse getAdminTeacherRevenue(LocalDate from, LocalDate to, int page, int size) {
+        validateDateRange(from, to);
+        LocalDateTime start = from.atStartOfDay();
+        LocalDateTime end = to.plusDays(1).atStartOfDay();
+        List<CourseSales> sales = findCourseSales(start, end);
+        Map<String, TeacherRevenueAccumulator> revenueByTeacher = new HashMap<>();
+        sales.stream().filter(sale -> sale.teacherId() != null && !sale.teacherId().isBlank())
+                .forEach(sale -> revenueByTeacher.computeIfAbsent(
+                        sale.teacherId(), TeacherRevenueAccumulator::new).add(sale));
+        List<TeacherRevenueAccumulator> teachers = revenueByTeacher.values().stream()
+                .sorted(Comparator.comparingDouble(TeacherRevenueAccumulator::revenue).reversed()
+                        .thenComparing(TeacherRevenueAccumulator::teacherId))
+                .toList();
+        Pageable pageable = reportPageable(page, size);
+        Page<TeacherRevenueAccumulator> teacherPage = paginate(teachers, pageable);
+        List<TeacherRevenueItemResponse> items = teacherPage.getContent().stream().map(teacher -> {
+            UserProfileResponse profile = getAdminUser(teacher.teacherId());
+            return TeacherRevenueItemResponse.builder()
+                    .teacherId(teacher.teacherId())
+                    .teacherName(displayValue(profile.getFullName(), "Giảng viên"))
+                    .teacherEmail(profile.getUsername())
+                    .revenue(teacher.revenue())
+                    .paidOrders(teacher.paidOrders())
+                    .build();
+        }).toList();
+        double totalRevenue = teachers.stream().mapToDouble(TeacherRevenueAccumulator::revenue).sum();
+        long paidOrders = teachers.stream().mapToLong(TeacherRevenueAccumulator::paidOrders).sum();
+        return TeacherRevenueReportResponse.builder()
+                .items(items)
+                .totalRevenue(totalRevenue)
+                .paidOrders(paidOrders)
+                .currentPage(teacherPage.getNumber())
+                .pageSize(teacherPage.getSize())
+                .totalItems(teacherPage.getTotalElements())
+                .totalPages(teacherPage.getTotalPages())
+                .build();
+    }
+
+    @Transactional(readOnly = true)
+    public CourseRevenueReportResponse getTeacherCourseRevenue(
+            String teacherId, LocalDate from, LocalDate to, int page, int size) {
+        validateDateRange(from, to);
+        LocalDateTime start = from.atStartOfDay();
+        LocalDateTime end = to.plusDays(1).atStartOfDay();
+        List<CourseSales> sales = findCourseSales(start, end).stream()
+                .filter(sale -> teacherId.equals(sale.teacherId()))
+                .sorted(Comparator.comparingDouble(CourseSales::revenue).reversed()
+                        .thenComparing(CourseSales::courseTitle))
+                .toList();
+        Pageable pageable = reportPageable(page, size);
+        Page<CourseSales> coursePage = paginate(sales, pageable);
+        List<CourseRevenueItemResponse> items = coursePage.getContent().stream()
+                .map(sale -> CourseRevenueItemResponse.builder()
+                        .courseId(sale.courseId())
+                        .courseTitle(displayValue(sale.courseTitle(), "Khóa học"))
+                        .revenue(sale.revenue())
+                        .paidOrders(sale.paidOrders())
+                        .build())
+                .toList();
+        return CourseRevenueReportResponse.builder()
+                .items(items)
+                .totalRevenue(sales.stream().mapToDouble(CourseSales::revenue).sum())
+                .paidOrders(sales.stream().mapToLong(CourseSales::paidOrders).sum())
+                .currentPage(coursePage.getNumber())
+                .pageSize(coursePage.getSize())
+                .totalItems(coursePage.getTotalElements())
+                .totalPages(coursePage.getTotalPages())
+                .build();
     }
 
     // Chỉ ghi nhận kết quả thanh toán tại callback; scheduler sẽ cấp quyền sau.
@@ -186,6 +316,124 @@ public class PaymentOrderService {
             return objectMapper.writeValueAsString(value);
         } catch (JsonProcessingException exception) {
             throw new IllegalStateException("Unable to serialize VNPay callback", exception);
+        }
+    }
+
+    private PageRequest pageRequest(int page, int size, String sort) {
+        if (page < 0 || size < 1) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Page and size must be positive");
+        }
+        return PageRequest.of(page, Math.min(size, 100), Sort.by(Sort.Direction.DESC, sort));
+    }
+
+    private Pageable reportPageable(int page, int size) {
+        if (page < 0 || size < 1) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Page and size must be positive");
+        }
+        return PageRequest.of(page, Math.min(size, 100));
+    }
+
+    private <T> Page<T> paginate(List<T> items, Pageable pageable) {
+        int start = (int) Math.min(pageable.getOffset(), items.size());
+        int end = Math.min(start + pageable.getPageSize(), items.size());
+        return new PageImpl<>(items.subList(start, end), pageable, items.size());
+    }
+
+    private void validateDateRange(LocalDate from, LocalDate to) {
+        if (from == null || to == null || from.isAfter(to)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A valid date range is required");
+        }
+    }
+
+    private List<String> findStudentIdsByName(String search) {
+        if (search == null || search.length() < 2) {
+            return List.of();
+        }
+        List<String> studentIds = new ArrayList<>();
+        int page = 0;
+        int totalPages;
+        do {
+            var result = userProfileClient.searchAdminUsers(search, page, 100);
+            if (result == null || result.getData() == null || result.getMetadata() == null) {
+                throw new IllegalStateException("User search service returned an invalid response");
+            }
+            result.getData().stream()
+                    .map(UserProfileResponse::getId)
+                    .filter(id -> id != null && !id.isBlank())
+                    .forEach(studentIds::add);
+            totalPages = result.getMetadata().getTotalPages();
+            page++;
+        } while (page < totalPages);
+        return studentIds;
+    }
+
+    private List<CourseSales> findCourseSales(LocalDateTime from, LocalDateTime to) {
+        return orderRepository.findCourseSales(from, to).stream()
+                .map(sale -> {
+                    CourseDetails course = courseCatalogService.getCourseDetails(sale.getCourseId());
+                    return new CourseSales(
+                            sale.getCourseId(),
+                            course.getTitle(),
+                            course.getTeacherId(),
+                            valueOrZero(sale.getRevenue()),
+                            valueOrZero(sale.getPaidOrders()));
+                })
+                .toList();
+    }
+
+    private UserProfileResponse getAdminUser(String userId) {
+        return requireProfile(userProfileClient.getAdminUser(userId), "User " + userId);
+    }
+
+    private double valueOrZero(Double value) {
+        return value == null ? 0 : value;
+    }
+
+    private long valueOrZero(Long value) {
+        return value == null ? 0 : value;
+    }
+
+    private UserProfileResponse requireProfile(
+            com.elearning.paymentservice.dto.response.UserProfileApiResponse response, String description) {
+        UserProfileResponse profile = response == null ? null : response.getData();
+        if (profile == null) {
+            throw new IllegalStateException(description + " profile could not be loaded");
+        }
+        return profile;
+    }
+
+    private String displayValue(String value, String fallback) {
+        return value == null || value.isBlank() ? fallback : value;
+    }
+
+    private record CourseSales(
+            String courseId, String courseTitle, String teacherId, double revenue, long paidOrders) {
+    }
+
+    private static final class TeacherRevenueAccumulator {
+        private final String teacherId;
+        private double revenue;
+        private long paidOrders;
+
+        private TeacherRevenueAccumulator(String teacherId) {
+            this.teacherId = teacherId;
+        }
+
+        private void add(CourseSales sale) {
+            revenue += sale.revenue();
+            paidOrders += sale.paidOrders();
+        }
+
+        private String teacherId() {
+            return teacherId;
+        }
+
+        private double revenue() {
+            return revenue;
+        }
+
+        private long paidOrders() {
+            return paidOrders;
         }
     }
 

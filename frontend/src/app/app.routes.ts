@@ -30,7 +30,31 @@ export const routes: Routes = [
   // Admin & Management
   { path: 'admin/dashboard', component: AdminDashboardComponent, canActivate: [roleGuard(['ADMIN'])] },
   { path: 'admin/users', component: AdminUsersComponent, canActivate: [roleGuard(['ADMIN'])] },
+  {
+    path: 'admin/purchases',
+    loadComponent: () => import('./pages/admin/purchase-history/admin-purchase-history.component')
+      .then(module => module.AdminPurchaseHistoryComponent),
+    canActivate: [roleGuard(['ADMIN'])]
+  },
+  {
+    path: 'admin/reports',
+    loadComponent: () => import('./pages/admin/reports/admin-reports.component')
+      .then(module => module.AdminReportsComponent),
+    canActivate: [roleGuard(['ADMIN'])]
+  },
+  {
+    path: 'admin/reports/revenue',
+    loadComponent: () => import('./pages/admin/revenue-report/admin-revenue-report.component')
+      .then(module => module.AdminRevenueReportComponent),
+    canActivate: [roleGuard(['ADMIN'])]
+  },
   { path: 'teacher/dashboard', component: TeacherDashboardComponent, canActivate: [roleGuard(['TEACHER', 'ADMIN'])] },
+  {
+    path: 'teacher/revenue',
+    loadComponent: () => import('./pages/teacher/revenue-report/teacher-revenue-report.component')
+      .then(module => module.TeacherRevenueReportComponent),
+    canActivate: [roleGuard(['TEACHER'])]
+  },
 
   // Student & Course Experience
   { path: 'courses', component: CourseCatalogComponent, canActivate: [roleGuard(authenticatedRoles)] },

@@ -5,6 +5,7 @@ import com.elearning.paymentservice.dto.response.CourseCatalogApiResponse;
 import com.elearning.paymentservice.dto.response.CourseCatalogResponse;
 import com.elearning.paymentservice.dto.response.CourseDetails;
 import com.elearning.paymentservice.mapper.CourseCatalogMapper;
+import feign.FeignException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -22,15 +23,7 @@ public class CourseCatalogService {
     }
 
     public CourseDetails getPublishedCourse(String courseId) {
-        CourseCatalogApiResponse response = courseCatalogClient.getCourse(courseId);
-        CourseCatalogResponse catalogCourse = response == null ? null : response.getData();
-        if (catalogCourse == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Course was not found");
-        }
-        CourseDetails course = courseCatalogMapper.toCourseDetails(catalogCourse);
-        if (!courseId.equals(course.getId())) {
-            throw new IllegalStateException("Course service returned an unexpected course");
-        }
+        CourseDetails course = getCourseDetails(courseId);
         if (!"PUBLISHED".equals(course.getPublishStatus())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Course is not published");
         }
@@ -40,6 +33,27 @@ public class CourseCatalogService {
         BigDecimal price = course.getPrice();
         if (price == null || price.signum() <= 0) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Course price must be greater than zero");
+        }
+        return course;
+    }
+
+    public CourseDetails getCourseDetails(String courseId) {
+        CourseCatalogApiResponse response;
+        try {
+            response = courseCatalogClient.getCourse(courseId);
+        } catch (FeignException exception) {
+            if (exception.status() != HttpStatus.NOT_FOUND.value()) {
+                throw exception;
+            }
+            response = courseCatalogClient.getAdminCourse(courseId);
+        }
+        CourseCatalogResponse catalogCourse = response == null ? null : response.getData();
+        if (catalogCourse == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Course was not found");
+        }
+        CourseDetails course = courseCatalogMapper.toCourseDetails(catalogCourse);
+        if (!courseId.equals(course.getId())) {
+            throw new IllegalStateException("Course service returned an unexpected course");
         }
         return course;
     }

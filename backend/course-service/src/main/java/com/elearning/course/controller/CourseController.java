@@ -16,6 +16,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
@@ -50,6 +51,16 @@ public class CourseController {
         return ApiResponse.<CourseResponse>builder()
                 .code(200)
                 .data(courseService.getCourseById(id, currentUserId))
+                .message("Get course successfully")
+                .build();
+    }
+
+    @GetMapping("/admin/{id}")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
+    public ApiResponse<CourseResponse> getAdminCourse(@PathVariable String id) {
+        return ApiResponse.<CourseResponse>builder()
+                .code(200)
+                .data(courseService.getCourseDetailsForAdmin(id))
                 .message("Get course successfully")
                 .build();
     }

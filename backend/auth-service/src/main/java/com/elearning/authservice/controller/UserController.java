@@ -35,8 +35,27 @@ public class UserController {
         return userService.getAllUsers(page, size);
     }
 
+    @GetMapping("/admin/{userId}")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
+    public ApiResponse<UserResponse> getAdminUser(@PathVariable String userId) {
+        return ApiResponse.<UserResponse>builder()
+                .code(200)
+                .message("Lấy thông tin người dùng thành công")
+                .data(userService.getUser(userId))
+                .build();
+    }
+
+    @GetMapping("/admin/search")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
+    public ApiResponse<List<UserResponse>> searchAdminUsers(
+            @RequestParam String query,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "100") int size) {
+        return userService.searchUsers(query, page, size);
+    }
+
     @GetMapping("/me")
-    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_TEACHER', 'ROLE_USER')")
+    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_TEACHER', 'ROLE_USER', 'ROLE_STUDENT')")
     public ApiResponse<UserResponse> getMyProfile(@AuthenticationPrincipal Jwt jwt) {
         return ApiResponse.<UserResponse>builder()
                 .code(200)
