@@ -4,25 +4,29 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="6f5af22b-0c43-429b-8524-26ef58325819" name="Changes" comment="- thêm chức năng tạo quiz ở khóa học role teacher, và làm bài quiz ở role student&#10;- xử lý thanh toán TH thanh toán thành công mà service course sập không cấp được quyền">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/auth-service/src/main/java/com/elearning/authservice/controller/UserController.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/auth-service/src/main/java/com/elearning/authservice/controller/UserController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/auth-service/src/main/java/com/elearning/authservice/repository/UserRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/auth-service/src/main/java/com/elearning/authservice/repository/UserRepository.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/auth-service/src/main/java/com/elearning/authservice/service/UserService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/auth-service/src/main/java/com/elearning/authservice/service/UserService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/course-service/src/main/java/com/elearning/course/controller/CourseController.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/course-service/src/main/java/com/elearning/course/controller/CourseController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/course-service/src/main/java/com/elearning/course/service/CourseService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/course-service/src/main/java/com/elearning/course/service/CourseService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/elearning/paymentservice/client/CourseCatalogClient.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/elearning/paymentservice/client/CourseCatalogClient.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/elearning/paymentservice/controller/PaymentController.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/elearning/paymentservice/controller/PaymentController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/elearning/paymentservice/dto/response/CourseCatalogResponse.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/elearning/paymentservice/dto/response/CourseCatalogResponse.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/elearning/paymentservice/dto/response/CourseDetails.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/elearning/paymentservice/dto/response/CourseDetails.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/elearning/paymentservice/repository/OrderRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/elearning/paymentservice/repository/OrderRepository.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/elearning/paymentservice/service/CourseCatalogService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/elearning/paymentservice/service/CourseCatalogService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/elearning/paymentservice/service/PaymentOrderService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/elearning/paymentservice/service/PaymentOrderService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/app.routes.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/app.routes.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/core/payment.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/core/payment.service.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/admin/dashboard/admin-dashboard.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/admin/dashboard/admin-dashboard.component.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/teacher/dashboard/teacher-dashboard.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/teacher/dashboard/teacher-dashboard.component.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/shared/header.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/shared/header.component.html" afterDir="false" />
+    <list default="true" id="6f5af22b-0c43-429b-8524-26ef58325819" name="Changes" comment="thêm chức lịch sử đơn hàng, thống kê doanh số bên admin và teacher">
+      <change afterPath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/elearning/paymentservice/client/UserProfileClient.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/elearning/paymentservice/dto/response/CourseRevenueItemResponse.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/elearning/paymentservice/dto/response/CourseRevenueReportResponse.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/elearning/paymentservice/dto/response/OrderHistoryResponse.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/elearning/paymentservice/dto/response/TeacherRevenueItemResponse.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/elearning/paymentservice/dto/response/TeacherRevenueReportResponse.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/elearning/paymentservice/dto/response/UserProfileApiResponse.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/elearning/paymentservice/dto/response/UserProfileResponse.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/elearning/paymentservice/dto/response/UserProfileSearchApiResponse.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/elearning/paymentservice/repository/CourseRevenueProjection.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/app/pages/admin/purchase-history/admin-purchase-history.component.css" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/app/pages/admin/purchase-history/admin-purchase-history.component.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/app/pages/admin/purchase-history/admin-purchase-history.component.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/app/pages/admin/reports/admin-reports.component.css" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/app/pages/admin/reports/admin-reports.component.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/app/pages/admin/reports/admin-reports.component.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/app/pages/admin/revenue-report/admin-revenue-report.component.css" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/app/pages/admin/revenue-report/admin-revenue-report.component.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/app/pages/admin/revenue-report/admin-revenue-report.component.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/app/pages/teacher/revenue-report/teacher-revenue-report.component.css" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/app/pages/teacher/revenue-report/teacher-revenue-report.component.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/app/pages/teacher/revenue-report/teacher-revenue-report.component.ts" afterDir="false" />
     </list>
     <list id="e0574552-e096-4ece-b06c-009794e793e3" name="nocommit" comment="">
       <change afterPath="$PROJECT_DIR$/backend/course-service/src/test/java/com/elearning/course/security/AuthenticatedUserIdTest.java" afterDir="false" />
@@ -339,7 +343,7 @@
       <workItem from="1794039950697" duration="6353000" />
       <workItem from="1794321230026" duration="782000" />
       <workItem from="1794373491854" duration="15211000" />
-      <workItem from="1794728559454" duration="6820000" />
+      <workItem from="1794728559454" duration="7166000" />
     </task>
     <task id="LOCAL-00001" summary="- Init auth-service&#10;- login(jwt), logout">
       <option name="closed" value="true" />
@@ -373,7 +377,15 @@
       <option name="project" value="LOCAL" />
       <updated>1794046324320</updated>
     </task>
-    <option name="localTasksCounter" value="5" />
+    <task id="LOCAL-00005" summary="thêm chức lịch sử đơn hàng, thống kê doanh số bên admin và teacher">
+      <option name="closed" value="true" />
+      <created>1794735913542</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1794735913542</updated>
+    </task>
+    <option name="localTasksCounter" value="6" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -395,6 +407,7 @@
     <MESSAGE value="sửa cấu trúc folder" />
     <MESSAGE value="- cấu hình api-gateway, discovery&#10;- cấu hình fe&#10;- UI đăng nhập, các trang chủ từng role&#10;- đăng nhập bằng gg, cập nhật thông tin, đổi avatar, xem thông tin người dùng (admin)" />
     <MESSAGE value="sửa lại luồng thanh toán mua khóa học + cấp quyền khóa học, css lại login và tách url riêng admin so với teacher/student" />
-    <option name="LAST_COMMIT_MESSAGE" value="sửa lại luồng thanh toán mua khóa học + cấp quyền khóa học, css lại login và tách url riêng admin so với teacher/student" />
+    <MESSAGE value="thêm chức lịch sử đơn hàng, thống kê doanh số bên admin và teacher" />
+    <option name="LAST_COMMIT_MESSAGE" value="thêm chức lịch sử đơn hàng, thống kê doanh số bên admin và teacher" />
   </component>
 </project>
