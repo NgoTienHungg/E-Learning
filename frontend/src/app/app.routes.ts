@@ -15,6 +15,7 @@ import {
 } from './pages/user/learning-room/learning-room.component';
 import { MyCoursesComponent } from './pages/user/my-courses/my-courses.component';
 import { PaymentResultComponent } from './pages/user/payment-result/payment-result.component';
+import { AiAssistantPageComponent } from './pages/user/ai-assistant/ai-assistant-page.component';
 
 import { UserRole } from './core/auth.service';
 
@@ -48,6 +49,7 @@ export const routes: Routes = [
     canDeactivate: [canDeactivateLearningRoom]
   },
   { path: 'my-courses', component: MyCoursesComponent, canActivate: [roleGuard(authenticatedRoles)] },
+  { path: 'ai-assistant', component: AiAssistantPageComponent, canActivate: [roleGuard(authenticatedRoles)] },
   { path: 'payment/result', component: PaymentResultComponent, canActivate: [roleGuard(authenticatedRoles)] },
 
   // Legacy & Fallback Redirects

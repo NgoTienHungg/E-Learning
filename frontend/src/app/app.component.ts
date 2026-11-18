@@ -2,11 +2,12 @@ import { Component } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { HeaderComponent } from './shared/header.component';
+import { ZenkiChatWidgetComponent } from './shared/components/zenki-chat-widget/zenki-chat-widget.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, HeaderComponent],
+  imports: [RouterOutlet, HeaderComponent, ZenkiChatWidgetComponent],
   templateUrl: './app.component.html'
 })
 export class AppComponent {
