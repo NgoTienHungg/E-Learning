@@ -208,6 +208,13 @@ public class CourseService extends GetListPageableService<Course, CourseResponse
         return courseMapper.toResponse(course);
     }
 
+    @Transactional(readOnly = true)
+    public CourseResponse getCourseDetailsForAdmin(String id) {
+        Course course = courseRepository.findById(id)
+                .orElseThrow(() -> new AppException(ErrorCode.COURSE_NOT_FOUND));
+        return courseMapper.toResponse(course);
+    }
+
     @Transactional
     public CourseResponse updateCourse(String id, CourseUpdateRequest request, String teacherId) {
         Course course = courseRepository.findById(id)

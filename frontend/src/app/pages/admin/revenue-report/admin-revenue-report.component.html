@@ -1,0 +1,148 @@
+<main class="report-page">
+  <header class="report-heading">
+    <div>
+      <p class="eyebrow">PHÂN TÍCH KINH DOANH</p>
+      <h1>Thống kê doanh số</h1>
+      <p>Đối soát doanh thu theo giảng viên, sau đó xem hiệu quả của từng khóa học.</p>
+    </div>
+    <div class="report-mark">↗</div>
+  </header>
+
+  <form class="date-filter" (ngSubmit)="runReport()">
+    <div class="date-intro">
+      <strong>Chọn khoảng thời gian</strong>
+      <span>Doanh thu chỉ tính đơn đã thanh toán hoặc đã cấp khóa học.</span>
+    </div>
+    <label>
+      <span>Từ ngày</span>
+      <input type="date" name="from" [(ngModel)]="from">
+    </label>
+    <span class="date-arrow">→</span>
+    <label>
+      <span>Đến ngày</span>
+      <input type="date" name="to" [(ngModel)]="to">
+    </label>
+    <button type="submit" [disabled]="loading">
+      {{ loading ? 'Đang tổng hợp...' : 'Lập báo cáo' }}
+      <span>↗</span>
+    </button>
+  </form>
+
+  @if (error) {
+    <div class="error-banner" role="alert">{{ error }}</div>
+  }
+
+  @if (report) {
+    <section class="summary-grid" aria-label="Tổng quan doanh thu">
+      <article class="summary-card revenue-card">
+        <span class="summary-icon">₫</span>
+        <span class="summary-label">Tổng doanh thu</span>
+        <strong>{{ report.totalRevenue | number:'1.0-0' }} ₫</strong>
+        <small>Trong khoảng thời gian đã chọn</small>
+      </article>
+      <article class="summary-card">
+        <span class="summary-icon">✓</span>
+        <span class="summary-label">Đơn thành công</span>
+        <strong>{{ report.paidOrders | number }}</strong>
+        <small>Đã thanh toán / đã cấp khóa học</small>
+      </article>
+      <article class="summary-card">
+        <span class="summary-icon">▤</span>
+        <span class="summary-label">{{ selectedTeacher ? 'Khóa học' : 'Giảng viên' }}</span>
+        <strong>{{ report.totalItems | number }}</strong>
+        <small>{{ selectedTeacher ? 'Có phát sinh doanh thu' : 'Có phát sinh giao dịch' }}</small>
+      </article>
+    </section>
+  }
+
+  <section class="data-panel">
+    <header class="panel-heading">
+      <div>
+        @if (selectedTeacher) {
+          <button type="button" class="back-button" (click)="backToTeachers()">← Danh sách giảng viên</button>
+          <h2>{{ selectedTeacher.teacherName }}</h2>
+          <p>{{ selectedTeacher.teacherEmail }} · Chi tiết doanh thu khóa học</p>
+        } @else {
+          <h2>Doanh thu theo giảng viên</h2>
+          <p>Chọn “Xem khóa học” để phân tích chi tiết doanh thu của giảng viên.</p>
+        }
+      </div>
+      @if (hasRun && !loading && report) {
+        <span class="range-tag">{{ from | date:'dd/MM/yyyy' }} — {{ to | date:'dd/MM/yyyy' }}</span>
+      }
+    </header>
+
+    @if (loading) {
+      <div class="report-state"><span class="spinner"></span> Đang tổng hợp dữ liệu doanh số...</div>
+    } @else if (error && !report) {
+      <div class="report-state error-state">{{ error }}</div>
+    } @else if (!hasRun) {
+      <div class="report-state empty-state">
+        <span>◷</span>
+        <strong>Sẵn sàng lập báo cáo</strong>
+        <p>Chọn ngày bắt đầu và kết thúc, sau đó bấm “Lập báo cáo”.</p>
+      </div>
+    } @else if (selectedTeacher ? !courses.length : !teachers.length) {
+      <div class="report-state empty-state">
+        <span>∅</span>
+        <strong>Không có doanh thu trong khoảng này</strong>
+        <p>Thử một khoảng thời gian khác để xem thêm kết quả.</p>
+      </div>
+    } @else {
+      <div class="report-table-scroll">
+        @if (!selectedTeacher) {
+          <table>
+            <thead>
+              <tr><th>Giảng viên</th><th>Số đơn thành công</th><th>Doanh thu</th><th></th></tr>
+            </thead>
+            <tbody>
+              @for (teacher of teachers; track teacher.teacherId) {
+                <tr>
+                  <td>
+                    <div class="teacher-cell">
+                      <span class="avatar">{{ teacher.teacherName.slice(0, 1).toUpperCase() }}</span>
+                      <div><strong>{{ teacher.teacherName }}</strong><small>{{ teacher.teacherEmail }}</small></div>
+                    </div>
+                  </td>
+                  <td><span class="order-count">{{ teacher.paidOrders | number }} đơn</span></td>
+                  <td class="revenue-value">{{ teacher.revenue | number:'1.0-0' }} ₫</td>
+                  <td class="action-cell">
+                    <button type="button" class="details-button" (click)="openTeacher(teacher)">Xem khóa học →</button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        } @else {
+          <table>
+            <thead>
+              <tr><th>Khóa học</th><th>Số đơn thành công</th><th>Doanh thu</th></tr>
+            </thead>
+            <tbody>
+              @for (course of courses; track course.courseId) {
+                <tr>
+                  <td>
+                    <div class="course-cell">
+                      <span class="course-icon">▣</span>
+                      <div><strong>{{ course.courseTitle }}</strong><small>Mã khóa học: {{ course.courseId }}</small></div>
+                    </div>
+                  </td>
+                  <td><span class="order-count">{{ course.paidOrders | number }} đơn</span></td>
+                  <td class="revenue-value">{{ course.revenue | number:'1.0-0' }} ₫</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+
+      <footer class="pagination">
+        <span>Trang {{ page + 1 }} / {{ report?.totalPages || 1 }} · {{ report?.totalItems || 0 }} kết quả</span>
+        <div>
+          <button type="button" [disabled]="page === 0 || loading" (click)="changePage(page - 1)">← Trước</button>
+          <button type="button" [disabled]="page + 1 >= (report?.totalPages || 0) || loading" (click)="changePage(page + 1)">Sau →</button>
+        </div>
+      </footer>
+    }
+  </section>
+</main>

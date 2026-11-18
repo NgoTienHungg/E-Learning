@@ -9,4 +9,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 public interface CourseCatalogClient {
     @GetMapping("/{courseId}")
     CourseCatalogApiResponse getCourse(@PathVariable("courseId") String courseId);
+
+    @GetMapping("/admin/{courseId}")
+    CourseCatalogApiResponse getAdminCourse(@PathVariable("courseId") String courseId);
 }

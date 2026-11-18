@@ -1,0 +1,112 @@
+<main class="purchase-page">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">HỖ TRỢ THANH TOÁN</p>
+      <h1>Lịch sử mua hàng</h1>
+      <p class="intro">Tra cứu giao dịch theo tên, email, mã học viên, mã khóa học hoặc mã đơn.</p>
+    </div>
+    <div class="count-card">
+      <strong>{{ totalItems | number }}</strong>
+      <span>đơn hàng phù hợp</span>
+    </div>
+  </header>
+
+  <form class="filter-panel" (ngSubmit)="applyFilters()">
+    <label class="search-field">
+      <span>Tìm kiếm</span>
+      <input
+        type="search"
+        name="search"
+        [(ngModel)]="search"
+        placeholder="Tên, email, mã học viên, mã khóa học, mã đơn...">
+    </label>
+    <label class="status-field">
+      <span>Tình trạng đơn hàng</span>
+      <select name="status" [(ngModel)]="status">
+        <option value="">Tất cả trạng thái</option>
+        <option value="PENDING">Chờ thanh toán</option>
+        <option value="PAID">Đã thanh toán</option>
+        <option value="ENROLLED">Đã cấp khóa học</option>
+        <option value="CANCELLED">Đã hủy / thất bại</option>
+      </select>
+    </label>
+    <button class="primary-button" type="submit" [disabled]="loading">
+      {{ loading ? 'Đang tìm...' : 'Tìm đơn hàng' }}
+    </button>
+  </form>
+
+  <section class="orders-panel" aria-label="Danh sách đơn hàng">
+    @if (loading) {
+      <div class="table-state"><span class="loader"></span> Đang tải dữ liệu đơn hàng...</div>
+    } @else if (error) {
+      <div class="table-state error-state" role="alert">
+        <span>{{ error }}</span>
+        <button type="button" class="secondary-button" (click)="loadOrders()">Thử lại</button>
+      </div>
+    } @else if (!orders.length) {
+      <div class="table-state empty-state">
+        <span class="empty-icon">⌕</span>
+        <strong>Chưa tìm thấy đơn hàng</strong>
+        <span>Hãy thử tên khác hoặc bỏ bớt bộ lọc trạng thái.</span>
+      </div>
+    } @else {
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Mã đơn / Khách hàng</th>
+              <th>Khóa học</th>
+              <th>Trạng thái</th>
+              <th>Giá trị</th>
+              <th>Thời gian đặt</th>
+              <th>Cập nhật gần nhất</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (order of orders; track order.orderId) {
+              <tr>
+                <td>
+                  <div class="main-cell">
+                    <strong class="order-id">{{ order.orderId }}</strong>
+                    <span>{{ order.studentName }}</span>
+                    <small>Mã học viên: {{ order.studentId }}</small>
+                    @if (order.studentEmail) {
+                      <small>{{ order.studentEmail }}</small>
+                    }
+                  </div>
+                </td>
+                <td>
+                  <div class="main-cell course-cell">
+                    <strong>{{ order.courseTitle }}</strong>
+                    <small>Mã khóa học: {{ order.courseId }}</small>
+                  </div>
+                </td>
+                <td>
+                  <span
+                    class="status-pill"
+                    [class.pending]="order.status === 'PENDING'"
+                    [class.paid]="order.status === 'PAID'"
+                    [class.enrolled]="order.status === 'ENROLLED'"
+                    [class.cancelled]="order.status === 'CANCELLED'">
+                    {{ statusLabel(order.status) }}
+                  </span>
+                </td>
+                <td class="amount">{{ order.amount | number:'1.0-0' }} ₫</td>
+                <td>{{ order.createdAt | date:'dd/MM/yyyy, HH:mm' }}</td>
+                <td>{{ order.updatedAt | date:'dd/MM/yyyy, HH:mm' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="pagination">
+        <span>Trang {{ page + 1 }} / {{ totalPages || 1 }} · {{ totalItems }} đơn hàng</span>
+        <div>
+          <button type="button" [disabled]="page === 0 || loading" (click)="changePage(page - 1)">← Trước</button>
+          <button type="button" [disabled]="page + 1 >= totalPages || loading" (click)="changePage(page + 1)">Sau →</button>
+        </div>
+      </footer>
+    }
+  </section>
+</main>

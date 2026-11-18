@@ -15,6 +15,8 @@ import java.math.BigDecimal;
 @Builder
 public class CourseDetails {
     private String id;
+    private String title;
+    private String teacherId;
     private BigDecimal price;
     private Boolean isFree;
     private String publishStatus;

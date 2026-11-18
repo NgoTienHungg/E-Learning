@@ -1,16 +1,21 @@
 package com.elearning.paymentservice.controller;
 
 import com.elearning.paymentservice.dto.request.CreateOrderRequest;
+import com.elearning.paymentservice.dto.response.CourseRevenueReportResponse;
 import com.elearning.paymentservice.dto.response.CreateOrderResponse;
 import com.elearning.paymentservice.dto.response.OrderStatusResponse;
+import com.elearning.paymentservice.dto.response.OrderHistoryResponse;
+import com.elearning.paymentservice.dto.response.TeacherRevenueReportResponse;
 import com.elearning.paymentservice.service.PaymentOrderService;
 import com.elearning.paymentservice.service.VnpayGatewayService;
 import elearning.common.dto.ApiResponse;
+import elearning.common.dto.MetaData;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -20,6 +25,8 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.net.URI;
+import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -55,6 +62,74 @@ public class PaymentController {
                 .code(HttpStatus.OK.value())
                 .message("Order status retrieved successfully")
                 .data(paymentOrderService.getOrder(orderId, userId(jwt)))
+                .build();
+    }
+
+    @GetMapping("/orders/admin")
+    public ApiResponse<List<OrderHistoryResponse>> getAdminOrderHistory(
+            @AuthenticationPrincipal Jwt jwt,
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String status,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        requireRole(jwt, "ADMIN");
+        Page<OrderHistoryResponse> result = paymentOrderService.getAdminOrderHistory(status, search, page, size);
+        return ApiResponse.<java.util.List<OrderHistoryResponse>>builder()
+                .code(HttpStatus.OK.value())
+                .message("Order history retrieved successfully")
+                .data(result.getContent())
+                .metaData(MetaData.builder()
+                        .currentPage(result.getNumber() + 1)
+                        .pageSize((long) result.getSize())
+                        .totalItems(result.getTotalElements())
+                        .totalPages(result.getTotalPages())
+                        .build())
+                .build();
+    }
+
+    @GetMapping("/reports/admin/teachers")
+    public ApiResponse<TeacherRevenueReportResponse> getAdminTeacherRevenue(
+            @AuthenticationPrincipal Jwt jwt,
+            @RequestParam LocalDate from,
+            @RequestParam LocalDate to,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        requireRole(jwt, "ADMIN");
+        return ApiResponse.<TeacherRevenueReportResponse>builder()
+                .code(HttpStatus.OK.value())
+                .message("Teacher revenue report retrieved successfully")
+                .data(paymentOrderService.getAdminTeacherRevenue(from, to, page, size))
+                .build();
+    }
+
+    @GetMapping("/reports/admin/teachers/{teacherId}/courses")
+    public ApiResponse<CourseRevenueReportResponse> getAdminTeacherCourseRevenue(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable String teacherId,
+            @RequestParam LocalDate from,
+            @RequestParam LocalDate to,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        requireRole(jwt, "ADMIN");
+        return ApiResponse.<CourseRevenueReportResponse>builder()
+                .code(HttpStatus.OK.value())
+                .message("Teacher course revenue report retrieved successfully")
+                .data(paymentOrderService.getTeacherCourseRevenue(teacherId, from, to, page, size))
+                .build();
+    }
+
+    @GetMapping("/reports/teacher/courses")
+    public ApiResponse<CourseRevenueReportResponse> getTeacherCourseRevenue(
+            @AuthenticationPrincipal Jwt jwt,
+            @RequestParam LocalDate from,
+            @RequestParam LocalDate to,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        requireRole(jwt, "TEACHER");
+        return ApiResponse.<CourseRevenueReportResponse>builder()
+                .code(HttpStatus.OK.value())
+                .message("Course revenue report retrieved successfully")
+                .data(paymentOrderService.getTeacherCourseRevenue(userId(jwt), from, to, page, size))
                 .build();
     }
 
@@ -116,5 +191,11 @@ public class PaymentController {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authenticated user id is missing");
         }
         return userId;
+    }
+
+    private void requireRole(Jwt jwt, String role) {
+        if (jwt == null || !("ROLE_" + role).equals(jwt.getClaimAsString("scope"))) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "This operation is not allowed");
+        }
     }
 }

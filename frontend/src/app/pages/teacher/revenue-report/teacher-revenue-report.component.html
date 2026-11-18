@@ -1,0 +1,105 @@
+<main class="teacher-report-page">
+  <header class="teacher-heading">
+    <div>
+      <p class="eyebrow">KHÔNG GIAN GIẢNG VIÊN</p>
+      <h1>Doanh thu khóa học</h1>
+      <p>Theo dõi số đơn thành công và doanh thu các khóa học của bạn.</p>
+    </div>
+  </header>
+
+  <form class="date-filter" (ngSubmit)="runReport()">
+    <div class="filter-title">
+      <strong>Khoảng thời gian</strong>
+      <span>Chỉ tính giao dịch đã thanh toán thành công.</span>
+    </div>
+    <label>
+      <span>Từ ngày</span>
+      <input type="date" name="from" [(ngModel)]="from">
+    </label>
+    <label>
+      <span>Đến ngày</span>
+      <input type="date" name="to" [(ngModel)]="to">
+    </label>
+    <button type="submit" [disabled]="loading">{{ loading ? 'Đang tải...' : 'Xem báo cáo' }} <span>→</span></button>
+  </form>
+
+  @if (error) {
+    <div class="error-message" role="alert">{{ error }}</div>
+  }
+
+  @if (report) {
+    <section class="metric-grid" aria-label="Tổng quan doanh thu">
+      <article class="metric-card total-revenue">
+        <span class="metric-symbol">₫</span>
+        <span>Tổng doanh thu</span>
+        <strong>{{ report.totalRevenue | number:'1.0-0' }} ₫</strong>
+        <small>Trong khoảng thời gian đã chọn</small>
+      </article>
+      <article class="metric-card">
+        <span class="metric-symbol orders">✓</span>
+        <span>Đơn thành công</span>
+        <strong>{{ report.paidOrders | number }}</strong>
+        <small>Đã thanh toán / đã cấp khóa học</small>
+      </article>
+      <article class="metric-card">
+        <span class="metric-symbol courses">▣</span>
+        <span>Khóa học có doanh thu</span>
+        <strong>{{ report.totalItems | number }}</strong>
+        <small>Khóa học trong khoảng đã chọn</small>
+      </article>
+    </section>
+  }
+
+  <section class="courses-panel">
+    <header class="panel-heading">
+      <div>
+        <h2>Hiệu quả theo khóa học</h2>
+        <p>{{ from | date:'dd/MM/yyyy' }} — {{ to | date:'dd/MM/yyyy' }}</p>
+      </div>
+      @if (report) {
+        <span class="period-badge">{{ report.totalItems }} khóa học</span>
+      }
+    </header>
+
+    @if (loading) {
+      <div class="report-state"><span class="spinner"></span> Đang tổng hợp doanh thu...</div>
+    } @else if (error && !report) {
+      <div class="report-state error-text">{{ error }}</div>
+    } @else if (!hasRun) {
+      <div class="report-state empty-state">
+        <span class="empty-symbol">◷</span>
+        <strong>Chọn khoảng thời gian</strong>
+        <p>Bấm “Xem báo cáo” để xem doanh thu khóa học của bạn.</p>
+      </div>
+    } @else if (!courses.length) {
+      <div class="report-state empty-state">
+        <span class="empty-symbol">∅</span>
+        <strong>Chưa có đơn hàng thành công</strong>
+        <p>Khoảng thời gian này chưa ghi nhận doanh thu từ khóa học.</p>
+      </div>
+    } @else {
+      <div class="course-list">
+        @for (course of courses; track course.courseId) {
+          <article class="course-row">
+            <span class="course-avatar">▣</span>
+            <div class="course-info">
+              <strong>{{ course.courseTitle }}</strong>
+              <span>{{ course.paidOrders | number }} đơn thành công</span>
+            </div>
+            <div class="course-revenue">
+              <small>Doanh thu</small>
+              <strong>{{ course.revenue | number:'1.0-0' }} ₫</strong>
+            </div>
+          </article>
+        }
+      </div>
+      <footer class="pagination">
+        <span>Trang {{ page + 1 }} / {{ report?.totalPages || 1 }}</span>
+        <div>
+          <button type="button" [disabled]="page === 0 || loading" (click)="changePage(page - 1)">← Trước</button>
+          <button type="button" [disabled]="page + 1 >= (report?.totalPages || 0) || loading" (click)="changePage(page + 1)">Sau →</button>
+        </div>
+      </footer>
+    }
+  </section>
+</main>
