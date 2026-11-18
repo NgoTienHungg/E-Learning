@@ -21,40 +21,42 @@ import java.util.List;
 @Configuration
 @EnableWebFluxSecurity
 public class GatewaySecurityConfig {
-    @Value("${jwt.signerKey}")
-    private String signerKey;
+        @Value("${jwt.signerKey}")
+        private String signerKey;
 
-    @Value("${FRONTEND_URL:http://localhost:4200}")
-    private String frontendUrl;
+        @Value("${FRONTEND_URL:http://localhost:4200}")
+        private String frontendUrl;
 
-    @Bean
-    SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity http) {
-        return http
-                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
-                .csrf(ServerHttpSecurity.CsrfSpec::disable)
-                .authorizeExchange(exchanges -> exchanges
-                        .pathMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .pathMatchers("/auth/**", "/oauth2/**", "/login/oauth2/**").permitAll()
-                        .pathMatchers(HttpMethod.GET, "/api/v1/**").permitAll()
-                        .pathMatchers(HttpMethod.GET, "/media/hls/**", "/media/lesson/hls/**").permitAll()
-                        .anyExchange().authenticated())
-                .oauth2ResourceServer(resourceServer -> resourceServer
-                        .jwt(jwt -> jwt
-                                .jwtDecoder(reactiveJwtDecoder())))
-                .httpBasic(ServerHttpSecurity.HttpBasicSpec::disable)
-                .formLogin(ServerHttpSecurity.FormLoginSpec::disable)
-                .build();
-    }
+        @Bean
+        SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity http) {
+                return http
+                                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                                .csrf(ServerHttpSecurity.CsrfSpec::disable)
+                                .authorizeExchange(exchanges -> exchanges
+                                                .pathMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                                                .pathMatchers("/auth/**", "/oauth2/**", "/login/oauth2/**").permitAll()
+                                                .pathMatchers("/api/v1/ai/**").authenticated()
+                                                .pathMatchers(HttpMethod.GET, "/api/v1/**").permitAll()
+                                                .pathMatchers(HttpMethod.GET, "/media/hls/**", "/media/lesson/hls/**")
+                                                .permitAll()
+                                                .anyExchange().authenticated())
+                                .oauth2ResourceServer(resourceServer -> resourceServer
+                                                .jwt(jwt -> jwt
+                                                                .jwtDecoder(reactiveJwtDecoder())))
+                                .httpBasic(ServerHttpSecurity.HttpBasicSpec::disable)
+                                .formLogin(ServerHttpSecurity.FormLoginSpec::disable)
+                                .build();
+        }
 
-    @Bean
-    ReactiveJwtDecoder reactiveJwtDecoder() {
-        SecretKeySpec key = new SecretKeySpec(
-                signerKey.getBytes(StandardCharsets.UTF_8),
-                "HmacSHA256");
-        return NimbusReactiveJwtDecoder.withSecretKey(key)
-                .macAlgorithm(MacAlgorithm.HS256)
-                .build();
-    }
+        @Bean
+        ReactiveJwtDecoder reactiveJwtDecoder() {
+                SecretKeySpec key = new SecretKeySpec(
+                                signerKey.getBytes(StandardCharsets.UTF_8),
+                                "HmacSHA256");
+                return NimbusReactiveJwtDecoder.withSecretKey(key)
+                                .macAlgorithm(MacAlgorithm.HS256)
+                                .build();
+        }
 
     @Bean
     CorsConfigurationSource corsConfigurationSource() {
