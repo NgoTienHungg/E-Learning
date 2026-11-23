@@ -406,8 +406,41 @@ public class PaymentOrderService {
         return value == null || value.isBlank() ? fallback : value;
     }
 
-    private record CourseSales(
-            String courseId, String courseTitle, String teacherId, double revenue, long paidOrders) {
+    private static final class CourseSales {
+        private final String courseId;
+        private final String courseTitle;
+        private final String teacherId;
+        private final double revenue;
+        private final long paidOrders;
+
+        private CourseSales(
+                String courseId, String courseTitle, String teacherId, double revenue, long paidOrders) {
+            this.courseId = courseId;
+            this.courseTitle = courseTitle;
+            this.teacherId = teacherId;
+            this.revenue = revenue;
+            this.paidOrders = paidOrders;
+        }
+
+        private String courseId() {
+            return courseId;
+        }
+
+        private String courseTitle() {
+            return courseTitle;
+        }
+
+        private String teacherId() {
+            return teacherId;
+        }
+
+        private double revenue() {
+            return revenue;
+        }
+
+        private long paidOrders() {
+            return paidOrders;
+        }
     }
 
     private static final class TeacherRevenueAccumulator {

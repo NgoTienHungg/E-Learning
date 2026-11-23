@@ -3,11 +3,12 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 import { UserProfile, UserService } from '../core/user.service';
+import { NotificationBellComponent } from './components/notification-bell/notification-bell.component';
 
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [FormsModule, RouterLink, RouterLinkActive],
+  imports: [FormsModule, RouterLink, RouterLinkActive, NotificationBellComponent],
   templateUrl: './header.component.html',
   styleUrl: './header.component.css'
 })

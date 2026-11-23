@@ -16,6 +16,7 @@ import {
 import { MyCoursesComponent } from './pages/user/my-courses/my-courses.component';
 import { PaymentResultComponent } from './pages/user/payment-result/payment-result.component';
 import { AiAssistantPageComponent } from './pages/user/ai-assistant/ai-assistant-page.component';
+import { canDeactivateMeetingRoom } from './pages/user/meetings/meeting-room/meeting-room.guard';
 
 import { UserRole } from './core/auth.service';
 
@@ -74,6 +75,19 @@ export const routes: Routes = [
   },
   { path: 'my-courses', component: MyCoursesComponent, canActivate: [roleGuard(authenticatedRoles)] },
   { path: 'ai-assistant', component: AiAssistantPageComponent, canActivate: [roleGuard(authenticatedRoles)] },
+  {
+    path: 'meetings',
+    loadComponent: () => import('./pages/user/meetings/meeting-calendar/meeting-calendar.component')
+      .then(module => module.MeetingCalendarComponent),
+    canActivate: [roleGuard(['USER', 'STUDENT', 'TEACHER'])]
+  },
+  {
+    path: 'meetings/room/:meetingId',
+    loadComponent: () => import('./pages/user/meetings/meeting-room/meeting-room.component')
+      .then(module => module.MeetingRoomComponent),
+    canActivate: [roleGuard(['USER', 'STUDENT', 'TEACHER'])],
+    canDeactivate: [canDeactivateMeetingRoom]
+  },
   { path: 'payment/result', component: PaymentResultComponent, canActivate: [roleGuard(authenticatedRoles)] },
 
   // Legacy & Fallback Redirects

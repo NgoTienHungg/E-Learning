@@ -1,0 +1,37 @@
+<div class="notification-menu">
+  <button class="bell-button" type="button" aria-label="Thông báo"
+    [attr.aria-expanded]="open" (click)="toggle()">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"></path>
+    </svg>
+    @if (unreadCount > 0) { <span class="notification-count">{{ unreadCount > 9 ? '9+' : unreadCount }}</span> }
+  </button>
+  @if (open) {
+    <section class="notification-dropdown" aria-label="Danh sách thông báo">
+      <div class="notification-header">
+        <div><strong>Thông báo</strong><span>{{ unreadCount }} chưa đọc</span></div>
+        <button type="button" aria-label="Đóng thông báo" (click)="open = false">×</button>
+      </div>
+      @if (error) { <p class="notification-error" role="alert">{{ error }}</p> }
+      @if (loading) {
+        <p class="notification-state">Đang tải thông báo...</p>
+      } @else if (notifications.length === 0) {
+        <div class="notification-state empty"><span>◷</span><strong>Bạn đã cập nhật</strong><small>Thông báo mới sẽ xuất hiện tại đây.</small></div>
+      } @else {
+        <div class="notification-list">
+          @for (notification of notifications; track notification.id) {
+            <button type="button" class="notification-item" [class.unread]="!notification.read"
+              (click)="openMeeting(notification)">
+              <span class="notification-dot" [class.visible]="!notification.read"></span>
+              <span class="notification-content">
+                <strong>{{ notification.meetingTitle }}</strong>
+                <span>{{ notification.message }}</span>
+                <small>{{ timeLabel(notification.createdAt) }}</small>
+              </span>
+            </button>
+          }
+        </div>
+      }
+    </section>
+  }
+</div>

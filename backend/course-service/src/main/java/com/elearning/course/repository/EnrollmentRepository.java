@@ -4,6 +4,8 @@ import com.elearning.course.entity.Enrollment;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -19,4 +21,10 @@ public interface EnrollmentRepository extends JpaRepository<Enrollment, String> 
     Page<Enrollment> findByStudentId(String studentId, Pageable pageable);
 
     List<Enrollment> findByStudentId(String studentId);
+
+    @Query("select e.studentId from Enrollment e where e.course.id = :courseId and e.enrollmentStatus <> com.elearning.course.enums.EnrollmentStatus.CANCELLED")
+    List<String> findEnrolledStudentIdsByCourseId(@Param("courseId") String courseId);
+
+    @Query("select e.course.id from Enrollment e where e.studentId = :studentId and e.enrollmentStatus <> com.elearning.course.enums.EnrollmentStatus.CANCELLED")
+    List<String> findEnrolledCourseIdsByStudentId(@Param("studentId") String studentId);
 }

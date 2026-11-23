@@ -249,7 +249,23 @@ public class QuizService {
         return questions;
     }
 
-    private record QuestionSnapshot(QuizQuestionType type, Set<String> correctAnswers) {}
+    private static final class QuestionSnapshot {
+        private final QuizQuestionType type;
+        private final Set<String> correctAnswers;
+
+        private QuestionSnapshot(QuizQuestionType type, Set<String> correctAnswers) {
+            this.type = type;
+            this.correctAnswers = correctAnswers;
+        }
+
+        private QuizQuestionType type() {
+            return type;
+        }
+
+        private Set<String> correctAnswers() {
+            return correctAnswers;
+        }
+    }
 
     public byte[] createTemplate() {
         try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream output = new ByteArrayOutputStream()) {
