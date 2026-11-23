@@ -1,0 +1,135 @@
+<main class="meeting-page">
+  <section class="meeting-hero">
+    <div>
+      <p class="eyebrow">KHÔNG GIAN HỌC TRỰC TUYẾN</p>
+      <h1>Lịch học của bạn</h1>
+      <p class="hero-copy">Theo dõi lịch học trực tuyến và tham gia lớp học cùng giảng viên.</p>
+    </div>
+    @if (teacher) {
+      <button class="primary-button" type="button" (click)="openCreateModal()">＋ Tạo cuộc họp mới</button>
+    }
+  </section>
+
+  @if (success) { <p class="page-message success" role="status">{{ success }}</p> }
+  @if (error) { <p class="page-message error" role="alert">{{ error }}</p> }
+
+  <section class="calendar-panel">
+    <div class="calendar-toolbar">
+      <div>
+        <p class="section-kicker">LỊCH TRÌNH</p>
+        <h2>{{ monthLabel }}</h2>
+      </div>
+      <div class="calendar-controls">
+        <button class="today-button" type="button" (click)="goToToday()">Hôm nay</button>
+        <div class="period-switch" role="group" aria-label="Chế độ lịch">
+          <button type="button" [class.active]="calendarMode === 'month'" (click)="calendarMode = 'month'">Tháng</button>
+          <button type="button" [class.active]="calendarMode === 'week'" (click)="calendarMode = 'week'">Tuần</button>
+        </div>
+        <div class="calendar-arrows">
+          <button type="button" aria-label="Khoảng thời gian trước" (click)="changePeriod(-1)">‹</button>
+          <button type="button" aria-label="Khoảng thời gian sau" (click)="changePeriod(1)">›</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="calendar-grid">
+      @for (weekday of weekdays; track weekday) { <div class="weekday">{{ weekday }}</div> }
+      @for (day of calendarDays; track day.date.toISOString()) {
+        <button
+          class="calendar-day"
+          type="button"
+          [class.outside]="!day.inMonth"
+          [class.today]="day.isToday"
+          [class.selected]="day.date.getTime() === selectedDate.getTime()"
+          [class.has-meeting]="hasMeetingOn(day)"
+          (click)="selectDay(day)">
+          <span>{{ day.day }}</span>
+          @if (hasMeetingOn(day)) { <i aria-label="Có lịch học"></i> }
+        </button>
+      }
+    </div>
+    <div class="calendar-legend"><span></span> Có lịch học</div>
+  </section>
+
+  <section class="schedule-section">
+    <div class="schedule-heading">
+      <div>
+        <p class="section-kicker">DANH SÁCH BUỔI HỌC</p>
+        <h2>{{ selectedDateLabel }}</h2>
+      </div>
+      <span class="meeting-count">{{ selectedDayMeetings.length }} buổi học</span>
+    </div>
+
+    @if (loading) {
+      <div class="empty-state"><span class="loader"></span><p>Đang tải lịch học...</p></div>
+    } @else if (selectedDayMeetings.length === 0) {
+      <div class="empty-state">
+        <span class="empty-icon">◷</span>
+        <strong>Ngày này chưa có buổi học</strong>
+        <p>Các lịch đã lên sẽ xuất hiện tại đây.</p>
+      </div>
+    } @else {
+      <div class="meeting-list">
+        @for (meeting of selectedDayMeetings; track meeting.id) {
+          <article class="meeting-card" [id]="'meeting-' + meeting.id"
+            [class.highlighted]="meeting.id === highlightMeetingId">
+            <div class="time-column">
+              <strong>{{ formatTime(meeting.startTime) }}</strong>
+              <span>{{ formatTime(meeting.endTime) }}</span>
+            </div>
+            <div class="meeting-details">
+              <span class="course-name">{{ meeting.courseTitle }}</span>
+              <h3>{{ meeting.title }}</h3>
+              <span class="meeting-date">{{ formatDate(meeting.startTime) }}</span>
+            </div>
+            <div class="meeting-actions">
+              <span class="status-badge" [class]="statusFor(meeting)">{{ statusLabel(meeting) }}</span>
+              @if (canJoin(meeting)) {
+                <button class="join-button" type="button" (click)="joinMeeting(meeting)">Tham gia ngay <span>→</span></button>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </section>
+</main>
+
+@if (modalOpen) {
+  <div class="modal-backdrop" (click)="closeCreateModal()">
+    <section class="meeting-modal" role="dialog" aria-modal="true" aria-labelledby="create-meeting-title"
+      (click)="$event.stopPropagation()">
+      <button class="modal-close" type="button" aria-label="Đóng" (click)="closeCreateModal()">×</button>
+      <p class="section-kicker">LÊN LỊCH LỚP HỌC</p>
+      <h2 id="create-meeting-title">Tạo cuộc họp mới</h2>
+      <p class="modal-copy">Học viên đã đăng ký sẽ nhận được thông báo ngay sau khi tạo lịch.</p>
+      <form (ngSubmit)="createMeeting()">
+        <label for="meeting-course">Khóa học</label>
+        <select id="meeting-course" name="courseId" required [(ngModel)]="form.courseId">
+          <option value="" disabled>Chọn khóa học</option>
+          @for (course of courses; track course.id) { <option [value]="course.id">{{ course.title }}</option> }
+        </select>
+        <label for="meeting-title">Tiêu đề buổi học</label>
+        <input id="meeting-title" name="title" type="text" maxlength="180" required
+          placeholder="Ví dụ: Giải đáp bài tập chương 2" [(ngModel)]="form.title">
+        <div class="datetime-grid">
+          <div>
+            <label for="meeting-start">Bắt đầu</label>
+            <input id="meeting-start" name="startTime" type="datetime-local" required [(ngModel)]="form.startTime">
+          </div>
+          <div>
+            <label for="meeting-end">Kết thúc</label>
+            <input id="meeting-end" name="endTime" type="datetime-local" required [(ngModel)]="form.endTime">
+          </div>
+        </div>
+        @if (createError) { <p class="form-error" role="alert">{{ createError }}</p> }
+        <div class="modal-actions">
+          <button class="secondary-button" type="button" (click)="closeCreateModal()">Hủy</button>
+          <button class="primary-button" type="submit" [disabled]="creating || courses.length === 0">
+            {{ creating ? 'Đang tạo...' : 'Tạo lịch học' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+}

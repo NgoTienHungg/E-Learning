@@ -9,31 +9,36 @@
       <a routerLink="/courses" routerLinkActive="active">Khám phá</a>
     } @else if (auth.getRole() === 'TEACHER') {
       <a routerLink="/teacher/dashboard" routerLinkActive="active">Quản lý khóa học</a>
+      <a routerLink="/meetings" routerLinkActive="active">Lịch học</a>
       <a routerLink="/teacher/revenue" routerLinkActive="active">Doanh thu</a>
       <a routerLink="/courses" routerLinkActive="active">Thư viện</a>
     } @else {
       <a routerLink="/courses" routerLinkActive="active">Khám phá khóa học</a>
       <a routerLink="/my-courses" routerLinkActive="active">Khóa học của tôi</a>
+      <a routerLink="/meetings" routerLinkActive="active">Lịch học</a>
       <a routerLink="/ai-assistant" routerLinkActive="active">Zenki AI</a>
     }
   </nav>
 
   @if (auth.isAuthenticated()) {
-    <div class="account-menu">
-      <button class="avatar-button" aria-label="Mở menu tài khoản" [attr.aria-expanded]="menuOpen" (click)="menuOpen = !menuOpen">
-        @if (profile?.avatarUrl) {
-          <img class="avatar" [src]="profile?.avatarUrl" [alt]="profile?.fullName || 'Ảnh đại diện'">
-        } @else {
-          <span class="avatar">{{ userInitial }}</span>
+    <div class="header-actions">
+      <app-notification-bell></app-notification-bell>
+      <div class="account-menu">
+        <button class="avatar-button" aria-label="Mở menu tài khoản" [attr.aria-expanded]="menuOpen" (click)="menuOpen = !menuOpen">
+          @if (profile?.avatarUrl) {
+            <img class="avatar" [src]="profile?.avatarUrl" [alt]="profile?.fullName || 'Ảnh đại diện'">
+          } @else {
+            <span class="avatar">{{ userInitial }}</span>
+          }
+          <span class="avatar-chevron">⌄</span>
+        </button>
+        @if (menuOpen) {
+          <div class="account-dropdown">
+            <button type="button" (click)="openProfile()"><span>↗</span>Cập nhật thông tin</button>
+            <button type="button" (click)="auth.logout()"><span>⇥</span>Đăng xuất</button>
+          </div>
         }
-        <span class="avatar-chevron">⌄</span>
-      </button>
-      @if (menuOpen) {
-        <div class="account-dropdown">
-          <button type="button" (click)="openProfile()"><span>↗</span>Cập nhật thông tin</button>
-          <button type="button" (click)="auth.logout()"><span>⇥</span>Đăng xuất</button>
-        </div>
-      }
+      </div>
     </div>
   } @else {
     <a class="header-login" routerLink="/login">Đăng nhập <span></span></a>

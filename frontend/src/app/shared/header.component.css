@@ -102,6 +102,12 @@
 
 .account-menu {
   position: relative;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 13px;
   margin-left: auto;
 }
 
@@ -468,6 +474,10 @@
   .avatar {
     width: 36px;
     height: 36px;
+  }
+
+  .header-actions {
+    gap: 7px;
   }
 
   .avatar-chevron {
