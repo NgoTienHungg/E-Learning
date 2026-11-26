@@ -113,7 +113,9 @@
                             }
                           </div>
                           <div class="lesson-right">
-                            <span class="lesson-duration">{{ formatDuration(lesson.duration) }}</span>
+                            @if (lesson.type !== 'DOCUMENT') {
+                              <span class="lesson-duration">{{ formatDuration(lesson.duration) }}</span>
+                            }
                           </div>
                         </li>
                       }

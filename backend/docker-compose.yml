@@ -18,7 +18,7 @@ services:
     image: mysql:8.0
     container_name: mysql-elearning
     ports:
-      - "3306:3306"
+      - "3307:3306"
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in backend/.env}
       MYSQL_DATABASE: elearning_db

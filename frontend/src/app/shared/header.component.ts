@@ -1,6 +1,7 @@
 import { Component, HostListener, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { filter } from 'rxjs';
 import { AuthService } from '../core/auth.service';
 import { UserProfile, UserService } from '../core/user.service';
 import { NotificationBellComponent } from './components/notification-bell/notification-bell.component';
@@ -15,6 +16,7 @@ import { NotificationBellComponent } from './components/notification-bell/notifi
 export class HeaderComponent implements OnInit {
   readonly auth = inject(AuthService);
   private readonly users = inject(UserService);
+  private readonly router = inject(Router);
   menuOpen = false;
   profileOpen = false;
   profileLoading = false;
@@ -25,6 +27,23 @@ export class HeaderComponent implements OnInit {
   fullName = '';
 
   ngOnInit(): void {
+    this.auth.authStateChanged.subscribe(isAuth => {
+      if (isAuth) {
+        this.loadProfile();
+      } else {
+        this.profile = null;
+        this.fullName = '';
+      }
+    });
+
+    this.router.events.pipe(
+      filter(event => event instanceof NavigationEnd)
+    ).subscribe(() => {
+      if (this.auth.isAuthenticated() && !this.profile) {
+        this.loadProfile();
+      }
+    });
+
     if (this.auth.isAuthenticated()) {
       this.loadProfile();
     }

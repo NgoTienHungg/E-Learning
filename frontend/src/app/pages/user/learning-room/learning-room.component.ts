@@ -1,5 +1,6 @@
 import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { ActivatedRoute, CanDeactivateFn, Router, RouterLink } from '@angular/router';
 import { CourseService } from '../../../core/course.service';
 import { environment } from '../../../../environments/environment';
@@ -27,6 +28,7 @@ export class LearningRoomComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly courseService = inject(CourseService);
+  private readonly sanitizer = inject(DomSanitizer);
 
   courseId = '';
   activeLessonId = '';
@@ -410,19 +412,54 @@ export class LearningRoomComponent implements OnInit, OnDestroy {
     }, 50);
   }
 
+  get canSeek(): boolean {
+    const courseAllows = this.progress?.allowSeeking ?? true;
+    const lessonAllows = this.activeLesson?.allowSeeking ?? true;
+    return courseAllows && lessonAllows;
+  }
+
+  get safeDocumentUrl(): SafeResourceUrl | null {
+    const raw = this.activeLesson?.documentUrl;
+    if (!raw) return null;
+    return this.sanitizer.bypassSecurityTrustResourceUrl(raw);
+  }
+
   // Handle anti-seeking logic if allowSeeking is false
   onTimeUpdate(event: Event): void {
     const video = event.target as HTMLVideoElement;
     if (!video) return;
 
-    const canSeek = this.activeLesson?.allowSeeking ?? this.progress?.allowSeeking ?? true;
-    if (!canSeek) {
-      // If user skipped ahead of max time watched + 2s threshold
-      if (video.currentTime > this.maxTimeWatched + 2) {
+    if (!this.canSeek) {
+      // If user skipped ahead of max time watched + 1s threshold
+      if (video.currentTime > this.maxTimeWatched + 1) {
         video.currentTime = this.maxTimeWatched;
         this.showToast('Khóa học này yêu cầu xem tuần tự, không hỗ trợ tua vượt thời lượng đã học.');
       } else if (video.currentTime > this.maxTimeWatched) {
         this.maxTimeWatched = video.currentTime;
+      }
+    }
+  }
+
+  onVideoSeeking(event: Event): void {
+    const video = event.target as HTMLVideoElement;
+    if (!video) return;
+
+    if (!this.canSeek && video.currentTime > this.maxTimeWatched + 0.5) {
+      video.currentTime = this.maxTimeWatched;
+      this.showToast('Khóa học này yêu cầu xem tuần tự, không hỗ trợ tua vượt thời lượng đã học.');
+    }
+  }
+
+  @HostListener('window:keydown', ['$event'])
+  handleKeyboardSeeking(event: KeyboardEvent): void {
+    if (this.canSeek) return;
+    const target = event.target as HTMLElement;
+    if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') return;
+    if (['ArrowRight', 'PageUp', 'l', 'L'].includes(event.key)) {
+      const video = this.videoPlayerRef?.nativeElement;
+      if (video && !video.paused) {
+        event.preventDefault();
+        this.showToast('Khóa học này không cho phép tua vượt thời lượng đã học.');
       }
     }
   }

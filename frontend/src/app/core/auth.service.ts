@@ -1,7 +1,7 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { Observable, finalize, map } from 'rxjs';
+import { BehaviorSubject, Observable, finalize, map } from 'rxjs';
 import { environment } from '../../environments/environment';
 
 interface ApiResponse<T> {
@@ -28,6 +28,11 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
   private readonly apiUrl = environment.apiGatewayUrl;
+  private readonly authState$ = new BehaviorSubject<boolean>(this.isAuthenticated());
+
+  get authStateChanged(): Observable<boolean> {
+    return this.authState$.asObservable();
+  }
 
   loginAdmin(username: string, password: string): Observable<AuthResult> {
     return this.http.post<ApiResponse<AuthResult>>(`${this.apiUrl}/auth/admin/login`, { username, password })
@@ -73,6 +78,7 @@ export class AuthService {
     localStorage.setItem('accessToken', result.token);
     if (result.refreshToken) localStorage.setItem('refreshToken', result.refreshToken);
     else localStorage.removeItem('refreshToken');
+    this.authState$.next(true);
   }
 
   logout(): void {
@@ -90,6 +96,7 @@ export class AuthService {
     localStorage.removeItem('accessToken');
     localStorage.removeItem('refreshToken');
     localStorage.removeItem('pendingToken');
+    this.authState$.next(false);
   }
 
   isAuthenticated(): boolean {

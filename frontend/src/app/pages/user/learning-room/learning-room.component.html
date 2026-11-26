@@ -70,7 +70,7 @@
     <div class="theater-workspace" [class.quiz-workspace]="activeLesson?.type === 'QUIZ'">
       <!-- Media Stage (Left Column 72%) -->
       <main class="theater-stage" aria-label="Nội dung bài học">
-        <div class="player-wrapper">
+        <div class="player-wrapper" [class.is-document]="activeLesson?.type === 'DOCUMENT' || (!activeLesson?.videoUrl && activeLesson?.documentUrl)">
           @if (activeLesson?.type === 'QUIZ') {
             <section class="quiz-stage">
               <div class="quiz-stage-heading">
@@ -238,19 +238,32 @@
               controlsList="nodownload"
               [src]="videoStreamUrl"
               (timeupdate)="onTimeUpdate($event)"
+              (seeking)="onVideoSeeking($event)"
               (ended)="onVideoEnded()"
             >
               Trình duyệt của bạn không hỗ trợ phát video HTML5.
             </video>
           } @else {
-            <div class="document-placeholder">
-              <div class="doc-icon">📄</div>
-              <h3>Bài giảng lý thuyết & Tài liệu đọc</h3>
-              <p>Nội dung bài giảng này được cung cấp dưới dạng tài liệu văn bản.</p>
-              @if (activeLesson?.documentUrl) {
-                <a [href]="activeLesson!.documentUrl" target="_blank" class="btn-primary">
-                  Mở tài liệu bài học ↗
-                </a>
+            <div class="document-viewer-container">
+              @if (safeDocumentUrl) {
+                <iframe
+                  class="document-iframe"
+                  [src]="safeDocumentUrl"
+                  title="Tài liệu bài học"
+                ></iframe>
+                <div class="document-viewer-footer">
+                  <span class="doc-view-title">📄 {{ currentLessonTitle }}</span>
+                  <a [href]="activeLesson!.documentUrl" target="_blank" class="btn-primary-doc">
+                    Mở toàn màn hình ↗
+                  </a>
+                </div>
+              } @else {
+                <div class="document-placeholder">
+                  <div class="doc-icon">📄</div>
+                  <h3>Bài giảng lý thuyết & Tài liệu đọc</h3>
+                  <p>Nội dung bài giảng này được cung cấp dưới dạng tài liệu văn bản.</p>
+                  <p class="muted-text text-xs">Chưa có tài liệu đính kèm cho bài học này.</p>
+                </div>
               }
             </div>
           }

@@ -1044,6 +1044,72 @@
   border: 1px solid #CEEAD6;
 }
 
+.badge-hls-uploading {
+  font-size: 10px;
+  font-weight: 700;
+  background: #E8F0FE;
+  color: #1A73E8;
+  padding: 2px 6px;
+  border-radius: 2px;
+  border: 1px solid #D2E3FC;
+}
+
+.badge-hls-processing {
+  font-size: 10px;
+  font-weight: 700;
+  background: #FEF7E0;
+  color: #B06000;
+  padding: 2px 6px;
+  border-radius: 2px;
+  border: 1px solid #FEEFC3;
+  animation: pulse-badge 1.5s infinite;
+}
+
+@keyframes pulse-badge {
+  0% { opacity: 1; }
+  50% { opacity: 0.6; }
+  100% { opacity: 1; }
+}
+
+.btn-choose-doc {
+  display: inline-block;
+  padding: 8px 14px;
+  background-color: var(--paper, #fff);
+  border: 1px solid var(--hairline, #d1d5db);
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink, #1f2937);
+  transition: all 0.2s;
+}
+
+.btn-choose-doc:hover {
+  background-color: #f3f4f6;
+  border-color: #9ca3af;
+}
+
+.selected-file-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 6px 10px;
+  background: #f8fafc;
+  border-radius: 4px;
+  border: 1px solid #e2e8f0;
+  font-size: 12.5px;
+}
+
+.btn-remove-file {
+  background: none;
+  border: none;
+  color: #ef4444;
+  cursor: pointer;
+  font-weight: bold;
+  padding: 0 4px;
+}
+
 .badge-hls-pending {
   font-size: 10px;
   font-weight: 700;

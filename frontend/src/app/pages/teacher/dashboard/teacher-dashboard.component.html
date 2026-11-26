@@ -383,8 +383,19 @@
               </div>
               } @else if (newLesson.type === 'DOCUMENT') {
               <div class="form-group">
-                <label>Đường dẫn tài liệu (Document URL)</label>
-                <input type="url" class="form-control" placeholder="https://..." [(ngModel)]="newLesson.documentUrl" />
+                <label>Tài liệu bài học (PDF / Word / Văn bản)</label>
+                <div class="document-upload-box">
+                  <label class="btn-choose-doc">
+                    Chọn file tài liệu từ máy tính (.pdf, .docx, .txt)
+                    <input type="file" accept=".pdf,.doc,.docx,.txt" (change)="onDocumentFileSelected($event)" style="display: none;" />
+                  </label>
+                  @if (selectedDocFileName) {
+                  <div class="selected-file-info">
+                    <span>📄 {{ selectedDocFileName }} ({{ selectedDocFileSize }})</span>
+                    <button type="button" class="btn-remove-file" (click)="removeSelectedDoc()">✕</button>
+                  </div>
+                  }
+                </div>
               </div>
               } @else {
               <p class="quiz-config-hint">Câu hỏi sẽ được chọn ngẫu nhiên từ ngân hàng câu hỏi của quiz.</p>
@@ -412,9 +423,9 @@
                   Hủy
                 </button>
                 <button type="button" class="btn-primary"
-                  [disabled]="addingLesson || uploadingVideo || !newLesson.title.trim() || (newLesson.type === 'VIDEO' && !selectedVideoFile && !newLesson.videoUrl)"
+                  [disabled]="addingLesson || uploadingVideo || !newLesson.title.trim() || (newLesson.type === 'VIDEO' && !selectedVideoFile && !newLesson.videoUrl) || (newLesson.type === 'DOCUMENT' && !selectedDocFile && !newLesson.documentUrl)"
                   (click)="saveLesson(chapter.id)">
-                  {{ uploadingVideo ? 'Đang tải lên MinIO...' : (addingLesson ? 'Đang tạo...' : 'Lưu bài học') }}
+                  {{ uploadingVideo ? 'Đang tải lên...' : (addingLesson ? 'Đang tạo...' : 'Lưu bài học') }}
                 </button>
               </div>
             </div>
@@ -434,13 +445,21 @@
                   @if (lesson.isPreview) {
                   <span class="badge-preview">Học thử</span>
                   }
-                  @if (lesson.videoUrl) {
+                  @if (uploadingLessonId === lesson.id) {
+                  <span class="badge-hls-uploading" title="Đang tải video lên máy chủ">
+                    Đang tải lên...
+                  </span>
+                  } @else if (isLessonProcessing(lesson.id)) {
+                  <span class="badge-hls-processing" title="Hệ thống đang cắt phân đoạn HLS">
+                    Processing
+                  </span>
+                  } @else if (lesson.videoUrl) {
                   <span class="badge-hls-ready" title="Đã có luồng HLS trên MinIO">
-                    ✓ Ready
+                    Ready
                   </span>
                   } @else if (lesson.type === 'VIDEO') {
-                  <span class="badge-hls-pending" title="Chưa có file video hoặc đang xử lý qua Kafka">
-                    ⏳ Chờ video
+                  <span class="badge-hls-pending" title="Chưa có file video hoặc đang xử lý">
+                    Chờ video
                   </span>
                   }
                 </div>
@@ -449,7 +468,7 @@
                   <span class="quiz-lesson-meta">
                     {{ lesson.quizQuestionCount || 10 }} câu · {{ ((lesson.duration || 600) / 60) | number:'1.0-0' }} phút
                   </span>
-                  } @else {
+                  } @else if (lesson.type === 'VIDEO') {
                   <span class="muted-text text-xs">
                     {{ (lesson.duration ? (lesson.duration / 60 | number:'1.0-0') : 0) }} phút ({{ lesson.duration || 0
                     }}s)
@@ -459,7 +478,7 @@
                   <!-- Upload video button for existing lesson -->
                   @if (lesson.type === 'VIDEO') {
                   <label class="btn-upload-lesson-video" title="Tải lên hoặc thay thế video từ máy tính">
-                    📤 Tải video
+                    Tải video
                     <input type="file" accept="video/mp4,video/mkv,video/webm,video/quicktime"
                       (change)="triggerUploadForExistingLesson(lesson.id, $event, chapter)" style="display: none;" />
                   </label>
