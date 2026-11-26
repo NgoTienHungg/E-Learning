@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -24,7 +24,7 @@ import {
   templateUrl: './teacher-dashboard.component.html',
   styleUrl: './teacher-dashboard.component.css'
 })
-export class TeacherDashboardComponent implements OnInit {
+export class TeacherDashboardComponent implements OnInit, OnDestroy {
   private readonly courseService = inject(CourseService);
   private readonly mediaService = inject(MediaService);
 
@@ -32,6 +32,12 @@ export class TeacherDashboardComponent implements OnInit {
   loading = true;
   error = '';
   toastMessage = '';
+
+  selectedDocFile: File | null = null;
+  selectedDocFileName = '';
+  selectedDocFileSize = '';
+
+  processingLessonIds = new Map<string, { mediaId: string; timer?: any }>();
 
   // Course Modal state
   courseModalOpen = false;
@@ -105,6 +111,36 @@ export class TeacherDashboardComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadCourses();
+  }
+
+  ngOnDestroy(): void {
+    for (const item of this.processingLessonIds.values()) {
+      if (item.timer) {
+        clearInterval(item.timer);
+      }
+    }
+    this.processingLessonIds.clear();
+  }
+
+  isLessonProcessing(lessonId: string): boolean {
+    return this.processingLessonIds.has(lessonId);
+  }
+
+  onDocumentFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    this.selectedDocFile = file;
+    this.selectedDocFileName = file.name;
+    this.selectedDocFileSize = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+    input.value = '';
+  }
+
+  removeSelectedDoc(): void {
+    this.selectedDocFile = null;
+    this.selectedDocFileName = '';
+    this.selectedDocFileSize = '';
   }
 
   loadCourses(): void {
@@ -373,9 +409,12 @@ export class TeacherDashboardComponent implements OnInit {
       quizQuestionCount: 10,
       orderIndex: 1,
       isPreview: false,
-      allowSeeking: true
+      allowSeeking: this.selectedCourse?.allowSeeking ?? true
     };
     this.selectedVideoFile = null;
+    this.selectedDocFile = null;
+    this.selectedDocFileName = '';
+    this.selectedDocFileSize = '';
     this.videoFileName = '';
     this.videoFileSizeMB = '';
     this.videoDurationFormatted = '';
@@ -424,6 +463,9 @@ export class TeacherDashboardComponent implements OnInit {
 
   removeSelectedVideo(): void {
     this.selectedVideoFile = null;
+    this.selectedDocFile = null;
+    this.selectedDocFileName = '';
+    this.selectedDocFileSize = '';
     this.videoFileName = '';
     this.videoFileSizeMB = '';
     this.videoDurationFormatted = '';
@@ -432,6 +474,30 @@ export class TeacherDashboardComponent implements OnInit {
 
   saveLesson(chapterId: string): void {
     if (!this.newLesson.title.trim() || this.addingLesson) return;
+
+    if (this.newLesson.type === 'DOCUMENT' && this.selectedDocFile) {
+      this.addingLesson = true;
+      this.uploadingVideo = true;
+      this.uploadingProgressText = 'Đang tải tài liệu lên...';
+      this.mediaService.uploadFile(this.selectedDocFile, 'documents').subscribe({
+        next: mediaRes => {
+          this.newLesson.documentUrl = mediaRes.url || '';
+          this.uploadingVideo = false;
+          this.executeCreateLesson(chapterId);
+        },
+        error: () => {
+          this.addingLesson = false;
+          this.uploadingVideo = false;
+          this.showToast('Lỗi khi tải tài liệu lên.');
+        }
+      });
+      return;
+    }
+
+    this.executeCreateLesson(chapterId);
+  }
+
+  private executeCreateLesson(chapterId: string): void {
     if (this.newLesson.type === 'QUIZ') {
       if (this.quizDurationMinutes < 1 || this.quizDurationMinutes > 180) {
         this.showToast('Thời lượng quiz phải từ 1 đến 180 phút.');
@@ -448,6 +514,7 @@ export class TeacherDashboardComponent implements OnInit {
     const creatingQuiz = this.newLesson.type === 'QUIZ';
     const payload: CreateLessonRequest = {
       ...this.newLesson,
+      allowSeeking: this.selectedCourse?.allowSeeking ?? this.newLesson.allowSeeking,
       isPreview: this.newLesson.type === 'VIDEO' && this.newLesson.isPreview
     };
     const videoFile = this.newLesson.type === 'VIDEO' ? this.selectedVideoFile : null;
@@ -491,10 +558,47 @@ export class TeacherDashboardComponent implements OnInit {
     });
   }
 
+  startPollingMediaStatus(lessonId: string, mediaId: string, chapterRef?: Chapter): void {
+    if (this.processingLessonIds.has(lessonId)) {
+      const existing = this.processingLessonIds.get(lessonId);
+      if (existing?.timer) clearInterval(existing.timer);
+    }
+
+    const timer = setInterval(() => {
+      this.mediaService.getMediaStatus(mediaId).subscribe({
+        next: statusRes => {
+          if (statusRes.status === 'READY') {
+            clearInterval(timer);
+            this.processingLessonIds.delete(lessonId);
+
+            const ch = chapterRef || this.chapters.find(c => c.lessons?.some(l => l.id === lessonId));
+            const l = ch?.lessons?.find(item => item.id === lessonId);
+            if (l) {
+              l.videoUrl = statusRes.hlsMasterPath || `lesson/hls/${mediaId}/master.m3u8`;
+              if (statusRes.durationSeconds && !l.duration) {
+                l.duration = statusRes.durationSeconds;
+              }
+            }
+            this.showToast('Video đã xử lý xong và sẵn sàng phát.');
+          } else if (statusRes.status === 'FAILED') {
+            clearInterval(timer);
+            this.processingLessonIds.delete(lessonId);
+            this.showToast('Xử lý video thất bại: ' + (statusRes.errorMessage || 'Lỗi transcode HLS.'));
+          }
+        },
+        error: () => {
+          // ignore transient poll error
+        }
+      });
+    }, 3500);
+
+    this.processingLessonIds.set(lessonId, { mediaId, timer });
+  }
+
   // Upload video file to media-service, Kafka triggers worker HLS transcode (10s segments)
   private uploadVideoForLesson(lessonId: string, file: File, chapterRef?: Chapter): void {
     this.uploadingVideo = true;
-    this.uploadingProgressText = 'Đang tải video lên';
+    this.uploadingProgressText = 'Đang tải video lên...';
 
     this.mediaService.uploadVideo(file, lessonId).subscribe({
       next: mediaRes => {
@@ -503,15 +607,18 @@ export class TeacherDashboardComponent implements OnInit {
         this.activeChapterForLesson = null;
         this.resetLessonForm();
 
-        // Update local lesson videoUrl indicator
-        if (chapterRef && chapterRef.lessons) {
-          const l = chapterRef.lessons.find(item => item.id === lessonId);
-          if (l) {
-            l.videoUrl = mediaRes.hlsMasterPath || `lesson/hls/${mediaRes.id}/master.m3u8`;
+        if (mediaRes.status === 'READY') {
+          if (chapterRef && chapterRef.lessons) {
+            const l = chapterRef.lessons.find(item => item.id === lessonId);
+            if (l) {
+              l.videoUrl = mediaRes.hlsMasterPath || `lesson/hls/${mediaRes.id}/master.m3u8`;
+            }
           }
+          this.showToast('Video đã sẵn sàng.');
+        } else {
+          this.startPollingMediaStatus(lessonId, mediaRes.id, chapterRef);
+          this.showToast('Video đã tải lên máy chủ, đang xử lý HLS...');
         }
-
-        this.showToast('PROCESSING');
       },
       error: () => {
         this.uploadingVideo = false;
@@ -528,17 +635,23 @@ export class TeacherDashboardComponent implements OnInit {
     if (!file) return;
 
     this.uploadingLessonId = lessonId;
-    this.showToast('UPLOADING');
+    this.showToast('Đang tải video lên...');
 
     this.mediaService.uploadVideo(file, lessonId).subscribe({
       next: mediaRes => {
         this.uploadingLessonId = null;
         input.value = '';
-        const l = chapter.lessons.find(item => item.id === lessonId);
-        if (l) {
-          l.videoUrl = mediaRes.hlsMasterPath || `lesson/hls/${mediaRes.id}/master.m3u8`;
+
+        if (mediaRes.status === 'READY') {
+          const l = chapter.lessons.find(item => item.id === lessonId);
+          if (l) {
+            l.videoUrl = mediaRes.hlsMasterPath || `lesson/hls/${mediaRes.id}/master.m3u8`;
+          }
+          this.showToast('Video đã sẵn sàng.');
+        } else {
+          this.startPollingMediaStatus(lessonId, mediaRes.id, chapter);
+          this.showToast('Video đã tải lên, đang xử lý HLS...');
         }
-        this.showToast('Đang tải video lên.');
       },
       error: () => {
         this.uploadingLessonId = null;

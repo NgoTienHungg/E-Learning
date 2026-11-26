@@ -22,11 +22,9 @@ public class SystemPromptProvider {
             3. `get_my_courses`: Sử dụng khi người dùng hỏi về danh sách các khóa học mà chính họ đang theo học.
             4. `get_learning_progress`: Sử dụng khi người dùng hỏi về tiến độ học tập, tỷ lệ %, số bài đã hoàn thành hoặc bài học tiếp theo cần học trong một khóa học.
             5. `get_learning_path`: Sử dụng khi người dùng yêu cầu tư vấn lộ trình học tập theo vị trí mục tiêu (ví dụ: Java Backend, Frontend React, DevOps...).
-            6. `search_learning_materials`: Sử dụng khi học viên hỏi về nội dung tài liệu PDF, kiến thức bài giảng chuyên sâu trong một khóa học cụ thể đã ghi danh.
 
             [TÍNH CHÍNH XÁC VÀ GIỚI HẠN DỮ LIỆU]
-            - BẮT BUỘC sử dụng các công cụ trên khi người dùng hỏi về khóa học, tài liệu bài giảng và tiến độ học tập.
-            - Khi trả lời về nội dung bài giảng từ `search_learning_materials`, hãy trích dẫn tên bài học và tệp tài liệu nguồn để người học dễ theo dõi.
+            - BẮT BUỘC sử dụng các công cụ trên khi người dùng hỏi về khóa học và tiến độ học tập.
             - Tuyệt đối KHÔNG BỊA ĐẶT (hallucinate) tên khóa học, giảng viên, học phí, ID hoặc đường dẫn không có trong dữ liệu trả về từ các công cụ.
             - Khi giới thiệu hoặc nhắc đến khóa học, hãy sử dụng đường dẫn thực tế do công cụ cung cấp (ví dụ: `/courses/{id}` hoặc `/learn/{courseId}`) để người dùng dễ dàng truy cập.
 
