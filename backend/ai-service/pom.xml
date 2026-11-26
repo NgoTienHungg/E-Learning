@@ -56,19 +56,6 @@
 			<artifactId>spring-ai-starter-model-google-genai</artifactId>
 		</dependency>
 
-		<!-- Spring AI Qdrant Vector Store -->
-		<dependency>
-			<groupId>org.springframework.ai</groupId>
-			<artifactId>spring-ai-starter-vector-store-qdrant</artifactId>
-		</dependency>
-
-		<!-- Apache PDFBox for Document Ingestion -->
-		<dependency>
-			<groupId>org.apache.pdfbox</groupId>
-			<artifactId>pdfbox</artifactId>
-			<version>3.0.3</version>
-		</dependency>
-
 		<!-- Microservice Discovery & Feign -->
 		<dependency>
 			<groupId>org.springframework.cloud</groupId>

@@ -2,7 +2,6 @@ package com.elearning.ai_service.tool;
 
 import com.elearning.ai_service.client.CourseServiceClient;
 import com.elearning.ai_service.dto.client.*;
-import com.elearning.ai_service.service.RagRetrievalService;
 import elearning.common.dto.ApiResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -20,21 +19,6 @@ import java.util.List;
 public class CourseTools {
 
     private final CourseServiceClient courseServiceClient;
-    private final RagRetrievalService ragRetrievalService;
-
-    @Tool(name = "search_learning_materials", description = "Tìm kiếm và trích xuất nội dung bài giảng, tài liệu PDF chuyên sâu trong một khóa học cụ thể mà học viên đã ghi danh.")
-    public String searchLearningMaterials(
-            @ToolParam(description = "ID của khóa học cần tra cứu tài liệu bài giảng", required = true) String courseId,
-            @ToolParam(description = "Nội dung câu hỏi hoặc từ khóa kiến thức cần tìm trong tài liệu bài giảng", required = true) String query
-    ) {
-        log.info("Tool search_learning_materials called for courseId={}, query='{}'", courseId, query);
-        try {
-            return ragRetrievalService.retrieveContext(courseId, query);
-        } catch (Exception e) {
-            log.error("Lỗi khi tìm kiếm tài liệu học tập qua RAG: {}", e.getMessage());
-            return "Không thể tra cứu tài liệu bài giảng của khóa học lúc này. Vui lòng đảm bảo bạn đã ghi danh khóa học hoặc thử lại sau.";
-        }
-    }
 
     @Tool(name = "search_courses", description = "Tìm kiếm các khóa học đã xuất bản trên hệ thống Zenki E-Learning theo từ khóa, cấp độ (BEGINNER, INTERMEDIATE, ADVANCED) hoặc miễn phí/có phí.")
     public String searchCourses(

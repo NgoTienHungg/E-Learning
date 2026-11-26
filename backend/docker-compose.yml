@@ -126,26 +126,12 @@ services:
     networks:
       - elearning-net
 
-  qdrant:
-    image: qdrant/qdrant:latest
-    container_name: qdrant-elearning
-    ports:
-      - "6333:6333"
-      - "6334:6334"
-    environment:
-      QDRANT__SERVICE__GRPC_PORT: 6334
-    volumes:
-      - qdrant_data:/qdrant/storage
-    networks:
-      - elearning-net
-
 volumes:
   minio_data:
   mysql_data:
   kafka1_data:
   kafka2_data:
   kafka3_data:
-  qdrant_data:
 
 networks:
   elearning-net:

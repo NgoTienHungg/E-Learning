@@ -32,16 +32,6 @@ spring:
           options:
             model: ${GEMINI_MODEL}
             temperature: 0.4
-        embedding:
-          options:
-            model: ${GEMINI_EMBEDDING_MODEL:text-embedding-004}
-
-    vectorstore:
-      qdrant:
-        host: ${QDRANT_HOST:localhost}
-        port: ${QDRANT_PORT:6334}
-        collection-name: elearning_materials
-        initialize-schema: true
 
 eureka:
   client:
