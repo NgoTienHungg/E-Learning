@@ -18,10 +18,7 @@ public class VideoProcessedConsumer {
     private final LessonRepository lessonRepository;
     private final ObjectMapper objectMapper;
 
-    @KafkaListener(
-            topics = "${media.video-processed-event-topic:video-processed-event-topic}",
-            groupId = "${media.video-processed-consumer-group:course-service-video-consumer}"
-    )
+    @KafkaListener(topics = "${media.video-processed-event-topic:video-processed-event-topic}", groupId = "${media.video-processed-consumer-group:course-service-video-consumer}")
     @Transactional
     public void consumeVideoProcessedEvent(String payload) {
         log.info("course-service received VideoProcessedEvent from Kafka: {}", payload);

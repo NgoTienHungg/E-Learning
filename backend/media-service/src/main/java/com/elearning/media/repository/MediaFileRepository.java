@@ -17,4 +17,6 @@ public interface MediaFileRepository extends JpaRepository<MediaFile, String> {
     List<MediaFile> findByFileNameIn(List<String> fileNames);
 
     List<MediaFile> findByStatusAndCreatedAtBefore(FileStatus status, LocalDateTime threshold);
+
+    List<MediaFile> findByStatusAndUpdatedAtBefore(FileStatus status, LocalDateTime threshold);
 }

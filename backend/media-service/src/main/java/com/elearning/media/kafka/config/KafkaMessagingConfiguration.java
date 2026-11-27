@@ -3,6 +3,7 @@ package com.elearning.media.kafka.config;
 import org.apache.kafka.clients.admin.NewTopic;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.producer.ProducerConfig;
+import org.apache.kafka.common.TopicPartition;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.apache.kafka.common.serialization.StringSerializer;
 import org.springframework.beans.factory.annotation.Value;
@@ -16,6 +17,9 @@ import org.springframework.kafka.core.DefaultKafkaProducerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.kafka.core.ProducerFactory;
 import org.springframework.kafka.listener.ContainerProperties;
+import org.springframework.kafka.listener.DeadLetterPublishingRecoverer;
+import org.springframework.kafka.listener.DefaultErrorHandler;
+import org.springframework.util.backoff.FixedBackOff;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -26,6 +30,14 @@ public class KafkaMessagingConfiguration {
     @Bean
     public NewTopic videoTranscodeCommandTopic(
             @Value("${media.video-transcode-command-topic}") String topicName,
+            @Value("${spring.kafka.topic.partitions:3}") int partitions,
+            @Value("${spring.kafka.topic.replication-factor:3}") short replicationFactor) {
+        return TopicBuilder.name(topicName).partitions(partitions).replicas(replicationFactor).build();
+    }
+
+    @Bean
+    public NewTopic videoTranscodeCommandDltTopic(
+            @Value("${media.video-transcode-command-topic}.DLT") String topicName,
             @Value("${spring.kafka.topic.partitions:3}") int partitions,
             @Value("${spring.kafka.topic.replication-factor:3}") short replicationFactor) {
         return TopicBuilder.name(topicName).partitions(partitions).replicas(replicationFactor).build();
@@ -74,13 +86,27 @@ public class KafkaMessagingConfiguration {
     }
 
     @Bean
+    public DefaultErrorHandler kafkaErrorHandler(
+            KafkaTemplate<String, String> kafkaTemplate,
+            @Value("${media.transcode.retry-attempts:3}") int maxAttempts,
+            @Value("${media.transcode.retry-interval-ms:10000}") long intervalMs) {
+        DeadLetterPublishingRecoverer recoverer = new DeadLetterPublishingRecoverer(kafkaTemplate,
+                (record, ex) -> new TopicPartition(record.topic() + ".DLT", record.partition()));
+        FixedBackOff backOff = new FixedBackOff(intervalMs, maxAttempts - 1);
+        DefaultErrorHandler errorHandler = new DefaultErrorHandler(recoverer, backOff);
+        return errorHandler;
+    }
+
+    @Bean
     public ConcurrentKafkaListenerContainerFactory<String, String> kafkaListenerContainerFactory(
             ConsumerFactory<String, String> mediaConsumerFactory,
+            DefaultErrorHandler kafkaErrorHandler,
             @Value("${spring.kafka.listener.concurrency:3}") int concurrency) {
         ConcurrentKafkaListenerContainerFactory<String, String> factory =
                 new ConcurrentKafkaListenerContainerFactory<>();
         factory.setConsumerFactory(mediaConsumerFactory);
         factory.setConcurrency(concurrency);
+        factory.setCommonErrorHandler(kafkaErrorHandler);
         factory.getContainerProperties().setAckMode(ContainerProperties.AckMode.RECORD);
         return factory;
     }
