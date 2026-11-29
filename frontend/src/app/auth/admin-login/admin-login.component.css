@@ -1,63 +1,68 @@
 .admin-page {
   min-height: 100vh;
   display: grid;
-  grid-template-columns: minmax(370px, .9fr) 1.1fr;
-  background: #fbfaf6;
+  grid-template-columns: minmax(380px, .95fr) 1.05fr;
+  background: #ffffff;
 }
 
 .admin-panel {
-  width: min(420px, calc(100% - 56px));
+  width: min(420px, calc(100% - 64px));
   margin: auto;
-  padding: 45px 0;
+  padding: 48px 0;
 }
 
 .admin-panel .brand {
-  margin-bottom: 76px;
+  margin-bottom: 56px;
 }
 
 .admin-panel h1 {
   font-size: 32px;
-  margin: 0 0 7px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 8px;
 }
 
 .admin-panel .muted {
-  margin: 0 0 34px;
+  font-size: 14px;
+  color: #64748b;
+  margin: 0 0 32px;
 }
 
 .form-stack {
   display: grid;
-  gap: 19px;
+  gap: 20px;
 }
 
 .form-stack .button-dark {
   width: 100%;
-  min-height: 52px;
-  margin-top: 5px;
+  min-height: 48px;
+  margin-top: 6px;
   padding: 0 20px;
-  border: 1px solid #214f49;
+  border: none;
   border-radius: 8px;
-  background: linear-gradient(135deg, #28665b, #214f49);
+  background: #0d9488;
   color: #fff;
-  font-size: 14px;
-  font-weight: 700;
-  box-shadow: 0 5px 12px #214f4926, inset 0 1px 0 #ffffff20;
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: 0 4px 14px rgba(13, 148, 136, 0.3);
   transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
+  cursor: pointer;
 }
 
 .form-stack .button-dark:hover:not(:disabled) {
-  transform: translateY(-2px);
-  background: linear-gradient(135deg, #317568, #286157);
-  box-shadow: 0 8px 17px #214f4933, inset 0 1px 0 #ffffff25;
+  transform: translateY(-1px);
+  background: #0f766e;
+  box-shadow: 0 6px 18px rgba(13, 148, 136, 0.4);
 }
 
 .form-stack .button-dark:active:not(:disabled) {
   transform: translateY(0);
-  box-shadow: 0 3px 7px #214f4926;
+  box-shadow: 0 2px 6px rgba(13, 148, 136, 0.25);
 }
 
 .form-stack .button-dark:focus-visible {
-  outline: 3px solid #217a6645;
-  outline-offset: 3px;
+  outline: 3px solid rgba(13, 148, 136, 0.35);
+  outline-offset: 2px;
 }
 
 .form-stack .button-dark:disabled {
@@ -68,24 +73,29 @@
 
 .form-stack label {
   display: grid;
-  gap: 8px;
-  font-size: 12px;
-  font-weight: 700;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
 }
 
 .form-stack input {
   width: 100%;
-  height: 48px;
-  padding: 0 13px;
-  border: 1px solid #dfe2dc;
-  border-radius: 4px;
-  background: white;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 14px;
   outline: none;
+  transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
 }
 
 .form-stack input:focus {
-  border-color: var(--leaf);
-  box-shadow: 0 0 0 3px #217a6618;
+  background: #ffffff;
+  border-color: #0d9488;
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
 }
 
 .text-link {
@@ -97,9 +107,9 @@
 }
 
 .admin-aside {
-  background: #214f49;
-  color: #f4f3eb;
-  padding: 12% 12%;
+  background: linear-gradient(145deg, #0f766e 0%, #115e59 55%, #042f2e 100%);
+  color: #f8fafc;
+  padding: 10% 12%;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -110,45 +120,49 @@
 .admin-aside::after {
   content: "";
   position: absolute;
-  width: 420px;
-  height: 420px;
-  border: 1px solid #ffffff22;
+  width: 460px;
+  height: 460px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 50%;
-  right: -130px;
-  bottom: -150px;
-  box-shadow: 0 0 0 45px #ffffff09, 0 0 0 90px #ffffff06;
+  right: -110px;
+  bottom: -130px;
+  box-shadow: 0 0 0 50px rgba(255, 255, 255, 0.05), 0 0 0 100px rgba(255, 255, 255, 0.03);
 }
 
 .aside-orbit {
   font-size: 11px;
   letter-spacing: 2px;
-  color: #b5d4c5;
+  color: #99f6e4;
 }
 
 .aside-orbit span {
-  color: #ef997b;
+  color: #fb923c;
   padding: 0 9px;
 }
 
 .admin-aside h2 {
-  font-size: clamp(30px, 4vw, 52px);
-  line-height: 1.2;
-  margin: 42px 0 14px;
+  font-size: clamp(32px, 4vw, 50px);
+  font-weight: 700;
+  line-height: 1.25;
+  color: #ffffff;
+  margin: 36px 0 16px;
+  letter-spacing: -0.5px;
 }
 
 .admin-aside p {
-  max-width: 355px;
-  font-size: 14px;
+  max-width: 360px;
+  font-size: 15px;
   line-height: 1.8;
-  color: #c1d2ca;
+  color: #ccfbf1;
 }
 
 .aside-footer {
   position: absolute;
   bottom: 36px;
-  font-size: 9px;
-  letter-spacing: 1.6px;
-  color: #c1d2ca;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #5eead4;
+  font-weight: 600;
 }
 
 .aside-footer span {

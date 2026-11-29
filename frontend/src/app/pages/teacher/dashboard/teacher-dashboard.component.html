@@ -229,15 +229,15 @@
           </div>
 
           <!-- Optional manual URL input toggle -->
-          <div class="manual-url-toggle">
-            <button type="button" class="btn-text-link" (click)="manualThumbnailInput = !manualThumbnailInput">
-              {{ manualThumbnailInput ? '✕ Đóng nhập link trực tiếp' : 'Hoặc nhập đường dẫn ảnh (URL) trực tiếp' }}
-            </button>
-            @if (manualThumbnailInput) {
-            <input type="url" class="form-control mt-2" placeholder="https://..." [(ngModel)]="courseForm.thumbnailUrl"
-              name="thumbnailUrl" />
-            }
-          </div>
+<!--          <div class="manual-url-toggle">-->
+<!--            <button type="button" class="btn-text-link" (click)="manualThumbnailInput = !manualThumbnailInput">-->
+<!--              {{ manualThumbnailInput ? '✕ Đóng nhập link trực tiếp' : 'Hoặc nhập đường dẫn ảnh (URL) trực tiếp' }}-->
+<!--            </button>-->
+<!--            @if (manualThumbnailInput) {-->
+<!--            <input type="url" class="form-control mt-2" placeholder="https://..." [(ngModel)]="courseForm.thumbnailUrl"-->
+<!--              name="thumbnailUrl" />-->
+<!--            }-->
+<!--          </div>-->
         </div>
 
         <div class="form-group">
