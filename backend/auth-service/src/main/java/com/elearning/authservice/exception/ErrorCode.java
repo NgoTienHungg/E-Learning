@@ -16,7 +16,9 @@ public enum ErrorCode {
     AVATAR_NOT_FOUND(2004, "Không tìm thấy ảnh đại diện", HttpStatus.NOT_FOUND),
     AVATAR_STORAGE_FAILED(2005, "Không thể xử lý ảnh đại diện", HttpStatus.BAD_GATEWAY),
     INVALID_PAGINATION(2006, "Thông tin phân trang không hợp lệ", HttpStatus.BAD_REQUEST),
-    INVALID_REQUEST(2007, "Dữ liệu gửi lên không hợp lệ", HttpStatus.BAD_REQUEST);
+    INVALID_REQUEST(2007, "Dữ liệu gửi lên không hợp lệ", HttpStatus.BAD_REQUEST),
+    ACCOUNT_LOCKED(2008, "Tài khoản của bạn đã bị khóa trong hệ thống", HttpStatus.FORBIDDEN),
+    ADMIN_ACCOUNT_CANNOT_BE_LOCKED(2009, "Không thể khóa tài khoản quản trị viên", HttpStatus.BAD_REQUEST);
 
     ErrorCode(int code, String message, HttpStatus  httpStatusCode) {
         this.code = code;

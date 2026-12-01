@@ -32,6 +32,19 @@ export class CourseDetailComponent implements OnInit {
   enrollSuccess = '';
   isEnrolled = false;
 
+  get isCourseOwner(): boolean {
+    return this.course?.teacherId === this.auth.getUserId();
+  }
+
+  get isTeacherViewingAnotherCourse(): boolean {
+    return this.auth.getRole() === 'TEACHER' && !!this.course && !this.isCourseOwner;
+  }
+
+  get canPurchaseCourse(): boolean {
+    const role = this.auth.getRole();
+    return role === 'USER' || role === 'STUDENT';
+  }
+
   // New review form
   newRating = 5;
   newComment = '';
@@ -130,6 +143,13 @@ export class CourseDetailComponent implements OnInit {
     }
 
     if (!this.course) return;
+
+    if (this.isCourseOwner) {
+      void this.router.navigate(['/learn', this.courseId]);
+      return;
+    }
+
+    if (!this.canPurchaseCourse) return;
 
     if (this.isEnrolled) {
       void this.router.navigate(['/learn', this.courseId]);

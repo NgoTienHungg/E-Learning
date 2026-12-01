@@ -27,7 +27,7 @@
       </div>
 
       <!-- Mark Completed Button -->
-      @if (activeLesson?.type !== 'QUIZ') {
+      @if (activeLesson?.type !== 'QUIZ' && !isOwnerPreview) {
       <button
         type="button"
         class="btn-complete-lesson"
@@ -82,6 +82,11 @@
                 <div class="quiz-state-card">
                   <span class="quiz-loading-spinner"></span>
                   <p>Đang chuẩn bị đề thi ngẫu nhiên...</p>
+                </div>
+              } @else if (isOwnerPreview) {
+                <div class="quiz-state-card">
+                  <strong>Chế độ xem trước</strong>
+                  <p>Chủ khóa học có thể xem nội dung nhưng không làm bài hoặc ghi nhận tiến độ.</p>
                 </div>
               } @else if (quizQuestions.length === 0) {
                 <div class="quiz-state-card">

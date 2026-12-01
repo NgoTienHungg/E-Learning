@@ -398,6 +398,18 @@
   background-color: #ba4e33;
 }
 
+.course-purchase-unavailable {
+  margin: 0 0 24px;
+  padding: 14px 16px;
+  border: 1px solid #f0d7ca;
+  border-radius: 8px;
+  color: #96513c;
+  background: #fff8f4;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+}
+
 .value-props {
   list-style: none;
   margin: 0;

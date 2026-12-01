@@ -138,6 +138,144 @@ tbody tr:hover {
   background: #fff0e9;
 }
 
+.action-error {
+  margin: 0 0 16px;
+  color: #a93d33;
+  font-size: 13px;
+}
+
+.action-success {
+  margin: 0 0 16px;
+  color: #256b58;
+  font-size: 13px;
+}
+
+.account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.account-action {
+  min-height: 34px;
+  padding: 0 11px;
+  border: 1px solid #f0d7ca;
+  border-radius: 7px;
+  color: #96513c;
+  background: #fff8f4;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.account-action.unlock {
+  border-color: #cfe4d5;
+  color: #256b58;
+  background: #f2faf4;
+}
+
+.account-action:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+.password-action {
+  border-color: #d7e1ef;
+  color: #315a82;
+  background: #f5f8fc;
+}
+
+.password-modal-backdrop {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(18, 31, 36, .48);
+}
+
+.password-modal {
+  width: min(100%, 440px);
+  padding: 26px;
+  border: 1px solid #e5e9e4;
+  border-radius: 14px;
+  background: white;
+  box-shadow: 0 24px 70px rgba(20, 40, 45, .2);
+}
+
+.password-modal h2 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 21px;
+}
+
+.password-modal > p {
+  margin: 8px 0 20px;
+  color: #69777d;
+  font-size: 13px;
+}
+
+.password-modal form {
+  display: grid;
+  gap: 15px;
+}
+
+.password-modal label {
+  display: grid;
+  gap: 7px;
+  color: #394c52;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.password-modal input {
+  min-height: 42px;
+  padding: 0 11px;
+  border: 1px solid #dfe7e0;
+  border-radius: 7px;
+  font: inherit;
+}
+
+.password-modal input:focus {
+  outline: 2px solid #217a6645;
+  border-color: #6a9c87;
+}
+
+.password-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 5px;
+}
+
+.modal-cancel,
+.modal-submit {
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid #dfe7e0;
+  border-radius: 7px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.modal-cancel {
+  color: var(--ink);
+  background: white;
+}
+
+.modal-submit {
+  border-color: var(--leaf);
+  color: white;
+  background: var(--leaf);
+}
+
+.modal-cancel:disabled,
+.modal-submit:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
 .table-state {
   display: grid;
   min-height: 180px;

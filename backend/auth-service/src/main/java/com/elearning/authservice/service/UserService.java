@@ -13,6 +13,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -28,6 +29,7 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final MinioAvatarStorageService avatarStorageService;
+    private final PasswordEncoder passwordEncoder;
 
     @Transactional(readOnly = true)
     public ApiResponse<List<UserResponse>> getAllUsers(int page, int size) {
@@ -64,6 +66,31 @@ public class UserService {
     @Transactional(readOnly = true)
     public UserResponse getUser(String userId) {
         return toResponse(findUser(userId), false);
+    }
+
+    @Transactional
+    public UserResponse updateAccountStatus(String userId, String accountStatus) {
+        if (!"ACTIVE".equals(accountStatus) && !"LOCKED".equals(accountStatus)) {
+            throw new AppException(ErrorCode.INVALID_REQUEST);
+        }
+
+        User user = findUser(userId);
+        if ("ADMIN".equals(user.getRole()) && "LOCKED".equals(accountStatus)) {
+            throw new AppException(ErrorCode.ADMIN_ACCOUNT_CANNOT_BE_LOCKED);
+        }
+        user.setAccountStatus(accountStatus);
+        return toResponse(userRepository.save(user), false);
+    }
+
+    @Transactional
+    public UserResponse updateAdminPassword(String userId, String newPassword) {
+        User user = findUser(userId);
+        if (!"ADMIN".equals(user.getRole())) {
+            throw new AppException(ErrorCode.INVALID_REQUEST);
+        }
+
+        user.setPassword(passwordEncoder.encode(newPassword));
+        return toResponse(userRepository.save(user), false);
     }
 
     @Transactional(readOnly = true)

@@ -10,5 +10,11 @@ import { AuthService } from '../../core/auth.service';
 })
 export class LoginComponent {
   readonly auth = inject(AuthService);
-  googleError = inject(ActivatedRoute).snapshot.queryParamMap.has('error');
+  loginError = this.getLoginError(inject(ActivatedRoute).snapshot.queryParamMap.get('error'));
+
+  private getLoginError(error: string | null): string {
+    if (error === 'locked') return 'Tài khoản của bạn đã bị khóa trong hệ thống.';
+    if (error === 'google') return 'Không thể đăng nhập Google. Vui lòng thử lại.';
+    return '';
+  }
 }

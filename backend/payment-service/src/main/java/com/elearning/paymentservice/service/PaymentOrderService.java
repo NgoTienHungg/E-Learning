@@ -82,6 +82,9 @@ public class PaymentOrderService {
     public CreateOrderResponse createOrder(String courseId, String studentId, String ipAddress) {
         log.info("Creating payment order for student {} and course {}", studentId, courseId);
         CourseDetails course = courseCatalogService.getPublishedCourse(courseId);
+        if (studentId.equals(course.getTeacherId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Course owners do not need to purchase their own course");
+        }
         LocalDateTime vnpayTransactionDate = LocalDateTime.now(ZoneId.of("Asia/Ho_Chi_Minh"))
                 .withNano(0);
         Order order = orderRepository.save(Order.builder()

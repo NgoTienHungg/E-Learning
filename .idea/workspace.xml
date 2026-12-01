@@ -4,30 +4,40 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="6f5af22b-0c43-429b-8524-26ef58325819" name="Changes" comment="thêm chức lịch sử đơn hàng, thống kê doanh số bên admin và teacher">
-      <change afterPath="$PROJECT_DIR$/backend/course-service/src/main/java/com/elearning/course/controller/InternalMeetingController.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/course-service/src/main/java/com/elearning/course/dto/response/MeetingCourseRosterResponse.java" afterDir="false" />
+    <list default="true" id="6f5af22b-0c43-429b-8524-26ef58325819" name="Changes" comment="thêm chức năng meeting (dùng LiveKit)">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/.env.example" beforeDir="false" afterPath="$PROJECT_DIR$/backend/.env.example" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/api-gateway/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/api-gateway/src/main/resources/application.yaml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/course-service/src/main/java/com/elearning/course/repository/EnrollmentRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/course-service/src/main/java/com/elearning/course/repository/EnrollmentRepository.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/course-service/src/main/java/com/elearning/course/security/SecurityConfig.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/course-service/src/main/java/com/elearning/course/security/SecurityConfig.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/course-service/src/main/java/com/elearning/course/service/QuizService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/course-service/src/main/java/com/elearning/course/service/QuizService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/auth-service/src/main/java/com/elearning/authservice/config/GoogleOAuth2SuccessHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/auth-service/src/main/java/com/elearning/authservice/config/GoogleOAuth2SuccessHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/auth-service/src/main/java/com/elearning/authservice/controller/UserController.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/auth-service/src/main/java/com/elearning/authservice/controller/UserController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/auth-service/src/main/java/com/elearning/authservice/exception/ErrorCode.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/auth-service/src/main/java/com/elearning/authservice/exception/ErrorCode.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/auth-service/src/main/java/com/elearning/authservice/service/AuthenticationService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/auth-service/src/main/java/com/elearning/authservice/service/AuthenticationService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/auth-service/src/main/java/com/elearning/authservice/service/UserService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/auth-service/src/main/java/com/elearning/authservice/service/UserService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/auth-service/src/test/java/com/elearning/authservice/service/UserServiceTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/auth-service/src/test/java/com/elearning/authservice/service/UserServiceTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/course-service/src/main/java/com/elearning/course/controller/EnrollmentController.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/course-service/src/main/java/com/elearning/course/controller/EnrollmentController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/course-service/src/main/java/com/elearning/course/service/EnrollmentService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/course-service/src/main/java/com/elearning/course/service/EnrollmentService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/elearning/paymentservice/controller/PaymentController.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/elearning/paymentservice/controller/PaymentController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/elearning/paymentservice/entity/Payment.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/elearning/paymentservice/entity/Payment.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/elearning/paymentservice/service/PaymentOrderService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/elearning/paymentservice/service/PaymentOrderService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/pom.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/package-lock.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/package.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/app.routes.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/app.routes.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/shared/header.component.css" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/shared/header.component.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/shared/header.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/shared/header.component.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/shared/header.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/shared/header.component.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/tsconfig.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/tsconfig.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/auth/login/login.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/auth/login/login.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/auth/login/login.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/auth/login/login.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/core/user.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/core/user.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/admin/dashboard/admin-dashboard.component.css" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/admin/dashboard/admin-dashboard.component.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/admin/dashboard/admin-dashboard.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/admin/dashboard/admin-dashboard.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/admin/users/admin-users.component.css" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/admin/users/admin-users.component.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/admin/users/admin-users.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/admin/users/admin-users.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/admin/users/admin-users.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/admin/users/admin-users.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/teacher/dashboard/teacher-dashboard.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/teacher/dashboard/teacher-dashboard.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/user/course-detail/course-detail.component.css" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/user/course-detail/course-detail.component.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/user/course-detail/course-detail.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/user/course-detail/course-detail.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/user/course-detail/course-detail.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/user/course-detail/course-detail.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/user/learning-room/learning-room.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/user/learning-room/learning-room.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/user/learning-room/learning-room.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/user/learning-room/learning-room.component.ts" afterDir="false" />
     </list>
     <list id="e0574552-e096-4ece-b06c-009794e793e3" name="nocommit" comment="">
       <change afterPath="$PROJECT_DIR$/backend/course-service/src/test/java/com/elearning/course/security/AuthenticatedUserIdTest.java" afterDir="false" />
       <change afterPath="$PROJECT_DIR$/backend/course-service/src/test/java/com/elearning/course/service/EnrollmentServiceTest.java" afterDir="false" />
       <change afterPath="$PROJECT_DIR$/backend/course-service/src/test/java/com/elearning/course/service/QuizServiceTest.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/notification-service/src/test/java/com/elearning/notificationservice/NotificationServiceApplicationTests.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/meeting-service/src/test/java/com/elearning/meeting/service/LiveKitTokenServiceTest.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/meeting-service/src/test/java/com/elearning/meeting/service/MeetingOverlapTest.java" afterDir="false" />
       <change afterPath="$PROJECT_DIR$/backend/payment-service/src/test/java/com/elearning/paymentservice/PaymentServiceApplicationTests.java" afterDir="false" />
       <change afterPath="$PROJECT_DIR$/backend/payment-service/src/test/java/com/elearning/paymentservice/service/PaymentOrderServiceTest.java" afterDir="false" />
       <change afterPath="$PROJECT_DIR$/backend/payment-service/src/test/java/com/elearning/paymentservice/service/VnpayGatewayServiceTest.java" afterDir="false" />
@@ -39,7 +49,7 @@
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
   <component name="EmbeddingIndexingInfo">
-    <option name="cachedIndexableFilesCount" value="342" />
+    <option name="cachedIndexableFilesCount" value="322" />
   </component>
   <component name="ExternalProjectsData">
     <projectState path="$PROJECT_DIR$/backend/discovery-service">
@@ -205,7 +215,6 @@
               <entry key="DiscoveryServiceApplication" value="STOPPED" />
               <entry key="MediaServiceApplication" value="STOPPED" />
               <entry key="MeetingServiceApplication" value="STOPPED" />
-              <entry key="NotificationServiceApplication" value="STOPPED" />
               <entry key="PaymentServiceApplication" value="STOPPED" />
             </map>
           </value>
@@ -277,13 +286,6 @@
     <configuration name="MeetingServiceApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
       <module name="meeting-service" />
       <option name="SPRING_BOOT_MAIN_CLASS" value="com.elearning.meeting.MeetingServiceApplication" />
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
-    <configuration name="NotificationServiceApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
-      <module name="notification-service" />
-      <option name="SPRING_BOOT_MAIN_CLASS" value="com.elearning.notificationservice.NotificationServiceApplication" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
@@ -366,6 +368,13 @@
       <workItem from="1795259837941" duration="788000" />
       <workItem from="1795364544166" duration="5358000" />
       <workItem from="1795432442657" duration="4485000" />
+      <workItem from="1795443647569" duration="1341000" />
+      <workItem from="1795486876778" duration="13028000" />
+      <workItem from="1795573130821" duration="26870000" />
+      <workItem from="1795662894370" duration="4568000" />
+      <workItem from="1795708744942" duration="4681000" />
+      <workItem from="1795774048037" duration="2908000" />
+      <workItem from="1796139183180" duration="4052000" />
     </task>
     <task id="LOCAL-00001" summary="- Init auth-service&#10;- login(jwt), logout">
       <option name="closed" value="true" />
@@ -415,7 +424,15 @@
       <option name="project" value="LOCAL" />
       <updated>1794735962436</updated>
     </task>
-    <option name="localTasksCounter" value="7" />
+    <task id="LOCAL-00007" summary="thêm chức năng meeting (dùng LiveKit)">
+      <option name="closed" value="true" />
+      <created>1795443823961</created>
+      <option name="number" value="00007" />
+      <option name="presentableId" value="LOCAL-00007" />
+      <option name="project" value="LOCAL" />
+      <updated>1795443823962</updated>
+    </task>
+    <option name="localTasksCounter" value="8" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -438,6 +455,7 @@
     <MESSAGE value="- cấu hình api-gateway, discovery&#10;- cấu hình fe&#10;- UI đăng nhập, các trang chủ từng role&#10;- đăng nhập bằng gg, cập nhật thông tin, đổi avatar, xem thông tin người dùng (admin)" />
     <MESSAGE value="sửa lại luồng thanh toán mua khóa học + cấp quyền khóa học, css lại login và tách url riêng admin so với teacher/student" />
     <MESSAGE value="thêm chức lịch sử đơn hàng, thống kê doanh số bên admin và teacher" />
-    <option name="LAST_COMMIT_MESSAGE" value="thêm chức lịch sử đơn hàng, thống kê doanh số bên admin và teacher" />
+    <MESSAGE value="thêm chức năng meeting (dùng LiveKit)" />
+    <option name="LAST_COMMIT_MESSAGE" value="thêm chức năng meeting (dùng LiveKit)" />
   </component>
 </project>

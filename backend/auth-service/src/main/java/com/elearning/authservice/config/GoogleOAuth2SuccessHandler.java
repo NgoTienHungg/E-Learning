@@ -2,6 +2,7 @@ package com.elearning.authservice.config;
 
 import com.elearning.authservice.dto.response.AuthenticationResponse;
 import com.elearning.authservice.exception.AppException;
+import com.elearning.authservice.exception.ErrorCode;
 import com.elearning.authservice.service.AuthenticationService;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -48,6 +49,10 @@ public class GoogleOAuth2SuccessHandler implements AuthenticationSuccessHandler 
                     principal.getAttribute("name"),
                     principal.getAttribute("picture"));
         } catch (AppException exception) {
+            if (exception.getErrorCode() == ErrorCode.ACCOUNT_LOCKED) {
+                redirectToLoginWithError(response, "locked");
+                return;
+            }
             redirectToLoginWithError(response);
             return;
         }
@@ -58,6 +63,10 @@ public class GoogleOAuth2SuccessHandler implements AuthenticationSuccessHandler 
     }
 
     private void redirectToLoginWithError(HttpServletResponse response) throws IOException {
-        response.sendRedirect(frontendUrl + "/login?error=google");
+        redirectToLoginWithError(response, "google");
+    }
+
+    private void redirectToLoginWithError(HttpServletResponse response, String error) throws IOException {
+        response.sendRedirect(frontendUrl + "/login?error=" + error);
     }
 }

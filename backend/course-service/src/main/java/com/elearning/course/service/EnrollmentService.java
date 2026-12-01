@@ -108,15 +108,25 @@ public class EnrollmentService {
     @Transactional(readOnly = true)
     public CourseProgressResponse getCourseProgress(String courseId, String studentId) {
         Enrollment enrollment = enrollmentRepository.findByStudentIdAndCourseId(studentId, courseId)
-                .orElseThrow(() -> new AppException(ErrorCode.NOT_ENROLLED));
+                .orElse(null);
+        Course course = enrollment != null
+                ? enrollment.getCourse()
+                : courseRepository.findById(courseId)
+                        .orElseThrow(() -> new AppException(ErrorCode.COURSE_NOT_FOUND));
+        boolean ownerPreview = enrollment == null && studentId.equals(course.getTeacherId());
+        if (enrollment == null && !ownerPreview) {
+            throw new AppException(ErrorCode.NOT_ENROLLED);
+        }
 
-        Course course = enrollment.getCourse();
-
-        List<ChapterProgress> chapterProgressList = chapterProgressRepository.findByEnrollmentId(enrollment.getId());
+        List<ChapterProgress> chapterProgressList = enrollment != null
+                ? chapterProgressRepository.findByEnrollmentId(enrollment.getId())
+                : List.of();
         Map<String, ChapterProgress> chapterProgressMap = chapterProgressList.stream()
                 .collect(Collectors.toMap(cp -> cp.getChapter().getId(), Function.identity(), (a, b) -> a));
 
-        List<LearningProgress> learningProgressList = learningProgressRepository.findByEnrollmentId(enrollment.getId());
+        List<LearningProgress> learningProgressList = enrollment != null
+                ? learningProgressRepository.findByEnrollmentId(enrollment.getId())
+                : List.of();
         Map<String, LearningProgress> learningProgressMap = learningProgressList.stream()
                 .collect(Collectors.toMap(lp -> lp.getLesson().getId(), Function.identity(), (a, b) -> a));
 
@@ -162,15 +172,16 @@ public class EnrollmentService {
         }
 
         return CourseProgressResponse.builder()
-                .enrollmentId(enrollment.getId())
+                .enrollmentId(enrollment != null ? enrollment.getId() : null)
                 .studentId(studentId)
                 .courseId(course.getId())
                 .courseTitle(course.getTitle())
                 .allowSeeking(course.getAllowSeeking())
-                .progressPercentage(enrollment.getProgressPercentage())
-                .enrollmentStatus(enrollment.getEnrollmentStatus())
-                .enrolledAt(enrollment.getEnrolledAt())
-                .updatedAt(enrollment.getUpdatedAt())
+                .progressPercentage(enrollment != null ? enrollment.getProgressPercentage()
+                        : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP))
+                .enrollmentStatus(enrollment != null ? enrollment.getEnrollmentStatus() : EnrollmentStatus.ACTIVE)
+                .enrolledAt(enrollment != null ? enrollment.getEnrolledAt() : null)
+                .updatedAt(enrollment != null ? enrollment.getUpdatedAt() : null)
                 .chapters(chapterResponses)
                 .build();
     }

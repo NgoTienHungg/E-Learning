@@ -89,6 +89,8 @@ public class AuthenticationService {
             throw new AppException(ErrorCode.UNAUTHENTICATED);
         }
 
+        rejectLockedAccount(user);
+
         if (user.getRole() == null || user.getRole().isBlank()) {
             return AuthenticationResponse.builder()
                     .token(generatePendingRoleToken(user))
@@ -141,7 +143,14 @@ public class AuthenticationService {
             throw new AppException(ErrorCode.UNAUTHENTICATED);
         }
 
+        rejectLockedAccount(user);
         return user;
+    }
+
+    private void rejectLockedAccount(User user) {
+        if ("LOCKED".equals(user.getAccountStatus())) {
+            throw new AppException(ErrorCode.ACCOUNT_LOCKED);
+        }
     }
 
     private AuthenticationResponse createAuthenticationResponse(User user) {
@@ -229,6 +238,10 @@ public class AuthenticationService {
         if(invalidatedTokenRepository.existsById(signedJWT.getJWTClaimsSet().getJWTID())){
             throw new AppException(ErrorCode.UNAUTHORIZED);
         }
+
+        User user = userRepository.findByUsername(signedJWT.getJWTClaimsSet().getSubject())
+                .orElseThrow(() -> new AppException(ErrorCode.UNAUTHENTICATED));
+        rejectLockedAccount(user);
 
         return signedJWT;
     }

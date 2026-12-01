@@ -37,6 +37,7 @@ public class EnrollmentController {
             @AuthenticationPrincipal Jwt jwt,
             @RequestBody @Valid EnrollmentRequest request) {
 
+        requireLearner(jwt);
         String studentId = AuthenticatedUserId.from(jwt);
         EnrollmentResponse response = enrollmentService.enrollCourse(request.getCourseId(), studentId);
 
@@ -45,6 +46,13 @@ public class EnrollmentController {
                 .data(response)
                 .message("Enrolled in course successfully")
                 .build();
+    }
+
+    private void requireLearner(Jwt jwt) {
+        String scope = jwt == null ? null : jwt.getClaimAsString("scope");
+        if (!"ROLE_USER".equals(scope) && !"ROLE_STUDENT".equals(scope)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only learners can enroll in courses");
+        }
     }
 
     @PostMapping("/paid")

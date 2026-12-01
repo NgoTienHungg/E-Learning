@@ -68,6 +68,19 @@
   color: var(--muted);
 }
 
+.metric-action {
+  align-self: flex-start;
+  margin-top: 12px;
+  color: var(--leaf);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.metric-action:hover {
+  text-decoration: underline;
+}
+
 /* Sections Grid */
 .admin-sections-grid {
   display: grid;

@@ -1,5 +1,7 @@
 package com.elearning.authservice.controller;
 
+import com.elearning.authservice.dto.request.UpdateAccountStatusRequest;
+import com.elearning.authservice.dto.request.UpdateAdminPasswordRequest;
 import com.elearning.authservice.dto.request.UpdateProfileRequest;
 import com.elearning.authservice.dto.response.UserResponse;
 import com.elearning.authservice.exception.AppException;
@@ -42,6 +44,30 @@ public class UserController {
                 .code(200)
                 .message("Lấy thông tin người dùng thành công")
                 .data(userService.getUser(userId))
+                .build();
+    }
+
+    @PatchMapping("/admin/{userId}/status")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
+    public ApiResponse<UserResponse> updateAccountStatus(
+            @PathVariable String userId,
+            @Valid @RequestBody UpdateAccountStatusRequest request) {
+        return ApiResponse.<UserResponse>builder()
+                .code(200)
+                .message("Cập nhật trạng thái tài khoản thành công")
+                .data(userService.updateAccountStatus(userId, request.getAccountStatus()))
+                .build();
+    }
+
+    @PatchMapping("/admin/{userId}/password")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
+    public ApiResponse<UserResponse> updateAdminPassword(
+            @PathVariable String userId,
+            @Valid @RequestBody UpdateAdminPasswordRequest request) {
+        return ApiResponse.<UserResponse>builder()
+                .code(200)
+                .message("Đổi mật khẩu tài khoản quản trị thành công")
+                .data(userService.updateAdminPassword(userId, request.getNewPassword()))
                 .build();
     }
 

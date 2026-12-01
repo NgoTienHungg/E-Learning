@@ -11,6 +11,13 @@
     </div>
   </section>
 
+  @if (actionError) {
+    <p class="action-error" role="alert">{{ actionError }}</p>
+  }
+  @if (actionSuccess) {
+    <p class="action-success" role="status">{{ actionSuccess }}</p>
+  }
+
   <section class="users-panel" aria-label="Danh sách tài khoản">
     @if (loading) {
       <p class="table-state">Đang tải danh sách...</p>
@@ -31,6 +38,7 @@
               <th>Vai trò</th>
               <th>Trạng thái</th>
               <th>Ngày tham gia</th>
+              <th>Thao tác</th>
             </tr>
           </thead>
           <tbody>
@@ -44,11 +52,50 @@
                 <td>{{ user.username }}</td>
                 <td><span class="role-badge">{{ displayRole(user.role) }}</span></td>
                 <td>
-                  <span class="status-badge" [class.inactive]="user.accountStatus !== 'ACTIVE'">
-                    {{ user.accountStatus || 'Không rõ' }}
+                  <span class="status-badge" [class.inactive]="user.accountStatus === 'LOCKED'">
+                    {{ user.accountStatus || 'ACTIVE' }}
                   </span>
                 </td>
                 <td>{{ user.createdAt ? (user.createdAt | date:'dd/MM/yyyy') : '—' }}</td>
+                <td>
+                  <div class="account-actions">
+                    @if (user.role === 'ADMIN') {
+                      <button
+                        class="account-action password-action"
+                        type="button"
+                        (click)="openAdminPasswordDialog(user)"
+                      >
+                        Đổi mật khẩu
+                      </button>
+                      @if (user.accountStatus === 'LOCKED') {
+                        <button
+                          class="account-action unlock"
+                          type="button"
+                          [disabled]="updatingUserIds.has(user.id)"
+                          (click)="toggleAccountStatus(user)"
+                        >
+                          Mở tài khoản
+                        </button>
+                      }
+                    } @else {
+                      <button
+                        class="account-action"
+                        [class.unlock]="user.accountStatus === 'LOCKED'"
+                        type="button"
+                        [disabled]="updatingUserIds.has(user.id)"
+                        (click)="toggleAccountStatus(user)"
+                      >
+                        @if (updatingUserIds.has(user.id)) {
+                          Đang cập nhật...
+                        } @else if (user.accountStatus === 'LOCKED') {
+                          Mở tài khoản
+                        } @else {
+                          Khóa tài khoản
+                        }
+                      </button>
+                    }
+                  </div>
+                </td>
               </tr>
             }
           </tbody>
@@ -64,4 +111,55 @@
       </footer>
     }
   </section>
+
+  @if (passwordTarget; as admin) {
+    <div class="password-modal-backdrop">
+      <section
+        class="password-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="admin-password-title"
+      >
+        <h2 id="admin-password-title">Đổi mật khẩu ADMIN</h2>
+        <p>Đổi mật khẩu cho tài khoản {{ admin.username }}.</p>
+        <form (ngSubmit)="changeAdminPassword()">
+          <label>
+            Mật khẩu mới
+            <input
+              type="password"
+              name="newAdminPassword"
+              [(ngModel)]="newAdminPassword"
+              minlength="8"
+              maxlength="72"
+              autocomplete="new-password"
+              required
+            >
+          </label>
+          <label>
+            Xác nhận mật khẩu mới
+            <input
+              type="password"
+              name="confirmAdminPassword"
+              [(ngModel)]="confirmAdminPassword"
+              minlength="8"
+              maxlength="72"
+              autocomplete="new-password"
+              required
+            >
+          </label>
+          @if (passwordError) {
+            <p class="action-error" role="alert">{{ passwordError }}</p>
+          }
+          <div class="password-modal-actions">
+            <button type="button" class="modal-cancel" [disabled]="passwordChanging" (click)="closeAdminPasswordDialog()">
+              Hủy
+            </button>
+            <button type="submit" class="modal-submit" [disabled]="passwordChanging">
+              {{ passwordChanging ? 'Đang cập nhật...' : 'Đổi mật khẩu' }}
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  }
 </main>
