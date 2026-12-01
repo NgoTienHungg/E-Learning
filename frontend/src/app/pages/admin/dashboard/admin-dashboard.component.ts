@@ -17,6 +17,7 @@ export class AdminDashboardComponent implements OnInit {
   private readonly userService = inject(UserService);
 
   courses: Course[] = [];
+  totalCourses = 0;
   totalUsers = 0;
   loading = true;
 
@@ -27,9 +28,10 @@ export class AdminDashboardComponent implements OnInit {
   loadAdminData(): void {
     this.loading = true;
 
-    this.courseService.getCourses(0, 10).subscribe({
+    this.courseService.getAdminCourses(0, 10).subscribe({
       next: res => {
         this.courses = res.courses;
+        this.totalCourses = res.totalItems;
         this.loading = false;
       },
       error: () => {

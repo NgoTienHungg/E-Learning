@@ -1,6 +1,6 @@
-import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { Observable, catchError, map, throwError } from 'rxjs';
 import { environment } from '../../environments/environment';
 import {
   Chapter,
@@ -99,6 +99,59 @@ export class CourseService {
         totalItems: res.metadata?.totalItems ?? (res.data ? res.data.length : 0),
         totalPages: res.metadata?.totalPages ?? 1
       }))
+    );
+  }
+
+  // --- Admin Courses (Lấy tất cả khóa học trong hệ thống cho Admin) ---
+  getAdminCourses(
+    page = 0,
+    size = 10,
+    search = '',
+    status = '',
+    level = ''
+  ): Observable<CoursePageResult> {
+    let params = new HttpParams().set('page', page).set('size', size);
+    if (search.trim()) {
+      params = params.set('search', search.trim());
+    }
+    if (status) {
+      params = params.set('status', status);
+    }
+    if (level) {
+      params = params.set('level', level);
+    }
+
+    return this.http.get<ApiResponse<Course[]>>(`${this.apiUrl}/api/v1/courses/admin`, {
+      headers: this.authHeaders(),
+      params
+    }).pipe(
+      map(res => ({
+        courses: res.data || [],
+        currentPage: res.metadata?.currentPage ?? page + 1,
+        pageSize: res.metadata?.pageSize ?? size,
+        totalItems: res.metadata?.totalItems ?? (res.data ? res.data.length : 0),
+        totalPages: res.metadata?.totalPages ?? 1
+      })),
+      catchError((err: HttpErrorResponse) => {
+        if (err.status === 404) {
+          return this.getCourses(page, size, search);
+        }
+        return throwError(() => err);
+      })
+    );
+  }
+
+  getAdminCourseById(id: string): Observable<Course> {
+    return this.http.get<ApiResponse<Course>>(`${this.apiUrl}/api/v1/courses/admin/${id}`, {
+      headers: this.authHeaders()
+    }).pipe(
+      map(res => res.data),
+      catchError((err: HttpErrorResponse) => {
+        if (err.status === 404 || err.status === 403) {
+          return this.getCourseById(id);
+        }
+        return throwError(() => err);
+      })
     );
   }
 

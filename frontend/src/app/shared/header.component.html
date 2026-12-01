@@ -4,6 +4,7 @@
     @if (auth.getRole() === 'ADMIN') {
       <a routerLink="/admin/dashboard" routerLinkActive="active">Tổng quan</a>
       <a class="admin-users-link" routerLink="/admin/users" routerLinkActive="active">Người dùng</a>
+      <a routerLink="/admin/courses" routerLinkActive="active">Khóa học</a>
       <a routerLink="/admin/purchases" routerLinkActive="active">Đơn hàng</a>
       <a routerLink="/admin/reports" routerLinkActive="active">Báo cáo và thống kê</a>
     } @else if (auth.getRole() === 'TEACHER') {

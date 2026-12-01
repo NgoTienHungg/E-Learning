@@ -1,0 +1,115 @@
+<main class="courses-page">
+  <section class="courses-heading">
+    <div>
+      <p class="eyebrow">QUẢN TRỊ HỆ THỐNG</p>
+      <h1>Danh sách khóa học</h1>
+      <p class="muted">Xem thông tin khóa học, trình độ, học phí và trạng thái xuất bản trong hệ thống.</p>
+    </div>
+    <div class="course-count">
+      <strong>{{ totalItems }}</strong>
+      <span>Khóa học</span>
+    </div>
+  </section>
+
+  <form class="filter-bar" (ngSubmit)="applyFilters()">
+    <input
+      type="search"
+      name="search"
+      [(ngModel)]="search"
+      placeholder="Tìm theo tên hoặc mô tả khóa học..."
+      aria-label="Tìm kiếm khóa học">
+
+    <select name="level" [(ngModel)]="level" aria-label="Lọc theo trình độ" (change)="applyFilters()">
+      <option value="">Tất cả trình độ</option>
+      <option value="BEGINNER">Cơ bản</option>
+      <option value="INTERMEDIATE">Trung cấp</option>
+      <option value="ADVANCED">Nâng cao</option>
+    </select>
+
+    <select name="status" [(ngModel)]="status" aria-label="Lọc theo trạng thái" (change)="applyFilters()">
+      <option value="">Tất cả trạng thái</option>
+      <option value="PUBLISHED">Đã xuất bản</option>
+      <option value="DRAFT">Bản nháp</option>
+      <option value="ARCHIVED">Lưu trữ</option>
+    </select>
+
+    <button class="search-button" type="submit" [disabled]="loading">Tìm kiếm</button>
+  </form>
+
+  <section class="courses-panel" aria-label="Danh sách khóa học">
+    @if (loading) {
+      <p class="table-state">Đang tải danh sách...</p>
+    } @else if (error) {
+      <div class="table-state error-state">
+        <p>{{ error }}</p>
+        <button class="retry-button" type="button" (click)="loadCourses()">Thử lại</button>
+      </div>
+    } @else if (!courses.length) {
+      <p class="table-state">Chưa có khóa học phù hợp.</p>
+    } @else {
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Khóa học</th>
+              <th>Trình độ</th>
+              <th>Học phí</th>
+              <th>Trạng thái</th>
+              <th>Ngày tạo</th>
+              <th class="actions-col">Chi tiết</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (course of courses; track course.id) {
+              <tr>
+                <td>
+                  <div class="course-cell">
+                    @if (course.thumbnailUrl) {
+                      <img class="course-thumb" [src]="course.thumbnailUrl" [alt]="course.title">
+                    } @else {
+                      <span class="course-thumb thumb-fallback">{{ course.title.slice(0, 2).toUpperCase() }}</span>
+                    }
+                    <div class="course-info">
+                      <span class="course-title" [title]="course.title">{{ course.title }}</span>
+                      @if (course.tags && course.tags.length > 0) {
+                        <small class="course-tags">{{ course.tags.slice(0, 3).join(' · ') }}</small>
+                      }
+                    </div>
+                  </div>
+                </td>
+                <td><span class="level-badge">{{ levelLabel(course.level) }}</span></td>
+                <td>
+                  @if (course.isFree) {
+                    <span class="price-free">Miễn phí</span>
+                  } @else {
+                    <span class="price-paid">{{ course.price | number:'1.0-0' }} ₫</span>
+                  }
+                </td>
+                <td>
+                  <span
+                    class="status-badge"
+                    [class.draft]="course.publishStatus === 'DRAFT'"
+                    [class.archived]="course.publishStatus === 'ARCHIVED'">
+                    {{ statusLabel(course.publishStatus) }}
+                  </span>
+                </td>
+                <td>{{ course.createdAt ? (course.createdAt | date:'dd/MM/yyyy') : '—' }}</td>
+                <td class="actions-col">
+                  <a [routerLink]="['/courses', course.id]" class="detail-link">Xem chi tiết →</a>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <footer class="pagination">
+        <span>Trang {{ page + 1 }} / {{ totalPages || 1 }}</span>
+        <div>
+          <button type="button" [disabled]="page === 0 || loading" (click)="changePage(page - 1)">Trước</button>
+          <button type="button" [disabled]="page + 1 >= totalPages || loading" (click)="changePage(page + 1)">Sau</button>
+        </div>
+      </footer>
+    }
+  </section>
+</main>

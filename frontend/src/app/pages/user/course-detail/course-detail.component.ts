@@ -55,7 +55,11 @@ export class CourseDetailComponent implements OnInit {
     this.error = '';
 
     // Fetch Course details
-    this.courseService.getCourseById(this.courseId).subscribe({
+    const courseRequest$ = this.auth.getRole() === 'ADMIN'
+      ? this.courseService.getAdminCourseById(this.courseId)
+      : this.courseService.getCourseById(this.courseId);
+
+    courseRequest$.subscribe({
       next: course => {
         this.course = course;
         this.loading = false;

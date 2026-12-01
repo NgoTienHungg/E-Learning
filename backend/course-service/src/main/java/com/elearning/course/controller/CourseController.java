@@ -15,6 +15,7 @@ import elearning.common.dto.ApiResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -53,6 +54,20 @@ public class CourseController {
                 .data(courseService.getCourseById(id, currentUserId))
                 .message("Get course successfully")
                 .build();
+    }
+
+    @GetMapping("/admin")
+    @PreAuthorize("hasAuthority('ROLE_ADMIN')")
+    public ApiResponse<List<CourseResponse>> getAdminCourses(
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String querySearch,
+            @RequestParam(required = false) PublishStatus status,
+            @RequestParam(required = false) CourseLevel level,
+            @RequestParam(required = false) Boolean isFree,
+            @PageableDefault(size = 10, sort = "updatedAt", direction = Sort.Direction.DESC) Pageable pageable) {
+
+        String keyword = (querySearch != null && !querySearch.isBlank()) ? querySearch : search;
+        return courseService.getAdminCourses(pageable, keyword, status, level, isFree);
     }
 
     @GetMapping("/admin/{id}")
