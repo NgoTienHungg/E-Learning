@@ -55,7 +55,11 @@ export class CourseDetailComponent implements OnInit {
     this.error = '';
 
     // Fetch Course details
-    this.courseService.getCourseById(this.courseId).subscribe({
+    const courseRequest$ = this.auth.getRole() === 'ADMIN'
+      ? this.courseService.getAdminCourseById(this.courseId)
+      : this.courseService.getCourseById(this.courseId);
+
+    courseRequest$.subscribe({
       next: course => {
         this.course = course;
         this.loading = false;
@@ -93,7 +97,7 @@ export class CourseDetailComponent implements OnInit {
   }
 
   checkEnrollmentStatus(): void {
-    if (!this.auth.isAuthenticated()) return;
+    if (!this.auth.isAuthenticated() || !this.canEnroll()) return;
     this.courseService.getCourseProgress(this.courseId).subscribe({
       next: progress => {
         if (progress && progress.enrollmentId) {
@@ -108,6 +112,15 @@ export class CourseDetailComponent implements OnInit {
 
   toggleChapter(chapterId: string): void {
     this.expandedChapters[chapterId] = !this.expandedChapters[chapterId];
+  }
+
+  canEnroll(): boolean {
+    const role = this.auth.getRole();
+    return !role || role === 'USER' || role === 'STUDENT';
+  }
+
+  isAdmin(): boolean {
+    return this.auth.getRole() === 'ADMIN';
   }
 
   handleEnroll(): void {

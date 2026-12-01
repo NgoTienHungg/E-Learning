@@ -171,6 +171,7 @@ public class HlsTranscodeService {
             String finalMasterPath = hlsMinioPrefix + "/" + masterPlaylistName;
             mediaFile.setHlsMasterPath(finalMasterPath);
             mediaFile.setStatus(FileStatus.READY);
+            mediaFile.setErrorMessage(null);
             mediaFileRepository.save(mediaFile);
 
             log.info("HLS Transcode completed successfully! Master playlist: {}", finalMasterPath);
@@ -186,17 +187,7 @@ public class HlsTranscodeService {
 
         } catch (Exception e) {
             log.error("Error during HLS transcoding for media ID {}: {}", mediaFileId, e.getMessage(), e);
-            mediaFile.setStatus(FileStatus.FAILED);
-            mediaFile.setErrorMessage(e.getMessage());
-            mediaFileRepository.save(mediaFile);
-
-            videoProcessedProducer.sendProcessedEvent(VideoProcessedEvent.builder()
-                    .mediaId(mediaFileId)
-                    .lessonId(lessonId)
-                    .status("FAILED")
-                    .errorMessage(e.getMessage())
-                    .userId(userId)
-                    .build());
+            throw new RuntimeException("Transcode failed for media " + mediaFileId + ": " + e.getMessage(), e);
         } finally {
             // 7. Luôn dọn sạch thư mục tạm trên ổ đĩa
             if (tempDir != null) {

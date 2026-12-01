@@ -59,50 +59,27 @@ public class CourseService extends GetListPageableService<Course, CourseResponse
             CourseLevel level, Boolean isFree) {
         Specification<Course> spec = (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
-
-            // 1. BẮT BUỘC: Khóa học phải ở trạng thái PUBLISHED
             predicates.add(cb.equal(root.get("publishStatus"), PublishStatus.PUBLISHED));
-
-            // 2. Tìm kiếm theo từ khóa (title hoặc description)
-            if (querySearch != null && !querySearch.trim().isEmpty()) {
-                String pattern = "%" + querySearch.trim().toLowerCase() + "%";
-                Predicate titleLike = cb.like(cb.lower(root.get("title")), pattern);
-                Predicate descLike = cb.like(cb.lower(root.get("description")), pattern);
-                predicates.add(cb.or(titleLike, descLike));
-            }
-
-            // 3. Filter theo cấp độ nếu có
-            if (level != null) {
-                predicates.add(cb.equal(root.get("level"), level));
-            }
-
-            // 4. Filter theo hình thức (miễn phí / trả phí) nếu có
-            if (isFree != null) {
-                predicates.add(cb.equal(root.get("isFree"), isFree));
-            }
-
+            addCourseFilterPredicates(predicates, root, cb, querySearch, null, level, isFree);
             return cb.and(predicates.toArray(new Predicate[0]));
         };
 
-        Page<Course> page = courseRepository.findAll(spec, pageable);
+        return buildPagedCourseResponse(spec, pageable, "Get published courses successfully");
+    }
 
-        MetaData metaData = MetaData.builder()
-                .currentPage(page.getNumber() + 1)
-                .pageSize((long) page.getSize())
-                .totalItems(page.getTotalElements())
-                .totalPages(page.getTotalPages())
-                .build();
+    /**
+     * Lấy danh sách toàn bộ khóa học trong hệ thống cho Admin (bao gồm DRAFT,
+     * PUBLISHED, ARCHIVED)
+     */
+    public ApiResponse<List<CourseResponse>> getAdminCourses(Pageable pageable, String querySearch,
+            PublishStatus status, CourseLevel level, Boolean isFree) {
+        Specification<Course> spec = (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+            addCourseFilterPredicates(predicates, root, cb, querySearch, status, level, isFree);
+            return cb.and(predicates.toArray(new Predicate[0]));
+        };
 
-        List<CourseResponse> responses = page.getContent().stream()
-                .map(courseMapper::toResponse)
-                .toList();
-
-        return ApiResponse.<List<CourseResponse>>builder()
-                .code(200)
-                .message("Get published courses successfully")
-                .data(responses)
-                .metaData(metaData)
-                .build();
+        return buildPagedCourseResponse(spec, pageable, "Get admin courses successfully");
     }
 
     /**
@@ -113,26 +90,41 @@ public class CourseService extends GetListPageableService<Course, CourseResponse
             PublishStatus status) {
         Specification<Course> spec = (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
-
-            // 1. BẮT BUỘC: Chỉ lấy khóa học của giáo viên này
             predicates.add(cb.equal(root.get("teacherId"), teacherId));
-
-            // 2. Lọc theo trạng thái nếu có
-            if (status != null) {
-                predicates.add(cb.equal(root.get("publishStatus"), status));
-            }
-
-            // 3. Tìm kiếm theo từ khóa
-            if (querySearch != null && !querySearch.trim().isEmpty()) {
-                String pattern = "%" + querySearch.trim().toLowerCase() + "%";
-                Predicate titleLike = cb.like(cb.lower(root.get("title")), pattern);
-                Predicate descLike = cb.like(cb.lower(root.get("description")), pattern);
-                predicates.add(cb.or(titleLike, descLike));
-            }
-
+            addCourseFilterPredicates(predicates, root, cb, querySearch, status, null, null);
             return cb.and(predicates.toArray(new Predicate[0]));
         };
 
+        return buildPagedCourseResponse(spec, pageable, "Get teacher courses successfully");
+    }
+
+    private void addCourseFilterPredicates(
+            List<Predicate> predicates,
+            jakarta.persistence.criteria.Root<Course> root,
+            jakarta.persistence.criteria.CriteriaBuilder cb,
+            String querySearch,
+            PublishStatus status,
+            CourseLevel level,
+            Boolean isFree) {
+        if (status != null) {
+            predicates.add(cb.equal(root.get("publishStatus"), status));
+        }
+        if (querySearch != null && !querySearch.trim().isEmpty()) {
+            String pattern = "%" + querySearch.trim().toLowerCase() + "%";
+            Predicate titleLike = cb.like(cb.lower(root.get("title")), pattern);
+            Predicate descLike = cb.like(cb.lower(root.get("description")), pattern);
+            predicates.add(cb.or(titleLike, descLike));
+        }
+        if (level != null) {
+            predicates.add(cb.equal(root.get("level"), level));
+        }
+        if (isFree != null) {
+            predicates.add(cb.equal(root.get("isFree"), isFree));
+        }
+    }
+
+    private ApiResponse<List<CourseResponse>> buildPagedCourseResponse(
+            Specification<Course> spec, Pageable pageable, String message) {
         Page<Course> page = courseRepository.findAll(spec, pageable);
 
         MetaData metaData = MetaData.builder()
@@ -148,7 +140,7 @@ public class CourseService extends GetListPageableService<Course, CourseResponse
 
         return ApiResponse.<List<CourseResponse>>builder()
                 .code(200)
-                .message("Get teacher courses successfully")
+                .message(message)
                 .data(responses)
                 .metaData(metaData)
                 .build();

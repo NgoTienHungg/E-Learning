@@ -19,6 +19,7 @@ export class AppComponent {
       this.showHeader = !(
         url === '/login' ||
         url === '/admin/login' ||
+        url === '/login/admin' ||
         url === '/select-role' ||
         url.startsWith('/learn')
       );

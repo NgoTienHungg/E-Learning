@@ -58,6 +58,12 @@ minio:
 media:
   video-transcode-command-topic: ${VIDEO_TRANSCODE_COMMAND_TOPIC:video-transcode-command-topic}
   video-processed-event-topic: ${VIDEO_PROCESSED_EVENT_TOPIC:video-processed-event-topic}
+  transcode:
+    retry-attempts: 3
+    retry-interval-ms: 10000
+    stuck-timeout-minutes: 15
   cleanup:
     cron: "0 0 * * * ?"
     pending-ttl-hours: 24
+  recovery:
+    cron: "0 */15 * * * ?"

@@ -34,6 +34,12 @@ export const routes: Routes = [
   { path: 'admin/dashboard', component: AdminDashboardComponent, canActivate: [roleGuard(['ADMIN'])] },
   { path: 'admin/users', component: AdminUsersComponent, canActivate: [roleGuard(['ADMIN'])] },
   {
+    path: 'admin/courses',
+    loadComponent: () => import('./pages/admin/courses/admin-courses.component')
+      .then(module => module.AdminCoursesComponent),
+    canActivate: [roleGuard(['ADMIN'])]
+  },
+  {
     path: 'admin/purchases',
     loadComponent: () => import('./pages/admin/purchase-history/admin-purchase-history.component')
       .then(module => module.AdminPurchaseHistoryComponent),

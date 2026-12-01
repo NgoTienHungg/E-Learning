@@ -66,6 +66,13 @@ export class HeaderComponent implements OnInit {
     return 'U';
   }
 
+  get homeRoute(): string {
+    const role = this.auth.getRole();
+    if (role === 'ADMIN') return '/admin/dashboard';
+    if (role === 'TEACHER') return '/teacher/dashboard';
+    return '/courses';
+  }
+
   @HostListener('document:click', ['$event'])
   closeMenu(event: MouseEvent): void {
     if (!(event.target as HTMLElement).closest('.account-menu')) this.menuOpen = false;

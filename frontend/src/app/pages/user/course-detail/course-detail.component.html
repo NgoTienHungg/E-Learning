@@ -1,7 +1,11 @@
 <main class="detail-page">
   <!-- Breadcrumb -->
   <nav class="breadcrumb-bar" aria-label="Đường dẫn điều hướng">
-    <a routerLink="/courses" class="breadcrumb-link">Khám phá khóa học</a>
+    @if (isAdmin()) {
+      <a routerLink="/admin/courses" class="breadcrumb-link">Danh sách khóa học</a>
+    } @else {
+      <a routerLink="/courses" class="breadcrumb-link">Khám phá khóa học</a>
+    }
     <span class="breadcrumb-sep">/</span>
     <span class="breadcrumb-current">{{ course?.title || 'Chi tiết khóa học' }}</span>
   </nav>
@@ -28,7 +32,7 @@
       <div class="state-icon">⚠</div>
       <h2 class="state-title">Không thể tải thông tin khóa học</h2>
       <p class="state-desc">{{ error }}</p>
-      <a routerLink="/courses" class="btn-primary">Quay lại danh sách khóa học</a>
+      <a [routerLink]="isAdmin() ? '/admin/courses' : '/courses'" class="btn-primary">Quay lại danh sách khóa học</a>
     </div>
   }
 
@@ -216,23 +220,25 @@
               }
             </div>
 
-            <!-- Action CTA Button -->
-            <button
-              type="button"
-              class="btn-enroll-action"
-              [disabled]="enrolling"
-              (click)="handleEnroll()"
-            >
-              @if (enrolling) {
-                Đang xử lý...
-              } @else if (isEnrolled) {
-                Vào phòng học ngay →
-              } @else if (course.isFree) {
-                Ghi danh học miễn phí →
-              } @else {
-                Thanh toán & Bắt đầu học →
-              }
-            </button>
+            <!-- Action CTA Button (chỉ hiển thị cho học viên) -->
+            @if (canEnroll()) {
+              <button
+                type="button"
+                class="btn-enroll-action"
+                [disabled]="enrolling"
+                (click)="handleEnroll()"
+              >
+                @if (enrolling) {
+                  Đang xử lý...
+                } @else if (isEnrolled) {
+                  Vào phòng học ngay →
+                } @else if (course.isFree) {
+                  Ghi danh học miễn phí →
+                } @else {
+                  Thanh toán & Bắt đầu học →
+                }
+              </button>
+            }
 
             <!-- Value Proposition Checklist -->
             <ul class="value-props">
