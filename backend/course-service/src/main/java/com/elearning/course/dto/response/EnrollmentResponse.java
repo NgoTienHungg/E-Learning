@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
 public class EnrollmentResponse {
     private String id;
     private String studentId;
+    private String studentName;
     private String courseId;
     private String courseTitle;
     private String courseThumbnailUrl;

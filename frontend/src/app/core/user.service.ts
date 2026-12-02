@@ -22,6 +22,8 @@ export interface UserPage {
   totalPages: number;
 }
 
+export type AccountStatus = 'ACTIVE' | 'LOCKED';
+
 interface ApiResponse<T> {
   data: T;
   metadata?: {
@@ -69,6 +71,22 @@ export class UserService {
       totalItems: response.metadata?.totalItems ?? response.data.length,
       totalPages: response.metadata?.totalPages ?? 1
     })));
+  }
+
+  updateAccountStatus(userId: string, accountStatus: AccountStatus): Observable<UserProfile> {
+    return this.http.patch<ApiResponse<UserProfile>>(
+      `${this.apiUrl}/users/admin/${userId}/status`,
+      { accountStatus },
+      { headers: this.authorizationHeaders() }
+    ).pipe(map(response => response.data));
+  }
+
+  updateAdminPassword(userId: string, newPassword: string): Observable<UserProfile> {
+    return this.http.patch<ApiResponse<UserProfile>>(
+      `${this.apiUrl}/users/admin/${userId}/password`,
+      { newPassword },
+      { headers: this.authorizationHeaders() }
+    ).pipe(map(response => response.data));
   }
 
   private authorizationHeaders(): HttpHeaders {

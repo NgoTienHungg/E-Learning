@@ -46,6 +46,7 @@ public class PaymentController {
             @AuthenticationPrincipal Jwt jwt,
             @Valid @RequestBody CreateOrderRequest request,
             HttpServletRequest httpRequest) {
+            requirePurchaser(jwt);
             String studentId = userId(jwt);
             return ApiResponse.<CreateOrderResponse>builder()
                     .code(HttpStatus.OK.value())
@@ -137,7 +138,14 @@ public class PaymentController {
     @GetMapping("/vnpay/return")
     public ResponseEntity<Void> vnpayReturn(@RequestParam Map<String, String> params) {
         log.info("Received VNPay return callback for order {}", params.get("vnp_TxnRef"));
-        PaymentOrderService.CallbackResult result = handleCallback(params);
+        PaymentOrderService.CallbackResult result;
+        if (!vnpayGatewayService.hasValidSignature(params)) {
+            log.warn("Rejected VNPay return callback with invalid signature for order {}",
+                    params.get("vnp_TxnRef"));
+            result = PaymentOrderService.CallbackResult.INVALID_SIGNATURE;
+        } else {
+            result = paymentOrderService.processVnpayCallback(params);
+        }
         String orderId = params.getOrDefault("vnp_TxnRef", "");
         log.info("Processed VNPay return callback for order {} with result {}", orderId, result);
         URI redirect = UriComponentsBuilder.fromUriString(frontendResultUrl)
@@ -152,7 +160,7 @@ public class PaymentController {
     @GetMapping("/vnpay/ipn")
     public Map<String, String> vnpayIpn(@RequestParam Map<String, String> params) {
         log.info("Received VNPay IPN callback for order {}", params.get("vnp_TxnRef"));
-        if (!vnpayGatewayService.hasValidSignature(params)) {
+        if (!vnpayGatewayService.hasValidSignature((params))) {
             log.warn("Rejected VNPay IPN callback with invalid signature for order {}", params.get("vnp_TxnRef"));
             return ipnResponse("97", "Invalid signature");
         }
@@ -167,15 +175,6 @@ public class PaymentController {
             case INVALID_SIGNATURE -> ipnResponse("97", "Invalid signature");
             case PAYMENT_FAILED -> ipnResponse("00", "Confirm Success");
         };
-    }
-
-    private PaymentOrderService.CallbackResult handleCallback(Map<String, String> params) {
-        if (!vnpayGatewayService.hasValidSignature(params)) {
-            log.warn("Rejected VNPay return callback with invalid signature for order {}",
-                    params.get("vnp_TxnRef"));
-            return PaymentOrderService.CallbackResult.INVALID_SIGNATURE;
-        }
-        return paymentOrderService.processVnpayCallback(params);
     }
 
     private Map<String, String> ipnResponse(String code, String message) {
@@ -196,6 +195,12 @@ public class PaymentController {
     private void requireRole(Jwt jwt, String role) {
         if (jwt == null || !("ROLE_" + role).equals(jwt.getClaimAsString("scope"))) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "This operation is not allowed");
+        }
+    }
+
+    private void requirePurchaser(Jwt jwt) {
+        if (jwt == null || !List.of("ROLE_USER", "ROLE_STUDENT").contains(jwt.getClaimAsString("scope"))) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only learners can purchase courses");
         }
     }
 }

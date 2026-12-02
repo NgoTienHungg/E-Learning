@@ -44,6 +44,7 @@ public class SecurityConfig {
                 request.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(HttpMethod.POST, PUBLIC_ENDPOINTS).permitAll()
                         .requestMatchers("/oauth2/**", "/login/oauth2/**").permitAll()
+                        .requestMatchers("/users/internal/**").permitAll()
                         .requestMatchers("/users/admin/**").hasAuthority("ROLE_ADMIN")
                         .requestMatchers("/users/me/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_TEACHER", "ROLE_USER")
                         .requestMatchers("/users/**").denyAll()

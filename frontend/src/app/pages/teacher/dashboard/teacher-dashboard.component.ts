@@ -11,6 +11,7 @@ import {
   CreateChapterRequest,
   CreateCourseRequest,
   CreateLessonRequest,
+  Enrollment,
   LessonType,
   QuizQuestion,
   QuizQuestionRequest,
@@ -66,6 +67,17 @@ export class TeacherDashboardComponent implements OnInit, OnDestroy {
   selectedCourse: Course | null = null;
   chapters: Chapter[] = [];
   loadingCurriculum = false;
+
+  enrollmentModalOpen = false;
+  selectedEnrollmentCourse: Course | null = null;
+  courseEnrollments: Enrollment[] = [];
+  enrollmentPage = 0;
+  enrollmentTotalPages = 0;
+  enrollmentTotalItems = 0;
+  loadingEnrollments = false;
+  enrollmentError = '';
+  enrollmentSearchTerm = '';
+  private enrollmentRequestId = 0;
 
   // New chapter form
   newChapterTitle = '';
@@ -338,6 +350,81 @@ export class TeacherDashboardComponent implements OnInit, OnDestroy {
     this.resetQuizQuestionForm();
     this.showNewQuizQuestionForm = false;
     this.resetLessonForm();
+  }
+
+  openCourseEnrollments(course: Course): void {
+    this.selectedEnrollmentCourse = course;
+    this.enrollmentModalOpen = true;
+    this.enrollmentPage = 0;
+    this.enrollmentTotalPages = 0;
+    this.enrollmentTotalItems = 0;
+    this.enrollmentSearchTerm = '';
+    this.enrollmentError = '';
+    this.loadCourseEnrollments(0);
+  }
+
+  closeCourseEnrollments(): void {
+    this.enrollmentRequestId++;
+    this.enrollmentModalOpen = false;
+    this.selectedEnrollmentCourse = null;
+    this.courseEnrollments = [];
+    this.enrollmentSearchTerm = '';
+    this.loadingEnrollments = false;
+    this.enrollmentError = '';
+  }
+
+  changeEnrollmentPage(page: number): void {
+    if (page < 0 || page >= this.enrollmentTotalPages
+        || (page === this.enrollmentPage && !this.enrollmentError)
+        || this.loadingEnrollments) {
+      return;
+    }
+    this.loadCourseEnrollments(page);
+  }
+
+  retryCourseEnrollments(): void {
+    this.loadCourseEnrollments(this.enrollmentPage);
+  }
+
+  get filteredCourseEnrollments(): Enrollment[] {
+    const query = this.enrollmentSearchTerm.trim().toLocaleLowerCase();
+    return query
+      ? this.courseEnrollments.filter(enrollment => enrollment.studentName?.toLocaleLowerCase().includes(query))
+      : this.courseEnrollments;
+  }
+
+  enrollmentStatusLabel(status: Enrollment['enrollmentStatus']): string {
+    switch (status) {
+      case 'ACTIVE': return 'Đang học';
+      case 'COMPLETED': return 'Hoàn thành';
+      case 'CANCELLED': return 'Đã hủy';
+      default: return status;
+    }
+  }
+
+  private loadCourseEnrollments(page: number): void {
+    const course = this.selectedEnrollmentCourse;
+    if (!course) return;
+
+    const requestId = ++this.enrollmentRequestId;
+    this.loadingEnrollments = true;
+    this.enrollmentError = '';
+    this.courseEnrollments = [];
+    this.courseService.getCourseEnrollments(course.id, page).subscribe({
+      next: result => {
+        if (requestId !== this.enrollmentRequestId) return;
+        this.courseEnrollments = result.enrollments;
+        this.enrollmentPage = page;
+        this.enrollmentTotalPages = result.totalPages;
+        this.enrollmentTotalItems = result.totalItems;
+        this.loadingEnrollments = false;
+      },
+      error: () => {
+        if (requestId !== this.enrollmentRequestId) return;
+        this.enrollmentError = 'Không thể tải danh sách học viên của khóa học. Vui lòng thử lại.';
+        this.loadingEnrollments = false;
+      }
+    });
   }
 
   addChapter(): void {

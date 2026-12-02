@@ -164,7 +164,7 @@ export class LearningRoomComponent implements OnInit, OnDestroy {
     this.quizHistory = [];
     this.quizQuestionListOpen = false;
     this.resetVideoPlayer();
-    if (lesson.type === 'QUIZ') {
+    if (lesson.type === 'QUIZ' && this.progress?.enrollmentId) {
       this.loadStudentQuiz(lesson.lessonId);
     }
   }
@@ -465,13 +465,16 @@ export class LearningRoomComponent implements OnInit, OnDestroy {
   }
 
   onVideoEnded(): void {
-    if (this.activeLesson && (this.activeLesson as LearningProgress).completionStatus !== 'COMPLETED') {
+    if (this.progress?.enrollmentId
+      && this.activeLesson
+      && (this.activeLesson as LearningProgress).completionStatus !== 'COMPLETED') {
       this.markComplete();
     }
   }
 
   markComplete(): void {
-    if (!this.activeLessonId || this.completingLesson || this.activeLesson?.type === 'QUIZ') return;
+    if (!this.progress?.enrollmentId || !this.activeLessonId
+      || this.completingLesson || this.activeLesson?.type === 'QUIZ') return;
     this.completingLesson = true;
 
     this.courseService.completeLesson(this.activeLessonId).subscribe({
@@ -539,6 +542,10 @@ export class LearningRoomComponent implements OnInit, OnDestroy {
       return (this.activeLesson as LearningProgress).completionStatus === 'COMPLETED';
     }
     return false;
+  }
+
+  get isOwnerPreview(): boolean {
+    return !!this.progress && !this.progress.enrollmentId;
   }
 }
 

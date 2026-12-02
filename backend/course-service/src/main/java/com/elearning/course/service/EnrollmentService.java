@@ -1,9 +1,11 @@
 package com.elearning.course.service;
 
+import com.elearning.course.client.StudentProfileClient;
 import com.elearning.course.dto.response.ChapterProgressResponse;
 import com.elearning.course.dto.response.CourseProgressResponse;
 import com.elearning.course.dto.response.EnrollmentResponse;
 import com.elearning.course.dto.response.LearningProgressResponse;
+import com.elearning.course.dto.response.StudentNameResponse;
 import com.elearning.course.entity.*;
 import com.elearning.course.enums.CompletionStatus;
 import com.elearning.course.enums.EnrollmentStatus;
@@ -13,6 +15,7 @@ import com.elearning.course.exception.ErrorCode;
 import com.elearning.course.mapper.EnrollmentMapper;
 import com.elearning.course.repository.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -35,6 +38,10 @@ public class EnrollmentService {
     private final CourseRepository courseRepository;
     private final LessonRepository lessonRepository;
     private final EnrollmentMapper enrollmentMapper;
+    private final StudentProfileClient studentProfileClient;
+
+    @Value("${internal.service-api-key:}")
+    private String internalServiceApiKey;
 
     @Transactional(rollbackFor = Exception.class)
     public EnrollmentResponse enrollCourse(String courseId, String studentId) {
@@ -106,17 +113,63 @@ public class EnrollmentService {
     }
 
     @Transactional(readOnly = true)
+    public Page<EnrollmentResponse> getCourseEnrollments(
+            String courseId, String teacherId, Pageable pageable) {
+        Course course = courseRepository.findById(courseId)
+                .orElseThrow(() -> new AppException(ErrorCode.COURSE_NOT_FOUND));
+        if (teacherId == null || !teacherId.equals(course.getTeacherId())) {
+            throw new AppException(ErrorCode.UNAUTHORIZED_ACTION);
+        }
+
+        Page<EnrollmentResponse> enrollments = enrollmentRepository.findByCourse_IdAndEnrollmentStatusNot(
+                        courseId, EnrollmentStatus.CANCELLED, pageable)
+                .map(enrollmentMapper::toResponse);
+        if (enrollments.isEmpty()) {
+            return enrollments;
+        }
+
+        List<String> studentIds = enrollments.getContent().stream()
+                .map(EnrollmentResponse::getStudentId)
+                .distinct()
+                .toList();
+        var profiles = studentProfileClient.getStudentNames(internalServiceApiKey, studentIds).getData();
+        if (profiles == null) {
+            throw new IllegalStateException("Auth service returned no student profiles");
+        }
+        Map<String, String> studentNames = profiles.stream()
+                .collect(Collectors.toMap(
+                        StudentNameResponse::getId,
+                        StudentNameResponse::getFullName,
+                        (first, ignored) -> first));
+        return enrollments.map(enrollment -> {
+            enrollment.setStudentName(studentNames.getOrDefault(
+                    enrollment.getStudentId(), "Hồ sơ học viên không khả dụng"));
+            return enrollment;
+        });
+    }
+
+    @Transactional(readOnly = true)
     public CourseProgressResponse getCourseProgress(String courseId, String studentId) {
         Enrollment enrollment = enrollmentRepository.findByStudentIdAndCourseId(studentId, courseId)
-                .orElseThrow(() -> new AppException(ErrorCode.NOT_ENROLLED));
+                .orElse(null);
+        Course course = enrollment != null
+                ? enrollment.getCourse()
+                : courseRepository.findById(courseId)
+                        .orElseThrow(() -> new AppException(ErrorCode.COURSE_NOT_FOUND));
+        boolean ownerPreview = enrollment == null && studentId.equals(course.getTeacherId());
+        if (enrollment == null && !ownerPreview) {
+            throw new AppException(ErrorCode.NOT_ENROLLED);
+        }
 
-        Course course = enrollment.getCourse();
-
-        List<ChapterProgress> chapterProgressList = chapterProgressRepository.findByEnrollmentId(enrollment.getId());
+        List<ChapterProgress> chapterProgressList = enrollment != null
+                ? chapterProgressRepository.findByEnrollmentId(enrollment.getId())
+                : List.of();
         Map<String, ChapterProgress> chapterProgressMap = chapterProgressList.stream()
                 .collect(Collectors.toMap(cp -> cp.getChapter().getId(), Function.identity(), (a, b) -> a));
 
-        List<LearningProgress> learningProgressList = learningProgressRepository.findByEnrollmentId(enrollment.getId());
+        List<LearningProgress> learningProgressList = enrollment != null
+                ? learningProgressRepository.findByEnrollmentId(enrollment.getId())
+                : List.of();
         Map<String, LearningProgress> learningProgressMap = learningProgressList.stream()
                 .collect(Collectors.toMap(lp -> lp.getLesson().getId(), Function.identity(), (a, b) -> a));
 
@@ -162,15 +215,16 @@ public class EnrollmentService {
         }
 
         return CourseProgressResponse.builder()
-                .enrollmentId(enrollment.getId())
+                .enrollmentId(enrollment != null ? enrollment.getId() : null)
                 .studentId(studentId)
                 .courseId(course.getId())
                 .courseTitle(course.getTitle())
                 .allowSeeking(course.getAllowSeeking())
-                .progressPercentage(enrollment.getProgressPercentage())
-                .enrollmentStatus(enrollment.getEnrollmentStatus())
-                .enrolledAt(enrollment.getEnrolledAt())
-                .updatedAt(enrollment.getUpdatedAt())
+                .progressPercentage(enrollment != null ? enrollment.getProgressPercentage()
+                        : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP))
+                .enrollmentStatus(enrollment != null ? enrollment.getEnrollmentStatus() : EnrollmentStatus.ACTIVE)
+                .enrolledAt(enrollment != null ? enrollment.getEnrolledAt() : null)
+                .updatedAt(enrollment != null ? enrollment.getUpdatedAt() : null)
                 .chapters(chapterResponses)
                 .build();
     }

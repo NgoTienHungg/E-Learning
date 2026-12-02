@@ -64,6 +64,7 @@ export interface CourseReview {
 export interface Enrollment {
   id: string;
   studentId: string;
+  studentName?: string;
   courseId: string;
   courseTitle: string;
   courseThumbnailUrl?: string;

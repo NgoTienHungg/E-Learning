@@ -211,7 +211,10 @@
 
           <div class="card-body">
             <div class="price-banner">
-              @if (course.isFree) {
+              @if (isCourseOwner) {
+                <span class="price-val free">Khóa học của bạn</span>
+                <span class="price-sub">Bạn có thể xem nội dung khóa học mà không cần thanh toán</span>
+              } @else if (course.isFree) {
                 <span class="price-val free">Miễn phí</span>
                 <span class="price-sub">Truy cập học ngay không tính phí</span>
               } @else {
@@ -220,23 +223,29 @@
               }
             </div>
 
-            <!-- Action CTA Button (chỉ hiển thị cho học viên) -->
-            @if (canEnroll()) {
+            <!-- Action CTA Button for students and the course owner -->
+            @if (isTeacherViewingAnotherCourse) {
+              <p class="course-purchase-unavailable" role="status">
+                Bạn không thể mua khóa học của giáo viên khác.
+              </p>
+            } @else if (canEnroll() || isCourseOwner) {
               <button
                 type="button"
                 class="btn-enroll-action"
                 [disabled]="enrolling"
                 (click)="handleEnroll()"
               >
-                @if (enrolling) {
-                  Đang xử lý...
-                } @else if (isEnrolled) {
-                  Vào phòng học ngay →
-                } @else if (course.isFree) {
-                  Ghi danh học miễn phí →
-                } @else {
-                  Thanh toán & Bắt đầu học →
-                }
+                  @if (enrolling) {
+                      Đang xử lý...
+                  } @else if (isCourseOwner) {
+                      Xem khóa học
+                  } @else if (isEnrolled) {
+                      Vào phòng học ngay
+                  } @else if (course.isFree) {
+                      Ghi danh học miễn phí
+                  } @else {
+                      Thanh toán và bắt đầu học ngay
+                  }
               </button>
             }
 

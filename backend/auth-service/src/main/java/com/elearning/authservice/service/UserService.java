@@ -1,6 +1,7 @@
 package com.elearning.authservice.service;
 
 import com.elearning.authservice.dto.request.UpdateProfileRequest;
+import com.elearning.authservice.dto.response.StudentNameResponse;
 import com.elearning.authservice.dto.response.UserResponse;
 import com.elearning.authservice.entity.User;
 import com.elearning.authservice.exception.AppException;
@@ -13,12 +14,14 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -28,6 +31,7 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final MinioAvatarStorageService avatarStorageService;
+    private final PasswordEncoder passwordEncoder;
 
     @Transactional(readOnly = true)
     public ApiResponse<List<UserResponse>> getAllUsers(int page, int size) {
@@ -64,6 +68,44 @@ public class UserService {
     @Transactional(readOnly = true)
     public UserResponse getUser(String userId) {
         return toResponse(findUser(userId), false);
+    }
+
+    @Transactional(readOnly = true)
+    public List<StudentNameResponse> getStudentNames(List<String> userIds) {
+        if (userIds == null || userIds.isEmpty() || userIds.size() > 100
+                || userIds.stream().anyMatch(id -> id == null || id.isBlank())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Provide between 1 and 100 student IDs");
+        }
+
+        return userRepository.findAllByIdIn(Set.copyOf(userIds)).stream()
+                .filter(user -> "USER".equals(user.getRole()) || "STUDENT".equals(user.getRole()))
+                .map(user -> new StudentNameResponse(user.getId(), user.getFullName()))
+                .toList();
+    }
+
+    @Transactional
+    public UserResponse updateAccountStatus(String userId, String accountStatus) {
+        if (!"ACTIVE".equals(accountStatus) && !"LOCKED".equals(accountStatus)) {
+            throw new AppException(ErrorCode.INVALID_REQUEST);
+        }
+
+        User user = findUser(userId);
+        if ("ADMIN".equals(user.getRole()) && "LOCKED".equals(accountStatus)) {
+            throw new AppException(ErrorCode.ADMIN_ACCOUNT_CANNOT_BE_LOCKED);
+        }
+        user.setAccountStatus(accountStatus);
+        return toResponse(userRepository.save(user), false);
+    }
+
+    @Transactional
+    public UserResponse updateAdminPassword(String userId, String newPassword) {
+        User user = findUser(userId);
+        if (!"ADMIN".equals(user.getRole())) {
+            throw new AppException(ErrorCode.INVALID_REQUEST);
+        }
+
+        user.setPassword(passwordEncoder.encode(newPassword));
+        return toResponse(userRepository.save(user), false);
     }
 
     @Transactional(readOnly = true)
