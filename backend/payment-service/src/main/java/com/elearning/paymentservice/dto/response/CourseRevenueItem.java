@@ -5,7 +5,7 @@ import lombok.Value;
 
 @Value
 @Builder
-public class CourseRevenueItemResponse {
+public class CourseRevenueItem {
     String courseId;
     String courseTitle;
     Double revenue;

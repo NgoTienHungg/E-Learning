@@ -1,9 +1,11 @@
 package com.elearning.course.service;
 
+import com.elearning.course.client.StudentProfileClient;
 import com.elearning.course.dto.response.ChapterProgressResponse;
 import com.elearning.course.dto.response.CourseProgressResponse;
 import com.elearning.course.dto.response.EnrollmentResponse;
 import com.elearning.course.dto.response.LearningProgressResponse;
+import com.elearning.course.dto.response.StudentNameResponse;
 import com.elearning.course.entity.*;
 import com.elearning.course.enums.CompletionStatus;
 import com.elearning.course.enums.EnrollmentStatus;
@@ -13,6 +15,7 @@ import com.elearning.course.exception.ErrorCode;
 import com.elearning.course.mapper.EnrollmentMapper;
 import com.elearning.course.repository.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -35,6 +38,10 @@ public class EnrollmentService {
     private final CourseRepository courseRepository;
     private final LessonRepository lessonRepository;
     private final EnrollmentMapper enrollmentMapper;
+    private final StudentProfileClient studentProfileClient;
+
+    @Value("${internal.service-api-key:}")
+    private String internalServiceApiKey;
 
     @Transactional(rollbackFor = Exception.class)
     public EnrollmentResponse enrollCourse(String courseId, String studentId) {
@@ -103,6 +110,42 @@ public class EnrollmentService {
     public Page<EnrollmentResponse> getMyEnrollments(String studentId, Pageable pageable) {
         return enrollmentRepository.findByStudentId(studentId, pageable)
                 .map(enrollmentMapper::toResponse);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<EnrollmentResponse> getCourseEnrollments(
+            String courseId, String teacherId, Pageable pageable) {
+        Course course = courseRepository.findById(courseId)
+                .orElseThrow(() -> new AppException(ErrorCode.COURSE_NOT_FOUND));
+        if (teacherId == null || !teacherId.equals(course.getTeacherId())) {
+            throw new AppException(ErrorCode.UNAUTHORIZED_ACTION);
+        }
+
+        Page<EnrollmentResponse> enrollments = enrollmentRepository.findByCourse_IdAndEnrollmentStatusNot(
+                        courseId, EnrollmentStatus.CANCELLED, pageable)
+                .map(enrollmentMapper::toResponse);
+        if (enrollments.isEmpty()) {
+            return enrollments;
+        }
+
+        List<String> studentIds = enrollments.getContent().stream()
+                .map(EnrollmentResponse::getStudentId)
+                .distinct()
+                .toList();
+        var profiles = studentProfileClient.getStudentNames(internalServiceApiKey, studentIds).getData();
+        if (profiles == null) {
+            throw new IllegalStateException("Auth service returned no student profiles");
+        }
+        Map<String, String> studentNames = profiles.stream()
+                .collect(Collectors.toMap(
+                        StudentNameResponse::getId,
+                        StudentNameResponse::getFullName,
+                        (first, ignored) -> first));
+        return enrollments.map(enrollment -> {
+            enrollment.setStudentName(studentNames.getOrDefault(
+                    enrollment.getStudentId(), "Hồ sơ học viên không khả dụng"));
+            return enrollment;
+        });
     }
 
     @Transactional(readOnly = true)

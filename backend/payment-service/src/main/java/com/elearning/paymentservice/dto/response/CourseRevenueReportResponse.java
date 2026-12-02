@@ -8,7 +8,7 @@ import java.util.List;
 @Value
 @Builder
 public class CourseRevenueReportResponse {
-    List<CourseRevenueItemResponse> items;
+    List<CourseRevenueItem> items;
     Double totalRevenue;
     Long paidOrders;
     int currentPage;

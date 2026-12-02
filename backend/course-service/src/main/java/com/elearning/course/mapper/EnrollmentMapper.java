@@ -9,6 +9,7 @@ import org.mapstruct.NullValuePropertyMappingStrategy;
 @Mapper(componentModel = "spring", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
 public interface EnrollmentMapper {
 
+    @Mapping(target = "studentName", ignore = true)
     @Mapping(target = "courseId", source = "course.id")
     @Mapping(target = "courseTitle", source = "course.title")
     @Mapping(target = "courseThumbnailUrl", source = "course.thumbnailUrl")

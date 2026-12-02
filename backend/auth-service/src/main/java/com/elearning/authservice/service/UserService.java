@@ -1,6 +1,7 @@
 package com.elearning.authservice.service;
 
 import com.elearning.authservice.dto.request.UpdateProfileRequest;
+import com.elearning.authservice.dto.response.StudentNameResponse;
 import com.elearning.authservice.dto.response.UserResponse;
 import com.elearning.authservice.entity.User;
 import com.elearning.authservice.exception.AppException;
@@ -20,6 +21,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -66,6 +68,19 @@ public class UserService {
     @Transactional(readOnly = true)
     public UserResponse getUser(String userId) {
         return toResponse(findUser(userId), false);
+    }
+
+    @Transactional(readOnly = true)
+    public List<StudentNameResponse> getStudentNames(List<String> userIds) {
+        if (userIds == null || userIds.isEmpty() || userIds.size() > 100
+                || userIds.stream().anyMatch(id -> id == null || id.isBlank())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Provide between 1 and 100 student IDs");
+        }
+
+        return userRepository.findAllByIdIn(Set.copyOf(userIds)).stream()
+                .filter(user -> "USER".equals(user.getRole()) || "STUDENT".equals(user.getRole()))
+                .map(user -> new StudentNameResponse(user.getId(), user.getFullName()))
+                .toList();
     }
 
     @Transactional

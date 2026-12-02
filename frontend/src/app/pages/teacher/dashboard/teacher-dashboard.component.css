@@ -541,6 +541,16 @@
   border-color: #FAD2CF;
 }
 
+.btn-table-action.students {
+  border-color: #cfe4d5;
+  color: #256b58;
+  background: #f2faf4;
+}
+
+.btn-table-action.students:hover {
+  background: #e6f4ea;
+}
+
 /* Modal Windows */
 .modal-backdrop {
   position: fixed;
@@ -661,6 +671,143 @@
 /* Curriculum Editor Modal body */
 .curriculum-editor-body {
   padding: 24px;
+}
+
+.enrollment-dialog {
+  max-width: 900px;
+}
+
+.enrollment-list-body {
+  padding: 20px 24px 24px;
+}
+
+.enrollment-state {
+  display: grid;
+  min-height: 150px;
+  place-content: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+.enrollment-error {
+  color: #b23c31;
+}
+
+.enrollment-error p {
+  margin: 0;
+}
+
+.enrollment-summary {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin-bottom: 14px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.enrollment-summary strong {
+  color: var(--leaf);
+  font-size: 22px;
+}
+
+.enrollment-search {
+  display: grid;
+  width: min(100%, 360px);
+  gap: 6px;
+  margin-bottom: 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.enrollment-search input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  color: var(--ink);
+  background: #fff;
+}
+
+.enrollment-table-scroll {
+  max-height: 420px;
+  overflow: auto;
+}
+
+.enrollment-no-results {
+  margin: 0;
+  padding: 18px 12px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.enrollment-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.enrollment-table th,
+.enrollment-table td {
+  padding: 12px;
+  border-bottom: 1px solid var(--hairline);
+  white-space: nowrap;
+}
+
+.enrollment-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  color: var(--muted);
+  background: var(--paper);
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.enrollment-table td {
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.enrollment-table code {
+  font-size: 11px;
+}
+
+.enrollment-status {
+  display: inline-flex;
+  padding: 4px 8px;
+  border-radius: 999px;
+  color: #256b58;
+  background: #eaf5ef;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.enrollment-status.completed {
+  color: #315a82;
+  background: #eef4fa;
+}
+
+.enrollment-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 16px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.enrollment-pagination > div {
+  display: flex;
+  gap: 8px;
+}
+
+.enrollment-pagination button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
 }
 
 .add-chapter-box {

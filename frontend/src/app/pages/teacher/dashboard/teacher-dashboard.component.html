@@ -123,6 +123,10 @@
                 title="Soạn thảo đề cương và bài học">
                 Đề cương
               </button>
+              <button type="button" class="btn-table-action students" (click)="openCourseEnrollments(course)"
+                title="Xem danh sách học viên đã ghi danh">
+                Học viên
+              </button>
               <button type="button" class="btn-table-action" (click)="openEditCourseModal(course)"
                 title="Chỉnh sửa thông tin cơ bản">
                 Sửa
@@ -640,6 +644,88 @@
         }
       </div>
     </div>
+  </div>
+  }
+
+  @if (enrollmentModalOpen && selectedEnrollmentCourse) {
+  <div class="modal-backdrop" (click)="closeCourseEnrollments()">
+    <section class="modal-dialog modal-large enrollment-dialog" role="dialog" aria-modal="true"
+      aria-labelledby="enrollment-title" (click)="$event.stopPropagation()">
+      <header class="modal-header">
+        <div>
+          <span class="modal-kicker">DANH SÁCH THÀNH VIÊN</span>
+          <h2 class="modal-title" id="enrollment-title">{{ selectedEnrollmentCourse.title }}</h2>
+        </div>
+        <button type="button" class="modal-close" aria-label="Đóng" (click)="closeCourseEnrollments()">✕</button>
+      </header>
+
+      <div class="enrollment-list-body">
+        @if (loadingEnrollments) {
+          <p class="enrollment-state">Đang tải danh sách học viên...</p>
+        } @else if (enrollmentError) {
+          <div class="enrollment-state enrollment-error" role="alert">
+            <p>{{ enrollmentError }}</p>
+            <button type="button" class="btn-table-action" (click)="retryCourseEnrollments()">
+              Thử lại
+            </button>
+          </div>
+        } @else if (!enrollmentTotalItems) {
+          <p class="enrollment-state">Chưa có học viên ghi danh khóa học này.</p>
+        } @else {
+          <div class="enrollment-summary">
+            <strong>{{ enrollmentTotalItems | number }}</strong>
+            <span>học viên đã ghi danh</span>
+          </div>
+          <label class="enrollment-search" for="enrollment-search-input">
+            <span>Tìm theo tên học viên</span>
+            <input id="enrollment-search-input" type="search" [(ngModel)]="enrollmentSearchTerm"
+              placeholder="Nhập tên học viên...">
+          </label>
+          <div class="enrollment-table-scroll">
+            <table class="enrollment-table">
+              <thead>
+                <tr>
+                  <th>Tên học viên</th>
+                  <th>Ngày ghi danh</th>
+                  <th>Tiến độ</th>
+                  <th>Trạng thái</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (enrollment of filteredCourseEnrollments; track enrollment.id) {
+                  <tr>
+                    <td>{{ enrollment.studentName || 'Hồ sơ học viên không khả dụng' }}</td>
+                    <td>{{ enrollment.enrolledAt | date:'dd/MM/yyyy HH:mm' }}</td>
+                    <td>{{ enrollment.progressPercentage | number:'1.0-0' }}%</td>
+                    <td>
+                      <span class="enrollment-status"
+                        [class.completed]="enrollment.enrollmentStatus === 'COMPLETED'">
+                        {{ enrollmentStatusLabel(enrollment.enrollmentStatus) }}
+                      </span>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+            @if (filteredCourseEnrollments.length === 0) {
+              <p class="enrollment-no-results">Không tìm thấy học viên phù hợp với tên đã nhập.</p>
+            }
+          </div>
+          @if (enrollmentTotalPages > 1) {
+            <footer class="enrollment-pagination">
+              <span>Trang {{ enrollmentPage + 1 }} / {{ enrollmentTotalPages }}</span>
+              <div>
+                <button type="button" class="btn-table-action" [disabled]="enrollmentPage === 0 || loadingEnrollments"
+                  (click)="changeEnrollmentPage(enrollmentPage - 1)">← Trước</button>
+                <button type="button" class="btn-table-action"
+                  [disabled]="enrollmentPage + 1 >= enrollmentTotalPages || loadingEnrollments"
+                  (click)="changeEnrollmentPage(enrollmentPage + 1)">Sau →</button>
+              </div>
+            </footer>
+          }
+        }
+      </div>
+    </section>
   </div>
   }
 

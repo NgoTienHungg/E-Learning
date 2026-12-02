@@ -60,6 +60,18 @@ export const routes: Routes = [
   { path: 'teacher/dashboard', component: TeacherDashboardComponent, canActivate: [roleGuard(['TEACHER', 'ADMIN'])] },
   {
     path: 'teacher/revenue',
+    redirectTo: 'teacher/reports/revenue',
+    pathMatch: 'full'
+  },
+  {
+    path: 'teacher/reports',
+    loadComponent: () => import('./pages/teacher/reports/teacher-reports.component')
+      .then(module => module.TeacherReportsComponent),
+    canActivate: [roleGuard(['TEACHER'])],
+    pathMatch: 'full'
+  },
+  {
+    path: 'teacher/reports/revenue',
     loadComponent: () => import('./pages/teacher/revenue-report/teacher-revenue-report.component')
       .then(module => module.TeacherRevenueReportComponent),
     canActivate: [roleGuard(['TEACHER'])]

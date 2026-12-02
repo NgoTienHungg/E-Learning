@@ -69,7 +69,6 @@
                   <div class="main-cell">
                     <strong class="order-id">{{ order.orderId }}</strong>
                     <span>{{ order.studentName }}</span>
-                    <small>Mã học viên: {{ order.studentId }}</small>
                     @if (order.studentEmail) {
                       <small>{{ order.studentEmail }}</small>
                     }
@@ -78,7 +77,6 @@
                 <td>
                   <div class="main-cell course-cell">
                     <strong>{{ order.courseTitle }}</strong>
-                    <small>Mã khóa học: {{ order.courseId }}</small>
                   </div>
                 </td>
                 <td>

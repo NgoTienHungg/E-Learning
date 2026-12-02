@@ -3,7 +3,7 @@ package com.elearning.paymentservice.service;
 import com.elearning.paymentservice.client.PaidEnrollmentClient;
 import com.elearning.paymentservice.client.UserProfileClient;
 import com.elearning.paymentservice.dto.request.PaidEnrollmentRequest;
-import com.elearning.paymentservice.dto.response.CourseRevenueItemResponse;
+import com.elearning.paymentservice.dto.response.CourseRevenueItem;
 import com.elearning.paymentservice.dto.response.CourseRevenueReportResponse;
 import com.elearning.paymentservice.dto.response.CreateOrderResponse;
 import com.elearning.paymentservice.dto.response.CourseDetails;
@@ -189,8 +189,8 @@ public class PaymentOrderService {
                 .toList();
         Pageable pageable = reportPageable(page, size);
         Page<CourseSales> coursePage = paginate(sales, pageable);
-        List<CourseRevenueItemResponse> items = coursePage.getContent().stream()
-                .map(sale -> CourseRevenueItemResponse.builder()
+        List<CourseRevenueItem> items = coursePage.getContent().stream()
+                .map(sale -> CourseRevenueItem.builder()
                         .courseId(sale.courseId())
                         .courseTitle(displayValue(sale.courseTitle(), "Khóa học"))
                         .revenue(sale.revenue())

@@ -48,6 +48,9 @@ app:
   frontend-url: ${FRONTEND_URL:http://localhost:4200}
   api-gateway-url: ${API_GATEWAY_URL:http://localhost:8080}
 
+internal:
+  service-api-key: ${INTERNAL_SERVICE_API_KEY:}
+
 eureka:
   client:
     service-url:

@@ -3,6 +3,7 @@ package com.elearning.authservice.controller;
 import com.elearning.authservice.dto.request.UpdateAccountStatusRequest;
 import com.elearning.authservice.dto.request.UpdateAdminPasswordRequest;
 import com.elearning.authservice.dto.request.UpdateProfileRequest;
+import com.elearning.authservice.dto.response.StudentNameResponse;
 import com.elearning.authservice.dto.response.UserResponse;
 import com.elearning.authservice.exception.AppException;
 import com.elearning.authservice.exception.ErrorCode;
@@ -11,13 +12,17 @@ import elearning.common.dto.ApiResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.List;
 
 @RestController
@@ -28,6 +33,21 @@ public class UserController {
 
     @Value("${minio.max-file-size}")
     private long maxAvatarFileSize;
+
+    @Value("${internal.service-api-key:}")
+    private String internalServiceApiKey;
+
+    @PostMapping("/internal/student-names")
+    public ApiResponse<List<StudentNameResponse>> getStudentNames(
+            @RequestHeader(value = "X-Internal-Api-Key", required = false) String apiKey,
+            @RequestBody List<String> userIds) {
+        validateInternalApiKey(apiKey);
+        return ApiResponse.<List<StudentNameResponse>>builder()
+                .code(200)
+                .message("Lấy tên học viên thành công")
+                .data(userService.getStudentNames(userIds))
+                .build();
+    }
 
     @GetMapping("/admin")
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
@@ -119,5 +139,17 @@ public class UserController {
 
     private String userId(Jwt jwt) {
         return jwt.getClaimAsString("userId");
+    }
+
+    private void validateInternalApiKey(String apiKey) {
+        if (internalServiceApiKey.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.SERVICE_UNAVAILABLE, "Internal service API key is not configured");
+        }
+        if (apiKey == null || !MessageDigest.isEqual(
+                internalServiceApiKey.getBytes(StandardCharsets.UTF_8),
+                apiKey.getBytes(StandardCharsets.UTF_8))) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid internal service API key");
+        }
     }
 }

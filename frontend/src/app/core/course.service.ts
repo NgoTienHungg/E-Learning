@@ -34,6 +34,14 @@ interface ApiResponse<T> {
   };
 }
 
+interface SpringPage<T> {
+  content: T[];
+  number: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+}
+
 export interface CoursePageResult {
   courses: Course[];
   currentPage: number;
@@ -232,6 +240,20 @@ export class CourseService {
         };
       })
     );
+  }
+
+  getCourseEnrollments(courseId: string, page = 0, size = 50): Observable<EnrollmentPageResult> {
+    const params = new HttpParams().set('page', page).set('size', size);
+    return this.http.get<ApiResponse<SpringPage<Enrollment>>>(
+      `${this.apiUrl}/api/v1/enrollments/courses/${courseId}/students`,
+      { headers: this.authHeaders(), params }
+    ).pipe(map(response => ({
+      enrollments: response.data.content,
+      currentPage: response.data.number + 1,
+      pageSize: response.data.size,
+      totalItems: response.data.totalElements,
+      totalPages: response.data.totalPages
+    })));
   }
 
   getCourseProgress(courseId: string): Observable<CourseProgress> {

@@ -11,7 +11,9 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -26,6 +28,7 @@ import java.security.MessageDigest;
 @RequestMapping("/api/v1/enrollments")
 @RequiredArgsConstructor
 public class EnrollmentController {
+    private static final int MAX_STUDENT_PAGE_SIZE = 100;
 
     private final EnrollmentService enrollmentService;
 
@@ -52,6 +55,13 @@ public class EnrollmentController {
         String scope = jwt == null ? null : jwt.getClaimAsString("scope");
         if (!"ROLE_USER".equals(scope) && !"ROLE_STUDENT".equals(scope)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only learners can enroll in courses");
+        }
+    }
+
+    private void requireTeacher(Jwt jwt) {
+        String scope = jwt == null ? null : jwt.getClaimAsString("scope");
+        if (!"ROLE_TEACHER".equals(scope)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only teachers can view course students");
         }
     }
 
@@ -88,6 +98,27 @@ public class EnrollmentController {
                 .code(200)
                 .data(response)
                 .message("Get enrolled courses successfully")
+                .build();
+    }
+
+    @GetMapping("/courses/{courseId}/students")
+    public ApiResponse<Page<EnrollmentResponse>> getCourseEnrollments(
+            @PathVariable String courseId,
+            @AuthenticationPrincipal Jwt jwt,
+            @PageableDefault(size = 10, sort = "enrolledAt", direction = Sort.Direction.DESC)
+            Pageable pageable) {
+        requireTeacher(jwt);
+        Pageable boundedPageable = PageRequest.of(
+                pageable.getPageNumber(),
+                Math.min(pageable.getPageSize(), MAX_STUDENT_PAGE_SIZE),
+                pageable.getSort());
+        Page<EnrollmentResponse> response = enrollmentService.getCourseEnrollments(
+                courseId, AuthenticatedUserId.from(jwt), boundedPageable);
+
+        return ApiResponse.<Page<EnrollmentResponse>>builder()
+                .code(200)
+                .data(response)
+                .message("Get course enrollments successfully")
                 .build();
     }
 
