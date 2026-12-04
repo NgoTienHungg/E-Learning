@@ -4,12 +4,21 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="6f5af22b-0c43-429b-8524-26ef58325819" name="Changes" comment="teacher xem thông tin học viên và tiến độ&#10;sửa fe báo cáo">
-      <change afterPath="$PROJECT_DIR$/backend/course-service/src/main/java/com/elearning/course/service/InternalMeetingService.java" afterDir="false" />
+    <list default="true" id="6f5af22b-0c43-429b-8524-26ef58325819" name="Changes" comment="sửa cấu trúc luồng api lấy thông tin khóa học và danh sách student">
+      <change afterPath="$PROJECT_DIR$/.env.example" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/.dockerignore" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/Dockerfile" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/compose.prod.yaml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/deploy/Caddyfile" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/deploy/mysql/01-databases.sql" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/docs/deployment.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/.dockerignore" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/Dockerfile" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/deploy/nginx.conf" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/frontend/src/environments/environment.prod.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/course-service/src/main/java/com/elearning/course/controller/InternalMeetingController.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/course-service/src/main/java/com/elearning/course/controller/InternalMeetingController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/angular.json" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/angular.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/.env.example" beforeDir="false" afterPath="$PROJECT_DIR$/backend/.env.example" afterDir="false" />
     </list>
     <list id="e0574552-e096-4ece-b06c-009794e793e3" name="nocommit" comment="">
       <change afterPath="$PROJECT_DIR$/backend/auth-service/src/test/java/com/elearning/authservice/service/AuthenticationServiceTest.java" afterDir="false" />
@@ -22,7 +31,6 @@
       <change afterPath="$PROJECT_DIR$/backend/payment-service/src/test/java/com/elearning/paymentservice/PaymentServiceApplicationTests.java" afterDir="false" />
       <change afterPath="$PROJECT_DIR$/backend/payment-service/src/test/java/com/elearning/paymentservice/service/PaymentOrderServiceTest.java" afterDir="false" />
       <change afterPath="$PROJECT_DIR$/backend/payment-service/src/test/java/com/elearning/paymentservice/service/VnpayGatewayServiceTest.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/postman/E-Learning-Backend.postman_collection.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/backend/auth-service/src/test/java/com/elearning/authservice/service/UserServiceTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/auth-service/src/test/java/com/elearning/authservice/service/UserServiceTest.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -359,7 +367,7 @@
       <workItem from="1796139183180" duration="8942000" />
       <workItem from="1796185047009" duration="14557000" />
       <workItem from="1796262321533" duration="7514000" />
-      <workItem from="1796372572831" duration="1215000" />
+      <workItem from="1796372572831" duration="4514000" />
     </task>
     <task id="LOCAL-00001" summary="- Init auth-service&#10;- login(jwt), logout">
       <option name="closed" value="true" />
@@ -433,7 +441,15 @@
       <option name="project" value="LOCAL" />
       <updated>1796187101919</updated>
     </task>
-    <option name="localTasksCounter" value="10" />
+    <task id="LOCAL-00010" summary="sửa cấu trúc luồng api lấy thông tin khóa học và danh sách student">
+      <option name="closed" value="true" />
+      <created>1796374229539</created>
+      <option name="number" value="00010" />
+      <option name="presentableId" value="LOCAL-00010" />
+      <option name="project" value="LOCAL" />
+      <updated>1796374229539</updated>
+    </task>
+    <option name="localTasksCounter" value="11" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -459,6 +475,7 @@
     <MESSAGE value="thêm chức năng meeting (dùng LiveKit)" />
     <MESSAGE value="admin khóa/mở tài khoản, đổi mk&#10;quyền xem khóa học/mua của teacher" />
     <MESSAGE value="teacher xem thông tin học viên và tiến độ&#10;sửa fe báo cáo" />
-    <option name="LAST_COMMIT_MESSAGE" value="teacher xem thông tin học viên và tiến độ&#10;sửa fe báo cáo" />
+    <MESSAGE value="sửa cấu trúc luồng api lấy thông tin khóa học và danh sách student" />
+    <option name="LAST_COMMIT_MESSAGE" value="sửa cấu trúc luồng api lấy thông tin khóa học và danh sách student" />
   </component>
 </project>
