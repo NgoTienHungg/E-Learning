@@ -1,9 +1,7 @@
 package com.elearning.course.controller;
 
 import com.elearning.course.dto.response.MeetingCourseRosterResponse;
-import com.elearning.course.entity.Course;
-import com.elearning.course.repository.CourseRepository;
-import com.elearning.course.repository.EnrollmentRepository;
+import com.elearning.course.service.InternalMeetingService;
 import elearning.common.dto.ApiResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -20,8 +18,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class InternalMeetingController {
 
-    private final CourseRepository courseRepository;
-    private final EnrollmentRepository enrollmentRepository;
+    private final InternalMeetingService internalMeetingService;
 
     @Value("${internal.service-api-key:}")
     private String internalServiceApiKey;
@@ -31,18 +28,10 @@ public class InternalMeetingController {
             @RequestHeader(value = "X-Internal-Api-Key", required = false) String apiKey,
             @PathVariable String courseId) {
         validateApiKey(apiKey);
-        Course course = courseRepository.findById(courseId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Course not found"));
-        MeetingCourseRosterResponse roster = MeetingCourseRosterResponse.builder()
-                .courseId(course.getId())
-                .courseTitle(course.getTitle())
-                .teacherId(course.getTeacherId())
-                .studentIds(enrollmentRepository.findEnrolledStudentIdsByCourseId(courseId))
-                .build();
         return ApiResponse.<MeetingCourseRosterResponse>builder()
                 .code(HttpStatus.OK.value())
                 .message("Course roster loaded")
-                .data(roster)
+                .data(internalMeetingService.getCourseRoster(courseId))
                 .build();
     }
 
@@ -54,7 +43,7 @@ public class InternalMeetingController {
         return ApiResponse.<List<String>>builder()
                 .code(HttpStatus.OK.value())
                 .message("Student courses loaded")
-                .data(enrollmentRepository.findEnrolledCourseIdsByStudentId(studentId))
+                .data(internalMeetingService.getStudentCourseIds(studentId))
                 .build();
     }
 
