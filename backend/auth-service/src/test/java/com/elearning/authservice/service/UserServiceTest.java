@@ -9,6 +9,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.List;
 import java.util.Optional;
@@ -25,13 +26,15 @@ import static org.mockito.Mockito.when;
 class UserServiceTest {
     private UserRepository userRepository;
     private MinioAvatarStorageService avatarStorageService;
+    private PasswordEncoder passwordEncoder;
     private UserService userService;
 
     @BeforeEach
     void setUp() {
         userRepository = mock(UserRepository.class);
         avatarStorageService = mock(MinioAvatarStorageService.class);
-        userService = new UserService(userRepository, avatarStorageService);
+        passwordEncoder = mock(PasswordEncoder.class);
+        userService = new UserService(userRepository, avatarStorageService, passwordEncoder);
     }
 
     @Test
