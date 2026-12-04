@@ -1,0 +1,23 @@
+{$DOMAIN} {
+	encode zstd gzip
+
+	@stream path /api/v1/ai/chat/stream
+	handle @stream {
+		reverse_proxy api-gateway:8080 {
+			flush_interval -1
+		}
+	}
+
+	@api path /api/* /auth/* /users/* /oauth2/* /login/* /media/*
+	handle @api {
+		reverse_proxy api-gateway:8080
+	}
+
+	handle {
+		reverse_proxy frontend:80
+	}
+}
+
+storage.{$DOMAIN} {
+	reverse_proxy minio:9000
+}

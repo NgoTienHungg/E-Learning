@@ -1,0 +1,309 @@
+name: elearning
+
+x-backend-environment: &backend-environment
+  DB_USERNAME: elearning_app
+  DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+  JWT_SIGNER_KEY: ${JWT_SIGNER_KEY:?Set JWT_SIGNER_KEY in .env}
+  INTERNAL_SERVICE_API_KEY: ${INTERNAL_SERVICE_API_KEY:?Set INTERNAL_SERVICE_API_KEY in .env}
+  EUREKA_SERVER_URL: http://discovery:8761/eureka/
+  FRONTEND_URL: https://${DOMAIN:?Set DOMAIN in .env}
+  API_GATEWAY_URL: https://${DOMAIN}
+  MYSQL_HOST: mysql
+  MYSQL_PORT: "3306"
+  KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+  KAFKA_TOPIC_PARTITIONS: "3"
+  KAFKA_TOPIC_REPLICATION_FACTOR: "1"
+  KAFKA_LISTENER_CONCURRENCY: "3"
+  MINIO_ENDPOINT: http://minio:9000
+  MINIO_PUBLIC_ENDPOINT: https://storage.${DOMAIN}
+  MINIO_ACCESS_KEY: ${MINIO_ROOT_USER:?Set MINIO_ROOT_USER in .env}
+  MINIO_SECRET_KEY: ${MINIO_ROOT_PASSWORD:?Set MINIO_ROOT_PASSWORD in .env}
+  SPRING_JPA_SHOW_SQL: "false"
+  LOGGING_LEVEL_ROOT: INFO
+  JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=70.0 -XX:InitialRAMPercentage=25.0
+
+x-backend-build: &backend-build
+  context: ./backend
+  dockerfile: Dockerfile
+
+services:
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    networks:
+      - app
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - frontend
+      - api-gateway
+      - minio
+    networks:
+      - app
+
+  discovery:
+    build:
+      <<: *backend-build
+      args:
+        SERVICE: discovery-service
+    image: elearning/discovery-service:local
+    restart: unless-stopped
+    environment:
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=50.0
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8761/"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - app
+
+  api-gateway:
+    build:
+      <<: *backend-build
+      args:
+        SERVICE: api-gateway
+    image: elearning/api-gateway:local
+    restart: unless-stopped
+    environment:
+      <<: *backend-environment
+    depends_on:
+      discovery:
+        condition: service_healthy
+    networks:
+      - app
+
+  auth-service:
+    build:
+      <<: *backend-build
+      args:
+        SERVICE: auth-service
+    image: elearning/auth-service:local
+    restart: unless-stopped
+    environment:
+      <<: *backend-environment
+      AUTH_DB_URL: jdbc:mysql://mysql:3306/auth_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?Set GOOGLE_CLIENT_ID in .env}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:?Set GOOGLE_CLIENT_SECRET in .env}
+      GOOGLE_REDIRECT_URI: https://${DOMAIN}/login/oauth2/code/google
+    depends_on:
+      mysql:
+        condition: service_healthy
+      discovery:
+        condition: service_healthy
+      minio:
+        condition: service_started
+    networks:
+      - app
+
+  course-service:
+    build:
+      <<: *backend-build
+      args:
+        SERVICE: course-service
+    image: elearning/course-service:local
+    restart: unless-stopped
+    environment:
+      <<: *backend-environment
+      COURSE_DB_URL: jdbc:mysql://mysql:3306/course_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+    depends_on:
+      mysql:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      discovery:
+        condition: service_healthy
+    networks:
+      - app
+
+  media-service:
+    build:
+      <<: *backend-build
+      args:
+        SERVICE: media-service
+    image: elearning/media-service:local
+    restart: unless-stopped
+    environment:
+      <<: *backend-environment
+      MEDIA_DB_URL: jdbc:mysql://mysql:3306/media_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+    depends_on:
+      mysql:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      discovery:
+        condition: service_healthy
+      minio:
+        condition: service_started
+    networks:
+      - app
+
+  payment-service:
+    build:
+      <<: *backend-build
+      args:
+        SERVICE: payment-service
+    image: elearning/payment-service:local
+    restart: unless-stopped
+    environment:
+      <<: *backend-environment
+      PAYMENT_DB_URL: jdbc:mysql://mysql:3306/db_payment?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      PAYMENT_RESULT_URL: https://${DOMAIN}/payment/result
+      VNPAY_URL: ${VNPAY_URL:-https://pay.vnpay.vn/vpcpay.html}
+      VNPAY_TMN_CODE: ${VNPAY_TMN_CODE:?Set VNPAY_TMN_CODE in .env}
+      VNPAY_HASH_SECRET: ${VNPAY_HASH_SECRET:?Set VNPAY_HASH_SECRET in .env}
+      VNPAY_RETURN_URL: https://${DOMAIN}/api/v1/payments/vnpay/return
+    depends_on:
+      mysql:
+        condition: service_healthy
+      discovery:
+        condition: service_healthy
+    networks:
+      - app
+
+  ai-service:
+    build:
+      <<: *backend-build
+      args:
+        SERVICE: ai-service
+    image: elearning/ai-service:local
+    restart: unless-stopped
+    environment:
+      <<: *backend-environment
+      AI_DB_URL: jdbc:mysql://mysql:3306/ai_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+    depends_on:
+      mysql:
+        condition: service_healthy
+      discovery:
+        condition: service_healthy
+    networks:
+      - app
+
+  meeting-service:
+    build:
+      <<: *backend-build
+      args:
+        SERVICE: meeting-service
+    image: elearning/meeting-service:local
+    restart: unless-stopped
+    environment:
+      <<: *backend-environment
+      MEETING_DB_URL: jdbc:mysql://mysql:3306/meeting_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      LIVEKIT_URL: ${LIVEKIT_URL:-}
+      LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-}
+      LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
+      APP_TIME_ZONE: ${APP_TIME_ZONE:-Asia/Ho_Chi_Minh}
+    depends_on:
+      mysql:
+        condition: service_healthy
+      discovery:
+        condition: service_healthy
+    networks:
+      - app
+
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in .env}
+      MYSQL_DATABASE: auth_db
+      MYSQL_USER: elearning_app
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./deploy/mysql/01-databases.sql:/docker-entrypoint-initdb.d/01-databases.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    networks:
+      - app
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.3.0
+    restart: unless-stopped
+    environment:
+      ZOOKEEPER_CLIENT_PORT: "2181"
+      ZOOKEEPER_TICK_TIME: "2000"
+    healthcheck:
+      test: ["CMD", "cub", "zk-ready", "localhost", "2181", "10"]
+      interval: 10s
+      timeout: 15s
+      retries: 10
+      start_period: 20s
+    networks:
+      - app
+
+  kafka:
+    image: confluentinc/cp-kafka:7.3.0
+    restart: unless-stopped
+    depends_on:
+      zookeeper:
+        condition: service_healthy
+    environment:
+      KAFKA_BROKER_ID: "1"
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:29092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: "1"
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: "1"
+      KAFKA_DEFAULT_REPLICATION_FACTOR: "1"
+      KAFKA_MIN_INSYNC_REPLICAS: "1"
+      KAFKA_NUM_PARTITIONS: "3"
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: "0"
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "kafka-broker-api-versions --bootstrap-server localhost:29092 >/dev/null 2>&1"]
+      interval: 15s
+      timeout: 10s
+      retries: 12
+      start_period: 45s
+    networks:
+      - app
+
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Set MINIO_ROOT_USER in .env}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Set MINIO_ROOT_PASSWORD in .env}
+    volumes:
+      - minio_data:/data
+    networks:
+      - app
+
+volumes:
+  mysql_data:
+  kafka_data:
+  minio_data:
+  caddy_data:
+  caddy_config:
+
+networks:
+  app:
+    driver: bridge
