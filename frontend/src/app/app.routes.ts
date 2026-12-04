@@ -25,8 +25,8 @@ const authenticatedRoles: UserRole[] = ['ADMIN', 'USER', 'STUDENT', 'TEACHER'];
 export const routes: Routes = [
   // Public & Authentication
   { path: 'login', component: LoginComponent },
-  { path: 'login/admin', component: AdminLoginComponent },
-  { path: 'admin/login', redirectTo: 'login/admin', pathMatch: 'full' },
+  { path: 'admin/login', component: AdminLoginComponent },
+  { path: 'login/admin', redirectTo: 'admin/login', pathMatch: 'full' },
   { path: 'auth/callback', component: GoogleCallbackComponent },
   { path: 'select-role', component: SelectRoleComponent, canActivate: [pendingRoleGuard] },
 
