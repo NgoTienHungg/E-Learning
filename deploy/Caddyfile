@@ -21,3 +21,7 @@
 storage.{$DOMAIN} {
 	reverse_proxy minio:9000
 }
+
+eureka.{$DOMAIN} {
+	reverse_proxy discovery:8761
+}

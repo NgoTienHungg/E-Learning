@@ -20,6 +20,12 @@ export class AdminDashboardComponent implements OnInit {
   totalCourses = 0;
   totalUsers = 0;
   loading = true;
+  readonly eurekaDashboardUrl =
+    typeof window !== 'undefined' &&
+    window.location.hostname !== 'localhost' &&
+    window.location.hostname !== '127.0.0.1'
+      ? `${window.location.protocol}//eureka.${window.location.hostname}/`
+      : 'http://localhost:8761/';
 
   ngOnInit(): void {
     this.loadAdminData();
