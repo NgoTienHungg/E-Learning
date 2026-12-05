@@ -50,7 +50,7 @@ public class PaymentController {
             String studentId = userId(jwt);
             return ApiResponse.<CreateOrderResponse>builder()
                     .code(HttpStatus.OK.value())
-                    .message("Payment order created successfully")
+                    .message("Tạo đơn thanh toán thành công")
                     .data(paymentOrderService.createOrder(
                             request.getCourseId(), studentId, httpRequest.getRemoteAddr()))
                     .build();
@@ -61,7 +61,7 @@ public class PaymentController {
             @AuthenticationPrincipal Jwt jwt, @PathVariable String orderId) {
         return ApiResponse.<OrderStatusResponse>builder()
                 .code(HttpStatus.OK.value())
-                .message("Order status retrieved successfully")
+                .message("Lấy trạng thái đơn hàng thành công")
                 .data(paymentOrderService.getOrder(orderId, userId(jwt)))
                 .build();
     }
@@ -77,7 +77,7 @@ public class PaymentController {
         Page<OrderHistoryResponse> result = paymentOrderService.getAdminOrderHistory(status, search, page, size);
         return ApiResponse.<java.util.List<OrderHistoryResponse>>builder()
                 .code(HttpStatus.OK.value())
-                .message("Order history retrieved successfully")
+                .message("Lấy lịch sử đơn hàng thành công")
                 .data(result.getContent())
                 .metaData(MetaData.builder()
                         .currentPage(result.getNumber() + 1)
@@ -98,7 +98,7 @@ public class PaymentController {
         requireRole(jwt, "ADMIN");
         return ApiResponse.<TeacherRevenueReportResponse>builder()
                 .code(HttpStatus.OK.value())
-                .message("Teacher revenue report retrieved successfully")
+                .message("Lấy báo cáo doanh thu giảng viên thành công")
                 .data(paymentOrderService.getAdminTeacherRevenue(from, to, page, size))
                 .build();
     }
@@ -114,7 +114,7 @@ public class PaymentController {
         requireRole(jwt, "ADMIN");
         return ApiResponse.<CourseRevenueReportResponse>builder()
                 .code(HttpStatus.OK.value())
-                .message("Teacher course revenue report retrieved successfully")
+                .message("Lấy báo cáo doanh thu khóa học của giảng viên thành công")
                 .data(paymentOrderService.getTeacherCourseRevenue(teacherId, from, to, page, size))
                 .build();
     }
@@ -129,7 +129,7 @@ public class PaymentController {
         requireRole(jwt, "TEACHER");
         return ApiResponse.<CourseRevenueReportResponse>builder()
                 .code(HttpStatus.OK.value())
-                .message("Course revenue report retrieved successfully")
+                .message("Lấy báo cáo doanh thu khóa học thành công")
                 .data(paymentOrderService.getTeacherCourseRevenue(userId(jwt), from, to, page, size))
                 .build();
     }
@@ -183,24 +183,24 @@ public class PaymentController {
 
     private String userId(Jwt jwt) {
         if (jwt == null) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authentication is required");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Vui lòng đăng nhập để tiếp tục");
         }
         String userId = jwt.getClaimAsString("userId");
         if (userId == null || userId.isBlank()) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authenticated user id is missing");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Không tìm thấy mã người dùng trong thông tin xác thực");
         }
         return userId;
     }
 
     private void requireRole(Jwt jwt, String role) {
         if (jwt == null || !("ROLE_" + role).equals(jwt.getClaimAsString("scope"))) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "This operation is not allowed");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Bạn không có quyền thực hiện thao tác này");
         }
     }
 
     private void requirePurchaser(Jwt jwt) {
         if (jwt == null || !List.of("ROLE_USER", "ROLE_STUDENT").contains(jwt.getClaimAsString("scope"))) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only learners can purchase courses");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Chỉ học viên mới được phép mua khóa học");
         }
     }
 }

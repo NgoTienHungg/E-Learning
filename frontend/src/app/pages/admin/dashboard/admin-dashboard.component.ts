@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { CourseService } from '../../../core/course.service';
 import { UserService } from '../../../core/user.service';
 import { Course } from '../../../core/course.models';
+import { environment } from '../../../../environments/environment';
 
 @Component({
   selector: 'app-admin-dashboard',
@@ -20,12 +21,7 @@ export class AdminDashboardComponent implements OnInit {
   totalCourses = 0;
   totalUsers = 0;
   loading = true;
-  readonly eurekaDashboardUrl =
-    typeof window !== 'undefined' &&
-    window.location.hostname !== 'localhost' &&
-    window.location.hostname !== '127.0.0.1'
-      ? `${window.location.protocol}//eureka.${window.location.hostname}/`
-      : 'http://localhost:8761/';
+  readonly eurekaDashboardUrl = environment.eurekaDashboardUrl;
 
   ngOnInit(): void {
     this.loadAdminData();

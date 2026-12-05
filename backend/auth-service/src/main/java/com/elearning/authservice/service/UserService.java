@@ -74,7 +74,8 @@ public class UserService {
     public List<StudentNameResponse> getStudentNames(List<String> userIds) {
         if (userIds == null || userIds.isEmpty() || userIds.size() > 100
                 || userIds.stream().anyMatch(id -> id == null || id.isBlank())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Provide between 1 and 100 student IDs");
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Vui lòng cung cấp từ 1 đến 100 mã học viên");
         }
 
         return userRepository.findAllByIdIn(Set.copyOf(userIds)).stream()
@@ -112,7 +113,7 @@ public class UserService {
     public ApiResponse<List<UserResponse>> searchUsers(String query, int page, int size) {
         String keyword = query == null ? "" : query.trim();
         if (keyword.length() < 2) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Search query must contain at least two characters");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Từ khóa tìm kiếm phải có ít nhất 2 ký tự");
         }
         if (page < 0 || size < 1) {
             throw new AppException(ErrorCode.INVALID_PAGINATION);

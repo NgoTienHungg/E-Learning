@@ -94,7 +94,7 @@ public class MeetingController {
     private String userId(Jwt jwt) {
         String userId = jwt == null ? null : jwt.getClaimAsString("userId");
         if (userId == null || userId.isBlank()) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authenticated user id is missing");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Không tìm thấy mã người dùng trong thông tin xác thực");
         }
         return userId;
     }
@@ -102,7 +102,7 @@ public class MeetingController {
     private String role(Jwt jwt) {
         String scope = jwt == null ? null : jwt.getClaimAsString("scope");
         if (scope == null || !scope.startsWith("ROLE_")) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Authenticated user role is missing");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Không tìm thấy vai trò người dùng trong thông tin xác thực");
         }
         return scope.substring("ROLE_".length());
     }

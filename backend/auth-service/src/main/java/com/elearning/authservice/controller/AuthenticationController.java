@@ -32,7 +32,7 @@ public class AuthenticationController {
 
         return ApiResponse.<AuthenticationResponse>builder()
                 .code(200)
-                .message("Authenticated successfully")
+                .message("Đăng nhập thành công")
                 .data(result)
                 .build();
     }
@@ -42,7 +42,7 @@ public class AuthenticationController {
         AuthenticationResponse result = authenticationService.authenticateAdmin(request);
         return ApiResponse.<AuthenticationResponse>builder()
                 .code(200)
-                .message("Admin authenticated successfully")
+                .message("Đăng nhập quản trị viên thành công")
                 .data(result)
                 .build();
     }
@@ -54,7 +54,7 @@ public class AuthenticationController {
         AuthenticationResponse result = authenticationService.setRole(jwt.getTokenValue(), request.getRole());
         return ApiResponse.<AuthenticationResponse>builder()
                 .code(200)
-                .message("Role saved successfully")
+                .message("Cập nhật vai trò thành công")
                 .data(result)
                 .build();
     }
@@ -65,7 +65,7 @@ public class AuthenticationController {
 
         return ApiResponse.<IntrospectResponse>builder()
                 .code(200)
-                .message("Introspect token successfully")
+                .message("Kiểm tra token thành công")
                 .data(result)
                 .build();
     }
@@ -77,7 +77,7 @@ public class AuthenticationController {
 
         return ApiResponse.<AuthenticationResponse>builder()
                 .code(200)
-                .message("Token refreshed successfully")
+                .message("Làm mới token thành công")
                 .data(result)
                 .build();
     }
@@ -88,7 +88,7 @@ public class AuthenticationController {
 
         return ApiResponse.<Void>builder()
                 .code(200)
-                .message("Logged out successfully")
+                .message("Đăng xuất thành công")
                 .build();
     }
 }

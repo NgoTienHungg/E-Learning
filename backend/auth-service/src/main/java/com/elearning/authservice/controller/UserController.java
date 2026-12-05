@@ -144,12 +144,12 @@ public class UserController {
     private void validateInternalApiKey(String apiKey) {
         if (internalServiceApiKey.isBlank()) {
             throw new ResponseStatusException(
-                    HttpStatus.SERVICE_UNAVAILABLE, "Internal service API key is not configured");
+                    HttpStatus.SERVICE_UNAVAILABLE, "Chưa cấu hình khóa API dùng cho giao tiếp nội bộ");
         }
         if (apiKey == null || !MessageDigest.isEqual(
                 internalServiceApiKey.getBytes(StandardCharsets.UTF_8),
                 apiKey.getBytes(StandardCharsets.UTF_8))) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid internal service API key");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Khóa API nội bộ không hợp lệ");
         }
     }
 }
