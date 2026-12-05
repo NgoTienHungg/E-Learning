@@ -4,32 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="6f5af22b-0c43-429b-8524-26ef58325819" name="Changes" comment="cấu hình môi trường, dockercompose để deploy">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/auth-service/src/main/java/com/elearning/authservice/config/CustomJwtDecoder.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/auth-service/src/main/java/com/elearning/authservice/config/CustomJwtDecoder.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/auth-service/src/main/java/com/elearning/authservice/controller/AuthenticationController.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/auth-service/src/main/java/com/elearning/authservice/controller/AuthenticationController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/auth-service/src/main/java/com/elearning/authservice/controller/UserController.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/auth-service/src/main/java/com/elearning/authservice/controller/UserController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/auth-service/src/main/java/com/elearning/authservice/dto/request/UpdateAccountStatusRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/auth-service/src/main/java/com/elearning/authservice/dto/request/UpdateAccountStatusRequest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/auth-service/src/main/java/com/elearning/authservice/dto/request/UpdateProfileRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/auth-service/src/main/java/com/elearning/authservice/dto/request/UpdateProfileRequest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/auth-service/src/main/java/com/elearning/authservice/service/UserService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/auth-service/src/main/java/com/elearning/authservice/service/UserService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/meeting-service/src/main/java/com/elearning/meeting/controller/MeetingController.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/meeting-service/src/main/java/com/elearning/meeting/controller/MeetingController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/meeting-service/src/main/java/com/elearning/meeting/controller/MeetingNotificationController.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/meeting-service/src/main/java/com/elearning/meeting/controller/MeetingNotificationController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/meeting-service/src/main/java/com/elearning/meeting/dto/request/CreateMeetingRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/meeting-service/src/main/java/com/elearning/meeting/dto/request/CreateMeetingRequest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/meeting-service/src/main/java/com/elearning/meeting/dto/request/UpdateParticipantMediaPermissionsRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/meeting-service/src/main/java/com/elearning/meeting/dto/request/UpdateParticipantMediaPermissionsRequest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/meeting-service/src/main/java/com/elearning/meeting/exception/GlobalExceptionHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/meeting-service/src/main/java/com/elearning/meeting/exception/GlobalExceptionHandler.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/meeting-service/src/main/java/com/elearning/meeting/service/LiveKitTokenService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/meeting-service/src/main/java/com/elearning/meeting/service/LiveKitTokenService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/meeting-service/src/main/java/com/elearning/meeting/service/MeetingService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/meeting-service/src/main/java/com/elearning/meeting/service/MeetingService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/elearning/paymentservice/controller/PaymentController.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/elearning/paymentservice/controller/PaymentController.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/elearning/paymentservice/dto/request/CreateOrderRequest.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/elearning/paymentservice/dto/request/CreateOrderRequest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/elearning/paymentservice/exception/GlobalExceptionHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/elearning/paymentservice/exception/GlobalExceptionHandler.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/elearning/paymentservice/service/CourseCatalogService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/elearning/paymentservice/service/CourseCatalogService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/elearning/paymentservice/service/PaymentOrderService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/elearning/paymentservice/service/PaymentOrderService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/elearning/paymentservice/service/VnpayGatewayService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/payment-service/src/main/java/com/elearning/paymentservice/service/VnpayGatewayService.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/admin/dashboard/admin-dashboard.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/admin/dashboard/admin-dashboard.component.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/teacher/dashboard/teacher-dashboard.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/teacher/dashboard/teacher-dashboard.component.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/environments/environment.prod.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/environments/environment.prod.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/environments/environment.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/environments/environment.ts" afterDir="false" />
-    </list>
+    <list default="true" id="6f5af22b-0c43-429b-8524-26ef58325819" name="Changes" comment="- fix đường dẫn eureka&#10;- thêm message bắt lỗi exception cụ thể ở meeting-service, payment-service" />
     <list id="e0574552-e096-4ece-b06c-009794e793e3" name="nocommit" comment="">
       <change afterPath="$PROJECT_DIR$/backend/auth-service/src/test/java/com/elearning/authservice/service/AuthenticationServiceTest.java" afterDir="false" />
       <change afterPath="$PROJECT_DIR$/backend/course-service/src/test/java/com/elearning/course/security/AuthenticatedUserIdTest.java" afterDir="false" />
@@ -378,7 +353,7 @@
       <workItem from="1796262321533" duration="7514000" />
       <workItem from="1796372572831" duration="7860000" />
       <workItem from="1796460436881" duration="4186000" />
-      <workItem from="1796465739865" duration="1835000" />
+      <workItem from="1796465739865" duration="2706000" />
     </task>
     <task id="LOCAL-00001" summary="- Init auth-service&#10;- login(jwt), logout">
       <option name="closed" value="true" />
@@ -468,7 +443,15 @@
       <option name="project" value="LOCAL" />
       <updated>1796377375510</updated>
     </task>
-    <option name="localTasksCounter" value="12" />
+    <task id="LOCAL-00012" summary="- fix đường dẫn eureka&#10;- thêm message bắt lỗi exception cụ thể ở meeting-service, payment-service">
+      <option name="closed" value="true" />
+      <created>1796467839034</created>
+      <option name="number" value="00012" />
+      <option name="presentableId" value="LOCAL-00012" />
+      <option name="project" value="LOCAL" />
+      <updated>1796467839035</updated>
+    </task>
+    <option name="localTasksCounter" value="13" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -511,6 +494,7 @@
     <MESSAGE value="teacher xem thông tin học viên và tiến độ&#10;sửa fe báo cáo" />
     <MESSAGE value="sửa cấu trúc luồng api lấy thông tin khóa học và danh sách student" />
     <MESSAGE value="cấu hình môi trường, dockercompose để deploy" />
-    <option name="LAST_COMMIT_MESSAGE" value="cấu hình môi trường, dockercompose để deploy" />
+    <MESSAGE value="- fix đường dẫn eureka&#10;- thêm message bắt lỗi exception cụ thể ở meeting-service, payment-service" />
+    <option name="LAST_COMMIT_MESSAGE" value="- fix đường dẫn eureka&#10;- thêm message bắt lỗi exception cụ thể ở meeting-service, payment-service" />
   </component>
 </project>
