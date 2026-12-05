@@ -8,6 +8,10 @@
 		}
 	}
 
+	handle /auth/callback {
+		reverse_proxy frontend:80
+	}
+
 	@api path /api/* /auth/* /users/* /oauth2/* /login/oauth2/* /media/*
 	handle @api {
 		reverse_proxy api-gateway:8080
@@ -20,4 +24,8 @@
 
 storage.{$DOMAIN} {
 	reverse_proxy minio:9000
+}
+
+eureka.{$DOMAIN} {
+	reverse_proxy discovery:8761
 }

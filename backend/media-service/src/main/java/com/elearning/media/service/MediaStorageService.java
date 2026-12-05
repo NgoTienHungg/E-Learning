@@ -39,8 +39,13 @@ public class MediaStorageService {
     @Value("${minio.bucket}")
     private String bucket;
 
+    @Value("${minio.public-endpoint}")
+    private String publicEndpoint;
+
     @Value("${media.cleanup.pending-ttl-hours:24}")
     private int pendingTtlHours;
+
+    private volatile boolean bucketPolicyApplied = false;
 
     public MediaStorageService(
             @Qualifier("minioClient") MinioClient minioClient,
@@ -81,8 +86,7 @@ public class MediaStorageService {
                                 .object(objectName)
                                 .stream(inputStream, file.getSize(), -1)
                                 .contentType(contentType)
-                                .build()
-                );
+                                .build());
             }
 
             // 2. Lưu metadata vào DB với trạng thái PENDING
@@ -98,7 +102,9 @@ public class MediaStorageService {
 
             mediaFile = mediaFileRepository.save(mediaFile);
 
-            String url = getPresignedUrl(objectName, 7 * 24 * 3600); // 7 ngày
+            String url = isPublicFolder(folder)
+                    ? buildPublicUrl(objectName)
+                    : getPresignedUrl(objectName, 7 * 24 * 3600); // 7 ngày
 
             return MediaResponse.builder()
                     .id(mediaFile.getId())
@@ -155,8 +161,7 @@ public class MediaStorageService {
                                 .object(rawObjectName)
                                 .stream(inputStream, file.getSize(), -1)
                                 .contentType(contentType)
-                                .build()
-                );
+                                .build());
             }
 
             // 2. Lưu vào DB với trạng thái PROCESSING và commit ngay (saveAndFlush)
@@ -281,8 +286,7 @@ public class MediaStorageService {
                             .bucket(bucket)
                             .object(objectName)
                             .expiry(Math.max(expiryInSeconds, 60), TimeUnit.SECONDS)
-                            .build()
-            );
+                            .build());
         } catch (Exception e) {
             log.error("Failed to get presigned URL for {}: {}", objectName, e.getMessage(), e);
             throw new AppException(ErrorCode.PRESIGNED_URL_FAILED);
@@ -296,8 +300,7 @@ public class MediaStorageService {
                     RemoveObjectArgs.builder()
                             .bucket(bucket)
                             .object(objectName)
-                            .build()
-            );
+                            .build());
 
             mediaFileRepository.findByFileName(objectName)
                     .ifPresent(mediaFileRepository::delete);
@@ -315,8 +318,7 @@ public class MediaStorageService {
                     StatObjectArgs.builder()
                             .bucket(bucket)
                             .object(objectName)
-                            .build()
-            );
+                            .build());
         } catch (Exception e) {
             log.error("File not found in MinIO {}: {}", objectName, e.getMessage());
             throw new AppException(ErrorCode.FILE_NOT_FOUND);
@@ -329,8 +331,7 @@ public class MediaStorageService {
                     GetObjectArgs.builder()
                             .bucket(bucket)
                             .object(objectName)
-                            .build()
-            );
+                            .build());
             return new InputStreamResource(inputStream);
         } catch (Exception e) {
             log.error("Failed to download file {} from MinIO: {}", objectName, e.getMessage(), e);
@@ -357,8 +358,7 @@ public class MediaStorageService {
                         RemoveObjectArgs.builder()
                                 .bucket(file.getBucket())
                                 .object(file.getFileName())
-                                .build()
-                );
+                                .build());
                 // Xoá bản ghi DB
                 mediaFileRepository.delete(file);
                 deletedCount++;
@@ -378,6 +378,41 @@ public class MediaStorageService {
             minioClient.makeBucket(MakeBucketArgs.builder().bucket(bucket).build());
             log.info("Bucket '{}' created successfully in MinIO.", bucket);
         }
+        if (!bucketPolicyApplied) {
+            String policy = """
+                    {
+                      "Version": "2012-10-17",
+                      "Statement": [
+                        {
+                          "Effect": "Allow",
+                          "Principal": {"AWS": ["*"]},
+                          "Action": ["s3:GetObject"],
+                          "Resource": [
+                            "arn:aws:s3:::%s/courses/*",
+                            "arn:aws:s3:::%s/avatars/*",
+                            "arn:aws:s3:::%s/images/*"
+                          ]
+                        }
+                      ]
+                    }
+                    """.formatted(bucket, bucket, bucket);
+            minioClient.setBucketPolicy(
+                    SetBucketPolicyArgs.builder().bucket(bucket).config(policy).build()
+            );
+            bucketPolicyApplied = true;
+        }
+    }
+    private boolean isPublicFolder(String folder) {
+        return "courses".equalsIgnoreCase(folder)
+                || "avatars".equalsIgnoreCase(folder)
+                || "images".equalsIgnoreCase(folder);
+    }
+
+    private String buildPublicUrl(String objectName) {
+        String base = publicEndpoint.endsWith("/")
+                ? publicEndpoint.substring(0, publicEndpoint.length() - 1)
+                : publicEndpoint;
+        return base + "/" + bucket + "/" + objectName;
     }
 
     private String resolveFolder(String contentType, String customFolder) {
