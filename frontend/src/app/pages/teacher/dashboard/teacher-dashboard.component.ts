@@ -229,7 +229,7 @@ export class TeacherDashboardComponent implements OnInit, OnDestroy {
         this.uploadingThumbnail = false;
         // Set presigned URL or direct URL
         this.courseForm.thumbnailUrl = res.url || res.fileName || '';
-        this.showToast('Ảnh đại diện đã được lưu thành công.');
+        this.showToast('Đã lưu thumbnail.');
       },
       error: () => {
         this.uploadingThumbnail = false;
@@ -297,13 +297,20 @@ export class TeacherDashboardComponent implements OnInit, OnDestroy {
 
   togglePublishStatus(course: Course): void {
     const nextStatus: PublishStatus = course.publishStatus === 'PUBLISHED' ? 'DRAFT' : 'PUBLISHED';
+
     this.courseService.publishCourse(course.id, nextStatus).subscribe({
       next: updated => {
         course.publishStatus = updated.publishStatus;
         this.showToast(`Khóa học đã chuyển sang trạng thái: ${updated.publishStatus}`);
       },
-      error: () => {
-        this.showToast('Lỗi thay đổi trạng thái phát hành khóa học.');
+      error: (err) => {
+        const backendCode: number | undefined = err?.error?.code;
+        const backendMsg: string = err?.error?.message || '';
+        if (backendCode === 3008) {
+          this.showToast(backendMsg || 'Khóa học cần có ít nhất 1 bài học để phát hành.');
+        } else {
+          this.showToast(backendMsg || 'Lỗi thay đổi trạng thái phát hành khóa học.');
+        }
       }
     });
   }
@@ -375,8 +382,8 @@ export class TeacherDashboardComponent implements OnInit, OnDestroy {
 
   changeEnrollmentPage(page: number): void {
     if (page < 0 || page >= this.enrollmentTotalPages
-        || (page === this.enrollmentPage && !this.enrollmentError)
-        || this.loadingEnrollments) {
+      || (page === this.enrollmentPage && !this.enrollmentError)
+      || this.loadingEnrollments) {
       return;
     }
     this.loadCourseEnrollments(page);
