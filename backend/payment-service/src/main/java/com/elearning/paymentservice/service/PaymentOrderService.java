@@ -83,7 +83,8 @@ public class PaymentOrderService {
         log.info("Creating payment order for student {} and course {}", studentId, courseId);
         CourseDetails course = courseCatalogService.getPublishedCourse(courseId);
         if (studentId.equals(course.getTeacherId())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Course owners do not need to purchase their own course");
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "Chủ khóa học không cần mua khóa học của chính mình");
         }
         LocalDateTime vnpayTransactionDate = LocalDateTime.now(ZoneId.of("Asia/Ho_Chi_Minh"))
                 .withNano(0);
@@ -104,7 +105,7 @@ public class PaymentOrderService {
         String normalizedStatus = status == null || status.isBlank() ? null : status.trim().toUpperCase();
         if (normalizedStatus != null
                 && !List.of("PENDING", "PAID", "ENROLLED", "CANCELLED").contains(normalizedStatus)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Order status is invalid");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Trạng thái đơn hàng không hợp lệ");
         }
         String normalizedSearch = search == null || search.isBlank() ? null : search.trim();
         List<String> matchingStudentIds = findStudentIdsByName(normalizedSearch);
@@ -271,7 +272,7 @@ public class PaymentOrderService {
         }
 
         if (internalServiceApiKey.isBlank()) {
-            throw new IllegalStateException("Internal service API key is not configured");
+            throw new IllegalStateException("Chưa cấu hình khóa API dùng cho giao tiếp nội bộ");
         }
         paidEnrollmentClient.enrollPaidCourse(
                 internalServiceApiKey, new PaidEnrollmentRequest(order.getCourseId(), order.getStudentId()));
@@ -284,9 +285,9 @@ public class PaymentOrderService {
     @Transactional(readOnly = true)
     public OrderStatusResponse getOrder(String orderId, String studentId) {
         Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Order was not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy đơn hàng"));
         if (!order.getStudentId().equals(studentId)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Order does not belong to the current user");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Đơn hàng không thuộc về người dùng hiện tại");
         }
         return orderMapper.toOrderStatusResponse(order);
     }
@@ -310,7 +311,7 @@ public class PaymentOrderService {
         try {
             return LocalDateTime.parse(value, java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
         } catch (java.time.format.DateTimeParseException exception) {
-            throw new IllegalArgumentException("VNPay payment date is invalid", exception);
+            throw new IllegalArgumentException("Ngày thanh toán VNPay không hợp lệ", exception);
         }
     }
 
@@ -318,20 +319,20 @@ public class PaymentOrderService {
         try {
             return objectMapper.writeValueAsString(value);
         } catch (JsonProcessingException exception) {
-            throw new IllegalStateException("Unable to serialize VNPay callback", exception);
+            throw new IllegalStateException("Không thể chuyển đổi dữ liệu callback VNPay", exception);
         }
     }
 
     private PageRequest pageRequest(int page, int size, String sort) {
         if (page < 0 || size < 1) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Page and size must be positive");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Số trang phải từ 0 và kích thước trang phải lớn hơn 0");
         }
         return PageRequest.of(page, Math.min(size, 100), Sort.by(Sort.Direction.DESC, sort));
     }
 
     private Pageable reportPageable(int page, int size) {
         if (page < 0 || size < 1) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Page and size must be positive");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Số trang phải từ 0 và kích thước trang phải lớn hơn 0");
         }
         return PageRequest.of(page, Math.min(size, 100));
     }
@@ -344,7 +345,7 @@ public class PaymentOrderService {
 
     private void validateDateRange(LocalDate from, LocalDate to) {
         if (from == null || to == null || from.isAfter(to)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A valid date range is required");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Khoảng thời gian báo cáo không hợp lệ");
         }
     }
 
@@ -358,7 +359,7 @@ public class PaymentOrderService {
         do {
             var result = userProfileClient.searchAdminUsers(search, page, 100);
             if (result == null || result.getData() == null || result.getMetadata() == null) {
-                throw new IllegalStateException("User search service returned an invalid response");
+                throw new IllegalStateException("Dịch vụ tìm kiếm người dùng trả về dữ liệu không hợp lệ");
             }
             result.getData().stream()
                     .map(UserProfileResponse::getId)
@@ -400,7 +401,7 @@ public class PaymentOrderService {
             com.elearning.paymentservice.dto.response.UserProfileApiResponse response, String description) {
         UserProfileResponse profile = response == null ? null : response.getData();
         if (profile == null) {
-            throw new IllegalStateException(description + " profile could not be loaded");
+            throw new IllegalStateException("Không thể tải hồ sơ " + description);
         }
         return profile;
     }

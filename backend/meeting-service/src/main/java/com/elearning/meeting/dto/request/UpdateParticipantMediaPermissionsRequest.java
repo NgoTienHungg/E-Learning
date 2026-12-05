@@ -10,9 +10,9 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class UpdateParticipantMediaPermissionsRequest {
 
-    @NotNull
+    @NotNull(message = "Quyền phát micro không được để trống")
     private Boolean canPublishMicrophone;
 
-    @NotNull
+    @NotNull(message = "Quyền phát camera không được để trống")
     private Boolean canPublishCamera;
 }

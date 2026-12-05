@@ -13,6 +13,6 @@ import lombok.Setter;
 @AllArgsConstructor
 @Builder
 public class CreateOrderRequest {
-    @NotBlank
+    @NotBlank(message = "Mã khóa học không được để trống")
     private String courseId;
 }

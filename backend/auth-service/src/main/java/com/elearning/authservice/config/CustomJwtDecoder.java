@@ -33,9 +33,9 @@ public class CustomJwtDecoder implements JwtDecoder {
             var response = authenticationService.introspect(
                     IntrospectRequest.builder().token(token).build());
 
-            if (!response.isValid()) throw new JwtException("Token invalid");
+            if (!response.isValid()) throw new JwtException("Token không hợp lệ");
         } catch (JOSEException | ParseException e) {
-            throw new JwtException(e.getMessage());
+            throw new JwtException("Token không hợp lệ", e);
         }
 
         if (Objects.isNull(nimbusJwtDecoder)) {

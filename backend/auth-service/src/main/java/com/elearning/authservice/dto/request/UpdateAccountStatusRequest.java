@@ -8,7 +8,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class UpdateAccountStatusRequest {
-    @NotBlank
+    @NotBlank(message = "Trạng thái tài khoản không được để trống")
     @Pattern(regexp = "ACTIVE|LOCKED", message = "Trạng thái tài khoản không hợp lệ")
     private String accountStatus;
 }

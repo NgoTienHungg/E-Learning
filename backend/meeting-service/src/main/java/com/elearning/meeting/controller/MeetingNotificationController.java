@@ -54,7 +54,7 @@ public class MeetingNotificationController {
     private String userId(Jwt jwt) {
         String userId = jwt == null ? null : jwt.getClaimAsString("userId");
         if (userId == null || userId.isBlank()) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Authenticated user id is missing");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Không tìm thấy mã người dùng trong thông tin xác thực");
         }
         return userId;
     }
