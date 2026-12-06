@@ -108,7 +108,7 @@ public class MeetingService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Cuộc họp đã bị hủy");
         }
         if (liveKitServerUrl == null || liveKitServerUrl.isBlank()) {
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "LiveKit URL is not configured");
+            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Chưa cấu hình địa chỉ LiveKit");
         }
 
         boolean moderator = "TEACHER".equals(role);
@@ -170,7 +170,7 @@ public class MeetingService {
             InternalApiResponse<CourseDetails> response =
                     courseServiceFeignClient.getCourseRoster(courseId, internalServiceApiKey);
             if (response == null || response.getData() == null) {
-                throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Course service returned an empty roster");
+                throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Dịch vụ khóa học không trả về danh sách lớp học");
             }
             return response.getData();
         } catch (FeignException exception) {
@@ -184,7 +184,7 @@ public class MeetingService {
                     courseServiceFeignClient.getStudentCourseIds(studentId, internalServiceApiKey);
             if (response == null || response.getData() == null) {
                 throw new ResponseStatusException(
-                        HttpStatus.BAD_GATEWAY, "Course service returned an empty course list");
+                        HttpStatus.BAD_GATEWAY, "Dịch vụ khóa học không trả về danh sách khóa học");
             }
             return response.getData();
         } catch (FeignException exception) {
@@ -198,8 +198,8 @@ public class MeetingService {
                 ? HttpStatus.NOT_FOUND
                 : HttpStatus.BAD_GATEWAY;
         String message = status == HttpStatus.NOT_FOUND
-                ? "Course or student was not found"
-                : "Course service is unavailable";
+                ? "Không tìm thấy khóa học hoặc học viên"
+                : "Dịch vụ khóa học hiện không khả dụng";
         return new ResponseStatusException(status, message, exception);
     }
 }

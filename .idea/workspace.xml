@@ -4,22 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="6f5af22b-0c43-429b-8524-26ef58325819" name="Changes" comment="sửa cấu trúc luồng api lấy thông tin khóa học và danh sách student">
-      <change afterPath="$PROJECT_DIR$/.env.example" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/.dockerignore" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/Dockerfile" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/compose.prod.yaml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/deploy/Caddyfile" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/deploy/mysql/01-databases.sql" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/docs/deployment.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/frontend/.dockerignore" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/frontend/Dockerfile" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/frontend/deploy/nginx.conf" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/frontend/src/environments/environment.prod.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/.env.example" beforeDir="false" afterPath="$PROJECT_DIR$/backend/.env.example" afterDir="false" />
-    </list>
+    <list default="true" id="6f5af22b-0c43-429b-8524-26ef58325819" name="Changes" comment="- fix đường dẫn eureka&#10;- thêm message bắt lỗi exception cụ thể ở meeting-service, payment-service" />
     <list id="e0574552-e096-4ece-b06c-009794e793e3" name="nocommit" comment="">
       <change afterPath="$PROJECT_DIR$/backend/auth-service/src/test/java/com/elearning/authservice/service/AuthenticationServiceTest.java" afterDir="false" />
       <change afterPath="$PROJECT_DIR$/backend/course-service/src/test/java/com/elearning/course/security/AuthenticatedUserIdTest.java" afterDir="false" />
@@ -31,7 +16,6 @@
       <change afterPath="$PROJECT_DIR$/backend/payment-service/src/test/java/com/elearning/paymentservice/PaymentServiceApplicationTests.java" afterDir="false" />
       <change afterPath="$PROJECT_DIR$/backend/payment-service/src/test/java/com/elearning/paymentservice/service/PaymentOrderServiceTest.java" afterDir="false" />
       <change afterPath="$PROJECT_DIR$/backend/payment-service/src/test/java/com/elearning/paymentservice/service/VnpayGatewayServiceTest.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/backend/auth-service/src/test/java/com/elearning/authservice/service/UserServiceTest.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/auth-service/src/test/java/com/elearning/authservice/service/UserServiceTest.java" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -39,7 +23,7 @@
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
   <component name="EmbeddingIndexingInfo">
-    <option name="cachedIndexableFilesCount" value="333" />
+    <option name="cachedIndexableFilesCount" value="332" />
   </component>
   <component name="ExternalProjectsData">
     <projectState path="$PROJECT_DIR$/backend/discovery-service">
@@ -367,7 +351,9 @@
       <workItem from="1796139183180" duration="8942000" />
       <workItem from="1796185047009" duration="14557000" />
       <workItem from="1796262321533" duration="7514000" />
-      <workItem from="1796372572831" duration="4514000" />
+      <workItem from="1796372572831" duration="7860000" />
+      <workItem from="1796460436881" duration="4186000" />
+      <workItem from="1796465739865" duration="2706000" />
     </task>
     <task id="LOCAL-00001" summary="- Init auth-service&#10;- login(jwt), logout">
       <option name="closed" value="true" />
@@ -449,13 +435,44 @@
       <option name="project" value="LOCAL" />
       <updated>1796374229539</updated>
     </task>
-    <option name="localTasksCounter" value="11" />
+    <task id="LOCAL-00011" summary="cấu hình môi trường, dockercompose để deploy">
+      <option name="closed" value="true" />
+      <created>1796377375510</created>
+      <option name="number" value="00011" />
+      <option name="presentableId" value="LOCAL-00011" />
+      <option name="project" value="LOCAL" />
+      <updated>1796377375510</updated>
+    </task>
+    <task id="LOCAL-00012" summary="- fix đường dẫn eureka&#10;- thêm message bắt lỗi exception cụ thể ở meeting-service, payment-service">
+      <option name="closed" value="true" />
+      <created>1796467839034</created>
+      <option name="number" value="00012" />
+      <option name="presentableId" value="LOCAL-00012" />
+      <option name="project" value="LOCAL" />
+      <updated>1796467839035</updated>
+    </task>
+    <option name="localTasksCounter" value="13" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
   </component>
   <component name="Vcs.Log.Tabs.Properties">
+    <option name="RECENT_FILTERS">
+      <map>
+        <entry key="User">
+          <value>
+            <list>
+              <RecentGroup>
+                <option name="FILTER_VALUES">
+                  <option value="*" />
+                </option>
+              </RecentGroup>
+            </list>
+          </value>
+        </entry>
+      </map>
+    </option>
     <option name="TAB_STATES">
       <map>
         <entry key="MAIN">
@@ -476,6 +493,8 @@
     <MESSAGE value="admin khóa/mở tài khoản, đổi mk&#10;quyền xem khóa học/mua của teacher" />
     <MESSAGE value="teacher xem thông tin học viên và tiến độ&#10;sửa fe báo cáo" />
     <MESSAGE value="sửa cấu trúc luồng api lấy thông tin khóa học và danh sách student" />
-    <option name="LAST_COMMIT_MESSAGE" value="sửa cấu trúc luồng api lấy thông tin khóa học và danh sách student" />
+    <MESSAGE value="cấu hình môi trường, dockercompose để deploy" />
+    <MESSAGE value="- fix đường dẫn eureka&#10;- thêm message bắt lỗi exception cụ thể ở meeting-service, payment-service" />
+    <option name="LAST_COMMIT_MESSAGE" value="- fix đường dẫn eureka&#10;- thêm message bắt lỗi exception cụ thể ở meeting-service, payment-service" />
   </component>
 </project>

@@ -1,3 +1,4 @@
 export const environment = {
-  apiGatewayUrl: ''
+  apiGatewayUrl: '',
+  eurekaDashboardUrl: 'https://eureka.zenedu.duckdns.org/'
 };

@@ -15,17 +15,17 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class CreateMeetingRequest {
 
-    @NotBlank
+    @NotBlank(message = "Mã khóa học không được để trống")
     private String courseId;
 
-    @NotBlank
-    @Size(max = 180)
+    @NotBlank(message = "Tiêu đề cuộc họp không được để trống")
+    @Size(max = 180, message = "Tiêu đề cuộc họp không được vượt quá 180 ký tự")
     private String title;
 
-    @NotNull
+    @NotNull(message = "Thời gian bắt đầu không được để trống")
     private LocalDateTime startTime;
 
-    @NotNull
+    @NotNull(message = "Thời gian kết thúc không được để trống")
     private LocalDateTime endTime;
 
     @AssertTrue(message = "Thời gian kết thúc phải sau thời gian bắt đầu")

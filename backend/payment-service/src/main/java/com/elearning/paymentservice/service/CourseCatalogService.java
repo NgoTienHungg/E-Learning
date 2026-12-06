@@ -25,14 +25,14 @@ public class CourseCatalogService {
     public CourseDetails getPublishedCourse(String courseId) {
         CourseDetails course = getCourseDetails(courseId);
         if (!"PUBLISHED".equals(course.getPublishStatus())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Course is not published");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Khóa học chưa được phát hành");
         }
         if (Boolean.TRUE.equals(course.getIsFree())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Free courses do not require payment");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Khóa học miễn phí không cần thanh toán");
         }
         BigDecimal price = course.getPrice();
         if (price == null || price.signum() <= 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Course price must be greater than zero");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Giá khóa học phải lớn hơn 0");
         }
         return course;
     }
@@ -49,11 +49,11 @@ public class CourseCatalogService {
         }
         CourseCatalogResponse catalogCourse = response == null ? null : response.getData();
         if (catalogCourse == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Course was not found");
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy khóa học");
         }
         CourseDetails course = courseCatalogMapper.toCourseDetails(catalogCourse);
         if (!courseId.equals(course.getId())) {
-            throw new IllegalStateException("Course service returned an unexpected course");
+            throw new IllegalStateException("Dịch vụ khóa học trả về dữ liệu khóa học không hợp lệ");
         }
         return course;
     }

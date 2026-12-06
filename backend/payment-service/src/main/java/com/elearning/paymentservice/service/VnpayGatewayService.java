@@ -50,7 +50,7 @@ public class VnpayGatewayService {
     public String createPaymentUrl(
             String orderId, BigDecimal amount, String ipAddress, LocalDateTime transactionCreateDate) {
         if (tmnCode.isBlank() || hashSecret.isBlank()) {
-            throw new IllegalStateException("VNPay TMN code and hash secret must be configured");
+            throw new IllegalStateException("Chưa cấu hình mã TMN và khóa bí mật VNPay");
         }
         SortedMap<String, String> params = new TreeMap<>();
         params.put("vnp_Version", version);
@@ -59,7 +59,7 @@ public class VnpayGatewayService {
         params.put("vnp_Amount", amount.multiply(BigDecimal.valueOf(100)).longValueExact() + "");
         params.put("vnp_CurrCode", "VND");
         params.put("vnp_TxnRef", orderId);
-        params.put("vnp_OrderInfo", "Payment for course order " + orderId);
+        params.put("vnp_OrderInfo", "Thanh toán đơn hàng khóa học " + orderId);
         params.put("vnp_OrderType", orderType);
         params.put("vnp_Locale", "vn");
         params.put("vnp_ReturnUrl", returnUrl);
@@ -75,7 +75,7 @@ public class VnpayGatewayService {
     // Kiểm tra chữ ký callback để chỉ xử lý kết quả thanh toán do VNPay gửi và chưa bị sửa đổi.
     public boolean hasValidSignature(Map<String, String> requestParams) {
         if (hashSecret.isBlank()) {
-            throw new IllegalStateException("VNPay hash secret must be configured");
+            throw new IllegalStateException("Chưa cấu hình khóa bí mật VNPay");
         }
         SortedMap<String, String> params = new TreeMap<>();
         requestParams.forEach((key, value) -> {
@@ -114,7 +114,7 @@ public class VnpayGatewayService {
             }
             return hex.toString();
         } catch (Exception exception) {
-            throw new IllegalStateException("Unable to sign VNPay request", exception);
+            throw new IllegalStateException("Không thể tạo chữ ký cho yêu cầu VNPay", exception);
         }
     }
 }

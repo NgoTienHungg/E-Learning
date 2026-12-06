@@ -38,7 +38,7 @@ public class LiveKitTokenService {
     public String createToken(String roomName, String userId, String displayName, boolean moderator) {
         if (apiKey == null || apiKey.isBlank() || apiSecret == null || apiSecret.isBlank()) {
             throw new ResponseStatusException(
-                    HttpStatus.SERVICE_UNAVAILABLE, "LiveKit credentials are not configured");
+                    HttpStatus.SERVICE_UNAVAILABLE, "Chưa cấu hình thông tin xác thực LiveKit");
         }
 
         AccessToken token = new AccessToken(apiKey, apiSecret);
@@ -66,7 +66,7 @@ public class LiveKitTokenService {
             boolean canPublishCamera) {
         if (liveKitUrl == null || liveKitUrl.isBlank()) {
             throw new ResponseStatusException(
-                    HttpStatus.SERVICE_UNAVAILABLE, "LiveKit URL is not configured");
+                    HttpStatus.SERVICE_UNAVAILABLE, "Chưa cấu hình địa chỉ LiveKit");
         }
 
         LivekitModels.ParticipantPermission.Builder permission =
@@ -85,10 +85,10 @@ public class LiveKitTokenService {
             RoomServiceClient client = RoomServiceClient.createClient(liveKitUrl, apiKey, apiSecret);
             executeRequired(
                     client.updateParticipant(roomName, identity, null, null, permission.build(), null),
-                    "Could not update LiveKit participant permissions");
+                    "Không thể cập nhật quyền của người tham gia trên LiveKit");
             LivekitModels.ParticipantInfo participant = executeRequired(
                     client.getParticipant(roomName, identity),
-                    "Could not load LiveKit participant tracks");
+                    "Không thể tải danh sách luồng media của người tham gia trên LiveKit");
             for (LivekitModels.TrackInfo track : participant.getTracksList()) {
                 boolean revokeTrack =
                         (track.getSource() == TrackSource.MICROPHONE && !canPublishMicrophone)
@@ -96,13 +96,13 @@ public class LiveKitTokenService {
                 if (revokeTrack) {
                     executeRequired(
                             client.mutePublishedTrack(roomName, identity, track.getSid(), true),
-                            "Could not mute a revoked LiveKit track");
+                            "Không thể tắt luồng media đã bị thu hồi quyền trên LiveKit");
                 }
             }
         } catch (IOException exception) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_GATEWAY,
-                    "Could not update LiveKit participant permissions",
+                    "Không thể cập nhật quyền của người tham gia trên LiveKit",
                     exception);
         }
     }
