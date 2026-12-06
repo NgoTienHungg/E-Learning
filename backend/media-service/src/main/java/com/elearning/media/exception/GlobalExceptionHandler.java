@@ -15,7 +15,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiResponse<Void>> handleAppException(AppException exception) {
         log.error("AppException: {}", exception.getMessage());
         ErrorCode errorCode = exception.getErrorCode();
-        return ResponseEntity.status(errorCode.getCode())
+        return ResponseEntity.status(errorCode.getHttpStatusCode())
                 .body(ApiResponse.<Void>builder()
                         .code(errorCode.getCode())
                         .message(errorCode.getMessage())
@@ -25,20 +25,22 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<ApiResponse<Void>> handleMaxSizeException(MaxUploadSizeExceededException exc) {
         log.error("File size limit exceeded: {}", exc.getMessage());
-        return ResponseEntity.status(400)
+        ErrorCode errorCode = ErrorCode.FILE_SIZE_EXCEEDED;
+        return ResponseEntity.status(errorCode.getHttpStatusCode())
                 .body(ApiResponse.<Void>builder()
-                        .code(400)
-                        .message("File size exceeds configured maximum limit")
+                        .code(errorCode.getCode())
+                        .message(errorCode.getMessage())
                         .build());
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Void>> handleGeneralException(Exception exception) {
         log.error("Unexpected error: ", exception);
-        return ResponseEntity.status(500)
+        ErrorCode errorCode = ErrorCode.UNCATEGORIZED_EXCEPTION;
+        return ResponseEntity.status(errorCode.getHttpStatusCode())
                 .body(ApiResponse.<Void>builder()
-                        .code(500)
-                        .message("An unexpected error occurred: " + exception.getMessage())
+                        .code(errorCode.getCode())
+                        .message(errorCode.getMessage())
                         .build());
     }
 }
