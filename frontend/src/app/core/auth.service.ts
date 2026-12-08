@@ -28,7 +28,13 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
   private readonly apiUrl = environment.apiGatewayUrl;
-  private readonly authState$ = new BehaviorSubject<boolean>(this.isAuthenticated());
+  private readonly authState$ = new BehaviorSubject<boolean>(this.hasValidAccessToken());
+
+  constructor() {
+    if (localStorage.getItem('accessToken') && !this.hasValidAccessToken()) {
+      this.clearSession();
+    }
+  }
 
   get authStateChanged(): Observable<boolean> {
     return this.authState$.asObservable();
@@ -96,19 +102,23 @@ export class AuthService {
     localStorage.removeItem('accessToken');
     localStorage.removeItem('refreshToken');
     localStorage.removeItem('pendingToken');
-    this.authState$.next(false);
+    this.authState$?.next(false);
   }
 
   isAuthenticated(): boolean {
+    if (this.hasValidAccessToken()) return true;
+    if (localStorage.getItem('accessToken')) {
+      this.clearSession();
+    }
+    return false;
+  }
+
+  private hasValidAccessToken(): boolean {
     const token = localStorage.getItem('accessToken');
     if (!token) return false;
     const claims = this.getClaims();
-    if (!claims) {
-      this.clearSession();
-      return false;
-    }
+    if (!claims) return false;
     if (typeof claims.exp === 'number' && claims.exp * 1000 < Date.now()) {
-      this.clearSession();
       return false;
     }
     return true;
