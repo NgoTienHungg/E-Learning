@@ -32,7 +32,7 @@ public class MediaController {
                 MediaResponse response = mediaStorageService.uploadFile(file, folder, userId);
                 return ApiResponse.<MediaResponse>builder()
                                 .code(200)
-                                .message("File uploaded successfully (status: PENDING)")
+                                .message("File uploaded successfully (status: READY)")
                                 .data(response)
                                 .build();
         }
@@ -92,7 +92,7 @@ public class MediaController {
                 List<MediaResponse> responses = mediaStorageService.uploadMultipleFiles(files, folder, userId);
                 return ApiResponse.<List<MediaResponse>>builder()
                                 .code(200)
-                                .message("Files uploaded successfully (status: PENDING)")
+                                .message("Files uploaded successfully (status: READY)")
                                 .data(responses)
                                 .build();
         }

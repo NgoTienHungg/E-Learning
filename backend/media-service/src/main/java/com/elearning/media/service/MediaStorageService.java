@@ -89,14 +89,14 @@ public class MediaStorageService {
                                 .build());
             }
 
-            // 2. Lưu metadata vào DB với trạng thái PENDING
+            // 2. Lưu metadata vào DB với trạng thái READY sau khi upload MinIO thành công
             MediaFile mediaFile = MediaFile.builder()
                     .fileName(objectName)
                     .originalFileName(originalFilename)
                     .contentType(contentType)
                     .size(file.getSize())
                     .bucket(bucket)
-                    .status(FileStatus.PENDING)
+                    .status(FileStatus.READY)
                     .userId(userId)
                     .build();
 
