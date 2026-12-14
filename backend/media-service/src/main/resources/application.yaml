@@ -38,6 +38,8 @@ spring:
     consumer:
       group-id: media-service-transcode
       auto-offset-reset: earliest
+      max-poll-interval-ms: ${KAFKA_CONSUMER_MAX_POLL_INTERVAL_MS:1800000}
+      max-poll-records: ${KAFKA_CONSUMER_MAX_POLL_RECORDS:1}
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
 
@@ -61,7 +63,10 @@ media:
   transcode:
     retry-attempts: 3
     retry-interval-ms: 10000
-    stuck-timeout-minutes: 15
+    stuck-timeout-minutes: ${MEDIA_TRANSCODE_STUCK_TIMEOUT_MINUTES:35}
+    ffmpeg-threads: ${MEDIA_FFMPEG_THREADS:3}
+    ffmpeg-timeout-minutes: ${MEDIA_FFMPEG_TIMEOUT_MINUTES:25}
+    minio-upload-concurrency: ${MEDIA_MINIO_UPLOAD_CONCURRENCY:4}
   cleanup:
     cron: "0 0 * * * ?"
     pending-ttl-hours: 24

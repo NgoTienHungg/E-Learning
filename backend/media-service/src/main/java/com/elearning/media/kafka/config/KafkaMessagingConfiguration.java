@@ -74,12 +74,17 @@ public class KafkaMessagingConfiguration {
     public ConsumerFactory<String, String> mediaConsumerFactory(
             @Value("${spring.kafka.bootstrap-servers}") String bootstrapServers,
             @Value("${spring.kafka.consumer.group-id:media-service-transcode}") String groupId,
-            @Value("${spring.kafka.consumer.auto-offset-reset:earliest}") String offsetReset) {
+            @Value("${spring.kafka.consumer.auto-offset-reset:earliest}") String offsetReset,
+            @Value("${spring.kafka.consumer.max-poll-interval-ms:1800000}") int maxPollIntervalMs,
+            @Value("${spring.kafka.consumer.max-poll-records:1}") int maxPollRecords) {
         Map<String, Object> properties = new HashMap<>();
         properties.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
         properties.put(ConsumerConfig.GROUP_ID_CONFIG, groupId);
         properties.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, offsetReset);
         properties.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, false);
+        properties.put(ConsumerConfig.MAX_POLL_RECORDS_CONFIG, maxPollRecords);
+        properties.put(ConsumerConfig.MAX_POLL_INTERVAL_MS_CONFIG, maxPollIntervalMs);
+        properties.put(ConsumerConfig.SESSION_TIMEOUT_MS_CONFIG, 45000);
         properties.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
         properties.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
         return new DefaultKafkaConsumerFactory<>(properties);
@@ -102,8 +107,7 @@ public class KafkaMessagingConfiguration {
             ConsumerFactory<String, String> mediaConsumerFactory,
             DefaultErrorHandler kafkaErrorHandler,
             @Value("${spring.kafka.listener.concurrency:3}") int concurrency) {
-        ConcurrentKafkaListenerContainerFactory<String, String> factory =
-                new ConcurrentKafkaListenerContainerFactory<>();
+        ConcurrentKafkaListenerContainerFactory<String, String> factory = new ConcurrentKafkaListenerContainerFactory<>();
         factory.setConsumerFactory(mediaConsumerFactory);
         factory.setConcurrency(concurrency);
         factory.setCommonErrorHandler(kafkaErrorHandler);
@@ -111,4 +115,3 @@ public class KafkaMessagingConfiguration {
         return factory;
     }
 }
-
