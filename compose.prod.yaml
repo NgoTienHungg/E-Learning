@@ -141,6 +141,13 @@ services:
     environment:
       <<: *backend-environment
       MEDIA_DB_URL: jdbc:mysql://mysql:3306/media_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      KAFKA_LISTENER_CONCURRENCY: "2"
+      KAFKA_CONSUMER_MAX_POLL_INTERVAL_MS: "1800000"
+      KAFKA_CONSUMER_MAX_POLL_RECORDS: "1"
+      MEDIA_FFMPEG_THREADS: "3"
+      MEDIA_FFMPEG_TIMEOUT_MINUTES: "25"
+      MEDIA_TRANSCODE_STUCK_TIMEOUT_MINUTES: "35"
+      MEDIA_MINIO_UPLOAD_CONCURRENCY: "4"
     depends_on:
       mysql:
         condition: service_healthy
