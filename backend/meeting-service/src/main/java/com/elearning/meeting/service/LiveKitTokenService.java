@@ -54,7 +54,9 @@ public class LiveKitTokenService {
             token.addGrants(new CanPublish(true));
             token.addGrants(new RoomAdmin(true), new RoomRecord(true));
         } else {
-            token.addGrants(new CanPublish(false));
+            token.addGrants(
+                    new CanPublish(true),
+                    new CanPublishSources(List.of("screen_share", "screen_share_audio")));
         }
         return token.toJwt();
     }
@@ -73,7 +75,9 @@ public class LiveKitTokenService {
                 LivekitModels.ParticipantPermission.newBuilder()
                         .setCanSubscribe(true)
                         .setCanPublishData(true)
-                        .setCanPublish(canPublishMicrophone || canPublishCamera);
+                        .setCanPublish(true)
+                        .addCanPublishSources(TrackSource.SCREEN_SHARE)
+                        .addCanPublishSources(TrackSource.SCREEN_SHARE_AUDIO);
         if (canPublishMicrophone) {
             permission.addCanPublishSources(TrackSource.MICROPHONE);
         }

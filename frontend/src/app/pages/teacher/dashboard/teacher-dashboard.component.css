@@ -105,6 +105,41 @@
   border-bottom: none;
 }
 
+.course-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 15px 20px;
+  border-top: 1px solid var(--hairline);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.course-pagination > div {
+  display: flex;
+  gap: 8px;
+}
+
+.course-pagination button {
+  min-height: 36px;
+  padding: 0 13px;
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  color: var(--ink);
+  background: var(--studio);
+  cursor: pointer;
+}
+
+.course-pagination button:hover:not(:disabled) {
+  background: var(--paper);
+}
+
+.course-pagination button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .table-course-info {
   display: flex;
   align-items: center;
@@ -135,6 +170,8 @@
 .table-course-text {
   display: flex;
   flex-direction: column;
+  flex: 1;
+  min-width: 0;
   max-width: 320px;
 }
 
@@ -144,6 +181,7 @@
 }
 
 .table-course-desc {
+  cursor: default;
   font-size: 12px;
   color: var(--muted);
   white-space: nowrap;

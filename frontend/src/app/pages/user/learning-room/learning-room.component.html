@@ -336,6 +336,25 @@
     </div>
   }
 
+  @if (quizStartConfirmationOpen) {
+    <div class="quiz-start-confirmation-backdrop" (click)="resolveQuizStartConfirmation(false)">
+      <section
+        class="quiz-start-confirmation"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="quiz-start-confirmation-title"
+        aria-describedby="quiz-start-confirmation-description"
+        (click)="$event.stopPropagation()">
+        <h2 id="quiz-start-confirmation-title">Bắt đầu kiểm tra?</h2>
+        <p id="quiz-start-confirmation-description">Bạn có chắc chắn muốn làm kiểm tra không?</p>
+        <div>
+          <button type="button" (click)="resolveQuizStartConfirmation(false)">Không</button>
+          <button type="button" class="quiz-start-confirm-button" (click)="resolveQuizStartConfirmation(true)">Có</button>
+        </div>
+      </section>
+    </div>
+  }
+
   <!-- Toast Notification -->
   @if (toastMessage) {
     <div class="toast-bar" role="status">

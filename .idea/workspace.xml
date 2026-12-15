@@ -4,26 +4,22 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="6f5af22b-0c43-429b-8524-26ef58325819" name="Changes" comment="- fix đường dẫn eureka&#10;- thêm message bắt lỗi exception cụ thể ở meeting-service, payment-service" />
-    <list id="e0574552-e096-4ece-b06c-009794e793e3" name="nocommit" comment="">
-      <change afterPath="$PROJECT_DIR$/backend/auth-service/src/test/java/com/elearning/authservice/service/AuthenticationServiceTest.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/course-service/src/test/java/com/elearning/course/security/AuthenticatedUserIdTest.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/course-service/src/test/java/com/elearning/course/service/EnrollmentServiceTest.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/course-service/src/test/java/com/elearning/course/service/InternalMeetingServiceTest.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/course-service/src/test/java/com/elearning/course/service/QuizServiceTest.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/meeting-service/src/test/java/com/elearning/meeting/service/LiveKitTokenServiceTest.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/meeting-service/src/test/java/com/elearning/meeting/service/MeetingOverlapTest.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/payment-service/src/test/java/com/elearning/paymentservice/PaymentServiceApplicationTests.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/payment-service/src/test/java/com/elearning/paymentservice/service/PaymentOrderServiceTest.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/backend/payment-service/src/test/java/com/elearning/paymentservice/service/VnpayGatewayServiceTest.java" afterDir="false" />
+    <list default="true" id="6f5af22b-0c43-429b-8524-26ef58325819" name="Changes" comment="- fix đường dẫn eureka&#10;- thêm message bắt lỗi exception cụ thể ở meeting-service, payment-service">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/teacher/dashboard/teacher-dashboard.component.css" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/teacher/dashboard/teacher-dashboard.component.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/teacher/dashboard/teacher-dashboard.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/teacher/dashboard/teacher-dashboard.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/user/learning-room/learning-room.component.css" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/user/learning-room/learning-room.component.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/user/learning-room/learning-room.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/user/learning-room/learning-room.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/user/learning-room/learning-room.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/user/learning-room/learning-room.component.ts" afterDir="false" />
     </list>
+    <list id="e0574552-e096-4ece-b06c-009794e793e3" name="nocommit" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
   <component name="EmbeddingIndexingInfo">
-    <option name="cachedIndexableFilesCount" value="332" />
+    <option name="cachedIndexableFilesCount" value="438" />
   </component>
   <component name="ExternalProjectsData">
     <projectState path="$PROJECT_DIR$/backend/discovery-service">
@@ -100,60 +96,60 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;Docker.backend.minio: Compose Deployment.executor&quot;: &quot;Run&quot;,
-    &quot;Gradle.Build discovery-service.executor&quot;: &quot;Run&quot;,
-    &quot;Maven.course-service [clean].executor&quot;: &quot;Run&quot;,
-    &quot;Maven.course-service [install].executor&quot;: &quot;Run&quot;,
-    &quot;Maven.discovery-service [clean].executor&quot;: &quot;Run&quot;,
-    &quot;Maven.discovery-service [install].executor&quot;: &quot;Run&quot;,
-    &quot;Maven.elearning [clean].executor&quot;: &quot;Run&quot;,
-    &quot;Maven.elearning [install].executor&quot;: &quot;Run&quot;,
-    &quot;Maven.meeting-service [clean].executor&quot;: &quot;Run&quot;,
-    &quot;Maven.meeting-service [install].executor&quot;: &quot;Run&quot;,
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;RequestMappingsPanelOrder0&quot;: &quot;0&quot;,
-    &quot;RequestMappingsPanelOrder1&quot;: &quot;1&quot;,
-    &quot;RequestMappingsPanelWidth0&quot;: &quot;75&quot;,
-    &quot;RequestMappingsPanelWidth1&quot;: &quot;75&quot;,
-    &quot;RunOnceActivity.MCP Project settings loaded&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
-    &quot;SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
-    &quot;Spring Boot.AiServiceApplication.executor&quot;: &quot;Debug&quot;,
-    &quot;Spring Boot.ApiGatewayApplication.executor&quot;: &quot;Debug&quot;,
-    &quot;Spring Boot.AuthServiceApplication.executor&quot;: &quot;Debug&quot;,
-    &quot;Spring Boot.CommonApplication.executor&quot;: &quot;Debug&quot;,
-    &quot;Spring Boot.CourseServiceApplication.executor&quot;: &quot;Debug&quot;,
-    &quot;Spring Boot.DiscoveryServiceApplication.executor&quot;: &quot;Debug&quot;,
-    &quot;Spring Boot.MediaServiceApplication.executor&quot;: &quot;Debug&quot;,
-    &quot;Spring Boot.MeetingServiceApplication.executor&quot;: &quot;Debug&quot;,
-    &quot;Spring Boot.NotificationServiceApplication.executor&quot;: &quot;Debug&quot;,
-    &quot;Spring Boot.PaymentServiceApplication.executor&quot;: &quot;Debug&quot;,
-    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
-    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;hungnt&quot;,
-    &quot;git.auto.fetch.suggestion.counter&quot;: &quot;3&quot;,
-    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
-    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
-    &quot;last_opened_file_path&quot;: &quot;D:/Hung/doan/E-Learning/frontend/src/assets/images&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;project.structure.last.edited&quot;: &quot;Modules&quot;,
-    &quot;project.structure.proportion&quot;: &quot;0.12300122&quot;,
-    &quot;project.structure.side.proportion&quot;: &quot;0.28422427&quot;,
-    &quot;run.configurations.included.in.services&quot;: &quot;true&quot;,
-    &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;,
-    &quot;ts.external.directory.path&quot;: &quot;C:\\Program Files\\JetBrains\\IntelliJ IDEA 2026.1.1\\plugins\\javascript-plugin\\jsLanguageServicesImpl\\external&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Docker.backend.minio: Compose Deployment.executor": "Run",
+    "Gradle.Build discovery-service.executor": "Run",
+    "Maven.course-service [clean].executor": "Run",
+    "Maven.course-service [install].executor": "Run",
+    "Maven.discovery-service [clean].executor": "Run",
+    "Maven.discovery-service [install].executor": "Run",
+    "Maven.elearning [clean].executor": "Run",
+    "Maven.elearning [install].executor": "Run",
+    "Maven.meeting-service [clean].executor": "Run",
+    "Maven.meeting-service [install].executor": "Run",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RequestMappingsPanelOrder0": "0",
+    "RequestMappingsPanelOrder1": "1",
+    "RequestMappingsPanelWidth0": "75",
+    "RequestMappingsPanelWidth1": "75",
+    "RunOnceActivity.MCP Project settings loaded": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "SHARE_PROJECT_CONFIGURATION_FILES": "true",
+    "Spring Boot.AiServiceApplication.executor": "Debug",
+    "Spring Boot.ApiGatewayApplication.executor": "Debug",
+    "Spring Boot.AuthServiceApplication.executor": "Debug",
+    "Spring Boot.CommonApplication.executor": "Debug",
+    "Spring Boot.CourseServiceApplication.executor": "Debug",
+    "Spring Boot.DiscoveryServiceApplication.executor": "Debug",
+    "Spring Boot.MediaServiceApplication.executor": "Debug",
+    "Spring Boot.MeetingServiceApplication.executor": "Debug",
+    "Spring Boot.NotificationServiceApplication.executor": "Debug",
+    "Spring Boot.PaymentServiceApplication.executor": "Debug",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
+    "git-widget-placeholder": "hungnt",
+    "git.auto.fetch.suggestion.counter": "3",
+    "junie.onboarding.icon.badge.shown": "true",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "D:/doan/E-Learning",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "project.structure.last.edited": "Modules",
+    "project.structure.proportion": "0.12300122",
+    "project.structure.side.proportion": "0.28422427",
+    "run.configurations.included.in.services": "true",
+    "to.speed.mode.migration.done": "true",
+    "ts.external.directory.path": "D:\\doan\\E-Learning\\frontend\\node_modules\\typescript\\lib",
+    "vue.rearranger.settings.migration": "true"
   }
-}</component>
+}]]></component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="D:\Hung\doan\E-Learning\frontend\src\assets\images" />
@@ -197,17 +193,6 @@
     </option>
   </component>
   <component name="RunManager" selected="Docker.backend.minio: Compose Deployment">
-    <configuration default="true" type="JetRunConfigurationType">
-      <module name="E-Learning" />
-      <method v="2">
-        <option name="Make" enabled="true" />
-      </method>
-    </configuration>
-    <configuration default="true" type="KotlinStandaloneScriptRunConfigurationType">
-      <module name="E-Learning" />
-      <option name="filePath" />
-      <method v="2" />
-    </configuration>
     <configuration name="AiServiceApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
       <module name="ai-service" />
       <option name="SPRING_BOOT_MAIN_CLASS" value="com.elearning.ai_service.AiServiceApplication" />
@@ -354,6 +339,8 @@
       <workItem from="1796372572831" duration="7860000" />
       <workItem from="1796460436881" duration="4186000" />
       <workItem from="1796465739865" duration="2706000" />
+      <workItem from="1797223177816" duration="6614000" />
+      <workItem from="1797330316380" duration="2288000" />
     </task>
     <task id="LOCAL-00001" summary="- Init auth-service&#10;- login(jwt), logout">
       <option name="closed" value="true" />

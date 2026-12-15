@@ -30,6 +30,10 @@ export class TeacherDashboardComponent implements OnInit, OnDestroy {
   private readonly mediaService = inject(MediaService);
 
   courses: Course[] = [];
+  page = 0;
+  readonly pageSize = 10;
+  totalPages = 0;
+  totalItems = 0;
   loading = true;
   error = '';
   toastMessage = '';
@@ -155,13 +159,16 @@ export class TeacherDashboardComponent implements OnInit, OnDestroy {
     this.selectedDocFileSize = '';
   }
 
-  loadCourses(): void {
+  loadCourses(page = this.page): void {
     this.loading = true;
     this.error = '';
 
-    this.courseService.getTeacherCourses(0, 50).subscribe({
+    this.courseService.getTeacherCourses(page, this.pageSize).subscribe({
       next: res => {
         this.courses = res.courses;
+        this.page = page;
+        this.totalPages = res.totalPages;
+        this.totalItems = res.totalItems;
         this.loading = false;
       },
       error: () => {
@@ -169,6 +176,11 @@ export class TeacherDashboardComponent implements OnInit, OnDestroy {
         this.loading = false;
       }
     });
+  }
+
+  changePage(page: number): void {
+    if (page < 0 || page >= this.totalPages || page === this.page || this.loading) return;
+    this.loadCourses(page);
   }
 
   // --- Course Creation & Update ---
@@ -280,10 +292,11 @@ export class TeacherDashboardComponent implements OnInit, OnDestroy {
       });
     } else {
       this.courseService.createCourse(this.courseForm).subscribe({
-        next: created => {
-          this.courses.unshift(created);
+        next: () => {
+          this.page = 0;
           this.savingCourse = false;
           this.closeCourseModal();
+          this.loadCourses(0);
           this.showToast('Khóa học mới đã được tạo thành công.');
         },
         error: (err: any) => {
@@ -320,7 +333,10 @@ export class TeacherDashboardComponent implements OnInit, OnDestroy {
 
     this.courseService.deleteCourse(courseId).subscribe({
       next: () => {
-        this.courses = this.courses.filter(c => c.id !== courseId);
+        if (this.courses.length === 1 && this.page > 0) {
+          this.page--;
+        }
+        this.loadCourses(this.page);
         this.showToast('Đã xóa khóa học thành công.');
       },
       error: () => {
