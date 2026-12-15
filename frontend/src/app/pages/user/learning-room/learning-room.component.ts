@@ -51,6 +51,8 @@ export class LearningRoomComponent implements OnInit, OnDestroy {
   quizSecondsLeft = 0;
   quizHistory: QuizAttemptHistory[] = [];
   quizQuestionListOpen = false;
+  quizStartConfirmationOpen = false;
+  private pendingQuizLesson: { chapterTitle: string; lesson: LearningProgress } | null = null;
   private quizTimer: ReturnType<typeof setInterval> | null = null;
 
   // Max watched time for anti-seeking enforcement
@@ -128,8 +130,22 @@ export class LearningRoomComponent implements OnInit, OnDestroy {
   }
 
   switchLesson(chTitle: string, lesson: LearningProgress): void {
+    if (lesson.type === 'QUIZ' && this.progress?.enrollmentId) {
+      this.pendingQuizLesson = { chapterTitle: chTitle, lesson };
+      this.quizStartConfirmationOpen = true;
+      return;
+    }
     if (!this.canDeactivate()) return;
     this.activateLesson(chTitle, lesson);
+  }
+
+  resolveQuizStartConfirmation(confirmed: boolean): void {
+    const pendingQuizLesson = this.pendingQuizLesson;
+    this.pendingQuizLesson = null;
+    this.quizStartConfirmationOpen = false;
+
+    if (!confirmed || !pendingQuizLesson || !this.canDeactivate()) return;
+    this.activateLesson(pendingQuizLesson.chapterTitle, pendingQuizLesson.lesson);
   }
 
   canDeactivate(): boolean {
