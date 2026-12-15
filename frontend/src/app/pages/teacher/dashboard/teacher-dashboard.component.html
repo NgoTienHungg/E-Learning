@@ -20,7 +20,7 @@
   <!-- Metrics Bar -->
   <div class="workspace-metrics">
     <div class="metric-card">
-      <span class="metric-num">{{ courses.length }}</span>
+      <span class="metric-num">{{ totalItems }}</span>
       <span class="metric-title">Tổng khóa học</span>
     </div>
     <div class="metric-card">
@@ -143,6 +143,13 @@
         }
       </tbody>
     </table>
+    <footer class="course-pagination">
+      <span>Trang {{ page + 1 }} / {{ totalPages || 1 }}</span>
+      <div>
+        <button type="button" [disabled]="page === 0 || loading" (click)="changePage(page - 1)">Trước</button>
+        <button type="button" [disabled]="page + 1 >= totalPages || loading" (click)="changePage(page + 1)">Sau</button>
+      </div>
+    </footer>
   </div>
   }
 
