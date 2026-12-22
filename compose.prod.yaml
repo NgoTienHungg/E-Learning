@@ -183,6 +183,31 @@ services:
     networks:
       - app
 
+  warp:
+    image: caomingjun/warp
+    restart: unless-stopped
+    environment:
+      WARP_SLEEP: 2
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    sysctls:
+      - net.ipv6.conf.all.disable_ipv6=0
+      - net.ipv4.conf.all.src_valid_mark=1
+    volumes:
+      - warp_data:/var/lib/cloudflare-warp
+    networks:
+      - app
+
+  warp-http:
+    image: ginuerzh/gost:2.11.5
+    restart: unless-stopped
+    command: ["-L=http://:8080", "-F=socks5://warp:1080"]
+    depends_on:
+      - warp
+    networks:
+      - app
+
   ai-service:
     build:
       <<: *backend-build
@@ -195,11 +220,21 @@ services:
       AI_DB_URL: jdbc:mysql://mysql:3306/ai_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      JAVA_TOOL_OPTIONS: >-
+        -XX:MaxRAMPercentage=70.0
+        -XX:InitialRAMPercentage=25.0
+        -Dhttp.proxyHost=warp-http
+        -Dhttp.proxyPort=8080
+        -Dhttps.proxyHost=warp-http
+        -Dhttps.proxyPort=8080
+        -Dhttp.nonProxyHosts=localhost|127.0.0.1|discovery|mysql|kafka|minio|auth-service|course-service|media-service|payment-service|meeting-service|api-gateway
     depends_on:
       mysql:
         condition: service_healthy
       discovery:
         condition: service_healthy
+      warp-http:
+        condition: service_started
     networks:
       - app
 
@@ -312,6 +347,7 @@ volumes:
   minio_data:
   caddy_data:
   caddy_config:
+  warp_data:
 
 networks:
   app:
