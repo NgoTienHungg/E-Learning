@@ -1,10 +1,12 @@
 package com.elearning.ai_service.tool;
 
 import com.elearning.ai_service.client.CourseServiceClient;
+import com.elearning.ai_service.config.AiClientConfiguration;
 import com.elearning.ai_service.dto.client.*;
 import elearning.common.dto.ApiResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.stereotype.Component;
@@ -130,8 +132,9 @@ public class CourseTools {
     }
 
     @Tool(name = "get_my_courses", description = "Lấy danh sách các khóa học mà học viên hiện tại đang đăng ký theo học trên hệ thống cùng tiến độ học tập.")
-    public String getMyCourses() {
+    public String getMyCourses(ToolContext toolContext) {
         log.info("Tool get_my_courses called for authenticated user");
+        applyToolJwtToken(toolContext);
         try {
             ApiResponse<PageResponse<EnrollmentClientDto>> response = courseServiceClient.getMyEnrollments(0, 20);
 
@@ -157,18 +160,22 @@ public class CourseTools {
         } catch (Exception e) {
             log.error("Lỗi khi gọi course-service từ get_my_courses: {}", e.getMessage());
             return "Không thể tải danh sách khóa học của bạn lúc này. Vui lòng kiểm tra phiên đăng nhập hoặc thử lại sau.";
+        } finally {
+            AiClientConfiguration.clearToolJwtToken();
         }
     }
 
     @Tool(name = "get_learning_progress", description = "Lấy chi tiết tiến độ học tập của học viên hiện tại trong một khóa học cụ thể (tỷ lệ %, số bài đã hoàn thành, danh sách các bài học tiếp theo).")
     public String getLearningProgress(
-            @ToolParam(description = "ID của khóa học cần kiểm tra tiến độ học tập", required = true) String courseId
+            @ToolParam(description = "ID của khóa học cần kiểm tra tiến độ học tập", required = true) String courseId,
+            ToolContext toolContext
     ) {
         log.info("Tool get_learning_progress called for courseId={}", courseId);
         if (courseId == null || courseId.isBlank()) {
             return "Vui lòng cung cấp ID của khóa học cần kiểm tra tiến độ.";
         }
 
+        applyToolJwtToken(toolContext);
         try {
             ApiResponse<CourseProgressClientDto> response = courseServiceClient.getCourseProgress(courseId.trim());
             if (response == null || response.getData() == null) {
@@ -218,6 +225,17 @@ public class CourseTools {
         } catch (Exception e) {
             log.error("Lỗi khi gọi course-service từ get_learning_progress: {}", e.getMessage());
             return String.format("Không thể lấy tiến độ học tập cho khóa học ID: `%s`. Vui lòng đảm bảo bạn đã ghi danh khóa học này.", courseId);
+        } finally {
+            AiClientConfiguration.clearToolJwtToken();
+        }
+    }
+
+    private void applyToolJwtToken(ToolContext toolContext) {
+        if (toolContext != null && toolContext.getContext() != null) {
+            Object token = toolContext.getContext().get("jwtToken");
+            if (token instanceof String jwt && !jwt.isBlank()) {
+                AiClientConfiguration.setToolJwtToken(jwt);
+            }
         }
     }
 
