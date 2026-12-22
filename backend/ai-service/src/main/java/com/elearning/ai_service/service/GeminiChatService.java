@@ -18,6 +18,9 @@ import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.codec.ServerSentEvent;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -27,6 +30,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @Service
@@ -107,6 +111,7 @@ public class GeminiChatService {
 
         String contextMemory = buildHistoryContext(historyList);
         String finalSystemPrompt = systemPromptProvider.getSystemPromptWithContext(contextMemory);
+        Map<String, Object> toolContext = buildToolContext();
 
         // 3. Gọi Gemini qua ChatClient kèm CourseTools
         String assistantReply;
@@ -117,6 +122,7 @@ public class GeminiChatService {
             assistantReply = chatClient.prompt()
                     .system(finalSystemPrompt)
                     .tools(courseTools)
+                    .toolContext(toolContext)
                     .user(request.getMessage().trim())
                     .call()
                     .content();
@@ -219,11 +225,13 @@ public class GeminiChatService {
 
         String contextMemory = buildHistoryContext(historyList);
         String finalSystemPrompt = systemPromptProvider.getSystemPromptWithContext(contextMemory);
+        Map<String, Object> toolContext = buildToolContext();
 
         // 3. Gọi Gemini stream content
         Flux<String> contentFlux = chatClient.prompt()
                 .system(finalSystemPrompt)
                 .tools(courseTools)
+                .toolContext(toolContext)
                 .user(request.getMessage().trim())
                 .stream()
                 .content();
@@ -285,6 +293,14 @@ public class GeminiChatService {
                             .data(errorDto)
                             .build());
                 });
+    }
+
+    private Map<String, Object> buildToolContext() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication instanceof JwtAuthenticationToken jwtAuthentication) {
+            return Map.of("jwtToken", jwtAuthentication.getToken().getTokenValue());
+        }
+        return Map.of();
     }
 
     private String buildHistoryContext(List<ChatMessage> history) {
