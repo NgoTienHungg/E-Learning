@@ -33,6 +33,37 @@
     </div>
   </div>
 
+  <form class="course-filter-bar" (ngSubmit)="applyCourseFilters()">
+    <input
+      type="search"
+      name="courseSearch"
+      [(ngModel)]="search"
+      placeholder="Tìm theo tên hoặc mô tả khóa học..."
+      aria-label="Tìm kiếm khóa học">
+
+    <select name="courseLevel" [(ngModel)]="level" aria-label="Lọc theo trình độ">
+      <option value="">Tất cả trình độ</option>
+      <option value="BEGINNER">Cơ bản</option>
+      <option value="INTERMEDIATE">Trung cấp</option>
+      <option value="ADVANCED">Nâng cao</option>
+    </select>
+
+    <select name="courseStatus" [(ngModel)]="status" aria-label="Lọc theo trạng thái">
+      <option value="">Tất cả trạng thái</option>
+      <option value="PUBLISHED">Đã xuất bản</option>
+      <option value="DRAFT">Bản nháp</option>
+      <option value="ARCHIVED">Lưu trữ</option>
+    </select>
+
+    <select name="coursePrice" [(ngModel)]="isFree" aria-label="Lọc theo học phí">
+      <option [ngValue]="''">Tất cả học phí</option>
+      <option [ngValue]="true">Miễn phí</option>
+      <option [ngValue]="false">Có phí</option>
+    </select>
+
+    <button class="course-search-button" type="submit" [disabled]="loading">Tìm kiếm</button>
+  </form>
+
   <!-- Loading State -->
   @if (loading) {
   <div class="workspace-table-card">
@@ -58,14 +89,21 @@
   <!-- Empty State -->
   @if (!loading && !error && courses.length === 0) {
   <div class="state-container state-empty">
-    <div class="state-icon">📝</div>
-    <h2 class="state-title">Chưa có khóa học nào</h2>
-    <p class="state-desc">
-      Bạn chưa tạo khóa học nào. Hãy bắt đầu tạo khóa học đầu tiên để chia sẻ kiến thức.
-    </p>
-    <button type="button" class="btn-primary" (click)="openCreateCourseModal()">
-      Tạo khóa học ngay
-    </button>
+    @if (hasCourseFilters) {
+      <div class="state-icon">⌕</div>
+      <h2 class="state-title">Không tìm thấy khóa học phù hợp</h2>
+      <p class="state-desc">Thử thay đổi từ khóa hoặc điều kiện lọc.</p>
+      <button type="button" class="btn-secondary" (click)="clearCourseFilters()">Xóa bộ lọc</button>
+    } @else {
+      <div class="state-icon">📝</div>
+      <h2 class="state-title">Chưa có khóa học nào</h2>
+      <p class="state-desc">
+        Bạn chưa tạo khóa học nào. Hãy bắt đầu tạo khóa học đầu tiên để chia sẻ kiến thức.
+      </p>
+      <button type="button" class="btn-primary" (click)="openCreateCourseModal()">
+        Tạo khóa học ngay
+      </button>
+    }
   </div>
   }
 

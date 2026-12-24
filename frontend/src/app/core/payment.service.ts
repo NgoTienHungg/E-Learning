@@ -122,6 +122,14 @@ export class PaymentService {
     })));
   }
 
+  retryAdminEnrollment(orderId: string): Observable<string> {
+    return this.http.post<ApiResponse<string>>(
+      `${this.apiUrl}/api/v1/payments/orders/admin/${encodeURIComponent(orderId)}/retry-enrollment`,
+      {},
+      { headers: this.authHeaders() }
+    ).pipe(map(response => response.data));
+  }
+
   getAdminTeacherRevenue(
     from: string,
     to: string,

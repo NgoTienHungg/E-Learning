@@ -104,6 +104,8 @@ public class CourseController {
             @RequestParam(required = false) String search,
             @RequestParam(required = false) String querySearch,
             @RequestParam(required = false) PublishStatus status,
+            @RequestParam(required = false) CourseLevel level,
+            @RequestParam(required = false) Boolean isFree,
             @AuthenticationPrincipal Jwt jwt,
             @PageableDefault(size = 10) Pageable pageable) {
 
@@ -113,7 +115,7 @@ public class CourseController {
         }
 
         String keyword = (querySearch != null && !querySearch.isBlank()) ? querySearch : search;
-        return courseService.getTeacherCourses(teacherId, pageable, keyword, status);
+        return courseService.getTeacherCourses(teacherId, pageable, keyword, status, level, isFree);
     }
 
     @GetMapping("/{id}/curriculum")
