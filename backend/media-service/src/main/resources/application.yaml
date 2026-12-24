@@ -70,5 +70,9 @@ media:
   cleanup:
     cron: "0 0 * * * ?"
     pending-ttl-hours: 24
+  raw-cleanup:
+    cron: ${MEDIA_RAW_CLEANUP_CRON:0 0 3 * * ?}
+    retention-days: ${MEDIA_RAW_CLEANUP_RETENTION_DAYS:7}
+    batch-size: ${MEDIA_RAW_CLEANUP_BATCH_SIZE:100}
   recovery:
     cron: "0 */15 * * * ?"

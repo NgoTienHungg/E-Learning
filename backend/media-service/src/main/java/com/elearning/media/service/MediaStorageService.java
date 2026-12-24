@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.core.io.Resource;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -44,6 +45,12 @@ public class MediaStorageService {
 
     @Value("${media.cleanup.pending-ttl-hours:24}")
     private int pendingTtlHours;
+
+    @Value("${media.raw-cleanup.retention-days:7}")
+    private int rawRetentionDays;
+
+    @Value("${media.raw-cleanup.batch-size:100}")
+    private int rawCleanupBatchSize;
 
     private volatile boolean bucketPolicyApplied = false;
 
@@ -369,6 +376,69 @@ public class MediaStorageService {
         }
 
         log.info("Completed orphan cleanup job. Successfully deleted {} file(s).", deletedCount);
+        return deletedCount;
+    }
+
+    /**
+     * Xóa file video gốc (raw-videos/...) trên MinIO cho các video đã transcode HLS thành công
+     * và đã qua thời gian ân hạn, nhưng vẫn giữ lại bản ghi metadata trong DB.
+     */
+    public int cleanupTranscodedRawVideos() {
+        LocalDateTime threshold = LocalDateTime.now().minusDays(Math.max(0, rawRetentionDays));
+        int batchSize = Math.max(1, rawCleanupBatchSize);
+        List<FileStatus> eligibleStatuses = List.of(FileStatus.READY, FileStatus.CONFIRMED);
+
+        int deletedCount = 0;
+        String afterId = null;
+
+        while (true) {
+            List<MediaFile> batch = mediaFileRepository.findReadyRawVideosForCleanup(
+                    eligibleStatuses,
+                    "raw-videos/%",
+                    threshold,
+                    afterId,
+                    PageRequest.of(0, batchSize));
+
+            if (batch.isEmpty()) {
+                break;
+            }
+
+            for (MediaFile file : batch) {
+                afterId = file.getId();
+                if (!StringUtils.hasText(file.getHlsMasterPath())) {
+                    continue;
+                }
+
+                String targetBucket = StringUtils.hasText(file.getBucket()) ? file.getBucket() : bucket;
+                try {
+                    // Xác nhận master.m3u8 vẫn tồn tại trên MinIO trước khi xóa bản gốc
+                    minioClient.statObject(
+                            StatObjectArgs.builder()
+                                    .bucket(targetBucket)
+                                    .object(file.getHlsMasterPath())
+                                    .build());
+
+                    minioClient.removeObject(
+                            RemoveObjectArgs.builder()
+                                    .bucket(targetBucket)
+                                    .object(file.getFileName())
+                                    .build());
+
+                    file.setRawDeletedAt(LocalDateTime.now());
+                    mediaFileRepository.save(file);
+                    deletedCount++;
+                    log.info("Deleted raw video {} for mediaId={}", file.getFileName(), file.getId());
+                } catch (Exception e) {
+                    log.warn("Skipped raw video cleanup for mediaId={} ({}): {}",
+                            file.getId(), file.getFileName(), e.getMessage());
+                }
+            }
+
+            if (batch.size() < batchSize) {
+                break;
+            }
+        }
+
         return deletedCount;
     }
 

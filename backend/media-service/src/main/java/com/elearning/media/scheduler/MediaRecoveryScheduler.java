@@ -26,11 +26,9 @@ public class MediaRecoveryScheduler {
     private int stuckTimeoutMinutes;
 
     /**
-     * Chạy định kỳ mỗi 30 phút (cấu hình cron trong application.yaml).
-     * Quét các media files đang bị kẹt ở trạng thái PROCESSING hoặc FAILED do sự cố
-     * mạng/service sập
-     * và tự động trigger lại tiến trình transcode HLS từ video raw có sẵn trên
-     * MinIO.
+     * Chạy định kỳ mỗi 15 phút (cấu hình cron trong application.yaml, mặc định fallback 30 phút).
+     * Quét các media files đang bị kẹt ở trạng thái PROCESSING quá 35 phút (do sự cố mạng/service sập)
+     * và tự động trigger lại tiến trình transcode HLS từ video raw có sẵn trên MinIO.
      */
     @Scheduled(cron = "${media.recovery.cron:0 */30 * * * ?}")
     public void recoverStuckTranscodeJobs() {
@@ -39,8 +37,7 @@ public class MediaRecoveryScheduler {
 
         LocalDateTime threshold = LocalDateTime.now().minusMinutes(stuckTimeoutMinutes);
 
-        // 1. Quét các file bị kẹt ở trạng thái PROCESSING quá 15 phút (do service sập
-        // hoặc crash ngang)
+        // 1. Quét các file bị kẹt ở trạng thái PROCESSING quá stuckTimeoutMinutes (35 phút theo application.yaml)
         List<MediaFile> stuckFiles = mediaFileRepository.findByStatusAndUpdatedAtBefore(FileStatus.PROCESSING,
                 threshold);
 
