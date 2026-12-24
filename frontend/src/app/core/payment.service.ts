@@ -27,6 +27,11 @@ export interface OrderHistoryItem {
   courseTitle: string;
   amount: number;
   status: 'PENDING' | 'PAID' | 'ENROLLED' | 'CANCELLED';
+  enrollmentRetryCount: number;
+  enrollmentLastError: string | null;
+  enrollmentLastAttemptAt: string | null;
+  enrollmentNextRetryAt: string | null;
+  enrollmentNeedsAttention: boolean;
   createdAt: string;
   updatedAt: string;
 }

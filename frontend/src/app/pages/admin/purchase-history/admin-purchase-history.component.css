@@ -239,6 +239,22 @@ tbody tr:hover {
   color: #a63d3d;
 }
 
+.enrollment-alert {
+  display: grid;
+  gap: 3px;
+  max-width: 220px;
+  margin-top: 7px;
+  color: #a63d3d;
+  font-size: 11px;
+  white-space: normal;
+}
+
+.enrollment-alert small {
+  overflow: hidden;
+  color: #805c5c;
+  text-overflow: ellipsis;
+}
+
 .table-state {
   display: flex;
   min-height: 230px;

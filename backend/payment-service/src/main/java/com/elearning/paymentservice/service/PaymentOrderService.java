@@ -37,6 +37,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -55,6 +56,12 @@ public class PaymentOrderService {
     private final OrderMapper orderMapper;
     private final ObjectMapper objectMapper;
     private final String internalServiceApiKey;
+    @Value("${payment.enrollment-admin-alert-after-attempts:5}")
+    private int enrollmentAdminAlertAfterAttempts;
+    @Value("${payment.enrollment-retry-base-delay-ms:5000}")
+    private long enrollmentRetryBaseDelayMs;
+    @Value("${payment.enrollment-retry-max-delay-ms:300000}")
+    private long enrollmentRetryMaxDelayMs;
 
     public PaymentOrderService(
             OrderRepository orderRepository,
@@ -132,6 +139,13 @@ public class PaymentOrderService {
                     .courseTitle(displayValue(course.getTitle(), "Khóa học"))
                     .amount(order.getAmount())
                     .status(order.getStatus())
+                    .enrollmentRetryCount(enrollmentRetryCount(order))
+                    .enrollmentLastError(order.getEnrollmentLastError())
+                    .enrollmentLastAttemptAt(order.getEnrollmentLastAttemptAt())
+                    .enrollmentNextRetryAt(order.getEnrollmentNextRetryAt())
+                    .enrollmentNeedsAttention(
+                            OrderStatus.PAID.name().equals(order.getStatus())
+                                    && enrollmentRetryCount(order) >= enrollmentAdminAlertAfterAttempts)
                     .createdAt(order.getCreatedAt())
                     .updatedAt(order.getUpdatedAt())
                     .build();
@@ -277,9 +291,36 @@ public class PaymentOrderService {
         paidEnrollmentClient.enrollPaidCourse(
                 internalServiceApiKey, new PaidEnrollmentRequest(order.getCourseId(), order.getStudentId()));
         order.setStatus(OrderStatus.ENROLLED.name());
+        order.setEnrollmentLastError(null);
+        order.setEnrollmentLastAttemptAt(null);
+        order.setEnrollmentNextRetryAt(null);
         orderRepository.save(order);
         log.info("Course access granted for paid order {}", orderId);
         return true;
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public int recordEnrollmentFailure(String orderId, RuntimeException exception) {
+        Order order = orderRepository.findByIdForUpdate(orderId).orElse(null);
+        if (order == null || !OrderStatus.PAID.name().equals(order.getStatus())) {
+            return 0;
+        }
+
+        int retryCount = enrollmentRetryCount(order);
+        String message = exception.getMessage();
+        String error = exception.getClass().getSimpleName()
+                + (message == null || message.isBlank() ? "" : ": " + message);
+        if (error.length() > 1000) {
+            error = error.substring(0, 1000);
+        }
+        int nextRetryCount = retryCount + 1;
+        LocalDateTime attemptedAt = LocalDateTime.now();
+        order.setEnrollmentRetryCount(nextRetryCount);
+        order.setEnrollmentLastError(error);
+        order.setEnrollmentLastAttemptAt(attemptedAt);
+        order.setEnrollmentNextRetryAt(attemptedAt.plus(retryDelayMs(nextRetryCount), ChronoUnit.MILLIS));
+        orderRepository.save(order);
+        return nextRetryCount;
     }
 
     @Transactional(readOnly = true)
@@ -302,6 +343,19 @@ public class PaymentOrderService {
         } catch (ArithmeticException | NumberFormatException exception) {
             return false;
         }
+    }
+
+    private int enrollmentRetryCount(Order order) {
+        return order.getEnrollmentRetryCount() == null ? 0 : order.getEnrollmentRetryCount();
+    }
+
+    private long retryDelayMs(int retryCount) {
+        long maxDelay = Math.max(1, enrollmentRetryMaxDelayMs);
+        long delay = Math.min(Math.max(1, enrollmentRetryBaseDelayMs), maxDelay);
+        for (int attempt = 1; attempt < retryCount && delay < maxDelay; attempt++) {
+            delay = delay > maxDelay / 2 ? maxDelay : delay * 2;
+        }
+        return Math.min(delay, maxDelay);
     }
 
     private LocalDateTime parsePayDate(String value) {

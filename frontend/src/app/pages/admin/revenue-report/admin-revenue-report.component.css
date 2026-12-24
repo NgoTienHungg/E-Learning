@@ -259,6 +259,68 @@ h1 {
   white-space: nowrap;
 }
 
+.panel-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.export-button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid #dad6f5;
+  border-radius: 10px;
+  color: #6455c4;
+  background: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.export-button:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+@media print {
+  :host {
+    min-height: auto;
+    background: #fff;
+  }
+
+  .report-page {
+    max-width: none;
+    padding: 12mm 10mm;
+  }
+
+  .date-filter,
+  .report-mark,
+  .panel-actions,
+  .pagination {
+    display: none !important;
+  }
+
+  .report-heading,
+  .summary-grid,
+  .data-panel {
+    break-inside: avoid;
+  }
+
+  .data-panel,
+  .summary-card {
+    box-shadow: none;
+  }
+
+  table {
+    width: 100%;
+  }
+
+  tr {
+    break-inside: avoid;
+  }
+}
+
 .back-button {
   margin-bottom: 10px;
   padding: 0;
