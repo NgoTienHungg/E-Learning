@@ -103,7 +103,7 @@
       <p class="section-kicker">LÊN LỊCH LỚP HỌC</p>
       <h2 id="create-meeting-title">Tạo cuộc họp mới</h2>
       <p class="modal-copy">Học viên đã đăng ký sẽ nhận được thông báo ngay sau khi tạo lịch.</p>
-      <form (ngSubmit)="createMeeting()">
+      <form novalidate (ngSubmit)="createMeeting()">
         <label for="meeting-course">Khóa học</label>
         <select id="meeting-course" name="courseId" required [(ngModel)]="form.courseId">
           <option value="" disabled>Chọn khóa học</option>
@@ -115,14 +115,21 @@
         <div class="datetime-grid">
           <div>
             <label for="meeting-start">Bắt đầu</label>
-            <input id="meeting-start" name="startTime" type="datetime-local" required [(ngModel)]="form.startTime">
+            <input id="meeting-start" name="startTime" type="datetime-local" required
+              [(ngModel)]="form.startTime">
           </div>
           <div>
             <label for="meeting-end">Kết thúc</label>
-            <input id="meeting-end" name="endTime" type="datetime-local" required [(ngModel)]="form.endTime">
+            <input id="meeting-end" name="endTime" type="datetime-local" required
+              [min]="form.startTime || null" [(ngModel)]="form.endTime">
           </div>
         </div>
-        @if (createError) { <p class="form-error" role="alert">{{ createError }}</p> }
+        @if (createError) {
+          <div class="form-error" role="alert" aria-live="assertive">
+            <span class="form-error-icon" aria-hidden="true">!</span>
+            <span>{{ createError }}</span>
+          </div>
+        }
         <div class="modal-actions">
           <button class="secondary-button" type="button" (click)="closeCreateModal()">Hủy</button>
           <button class="primary-button" type="submit" [disabled]="creating || courses.length === 0">

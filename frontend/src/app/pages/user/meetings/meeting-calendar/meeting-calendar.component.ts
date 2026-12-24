@@ -119,9 +119,21 @@ export class MeetingCalendarComponent implements OnInit, OnDestroy {
   }
 
   createMeeting(): void {
-    if (this.creating || !this.form.courseId || !this.form.title.trim() ||
-        !this.form.startTime || !this.form.endTime) return;
-    if (new Date(this.form.endTime) <= new Date(this.form.startTime)) {
+    if (this.creating) return;
+
+    if (!this.form.courseId || !this.form.title.trim() ||
+        !this.form.startTime || !this.form.endTime) {
+      this.createError = 'Vui lòng điền đầy đủ khóa học, tiêu đề, thời gian bắt đầu và thời gian kết thúc.';
+      return;
+    }
+
+    const startTime = new Date(this.form.startTime).getTime();
+    const endTime = new Date(this.form.endTime).getTime();
+    if (!Number.isFinite(startTime) || !Number.isFinite(endTime)) {
+      this.createError = 'Thời gian không hợp lệ. Vui lòng kiểm tra lại ngày và giờ.';
+      return;
+    }
+    if (endTime <= startTime) {
       this.createError = 'Thời gian kết thúc phải sau thời gian bắt đầu.';
       return;
     }
