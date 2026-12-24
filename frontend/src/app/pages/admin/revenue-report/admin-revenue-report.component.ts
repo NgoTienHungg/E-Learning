@@ -27,6 +27,7 @@ export class AdminRevenueReportComponent {
   page = 0;
   readonly pageSize = 10;
   loading = false;
+  exporting = false;
   hasRun = false;
   error = '';
 
@@ -54,6 +55,60 @@ export class AdminRevenueReportComponent {
     this.page = page;
     if (this.selectedTeacher) this.loadCourses();
     else this.loadTeachers();
+  }
+
+  exportReport(): void {
+    if (!this.isDateRangeValid() || !this.report) return;
+    this.exporting = true;
+    this.error = '';
+
+    if (this.selectedTeacher) {
+      this.paymentService.getAdminTeacherCourseRevenue(
+        this.selectedTeacher.teacherId, this.from, this.to, 0, 10000
+      ).subscribe({
+        next: result => {
+          const rows = [
+            ['Khóa học', 'Mã khóa học', 'Số đơn thành công', 'Doanh thu (VND)'],
+            ...result.items.map(course => [
+              course.courseTitle,
+              course.courseId,
+              String(course.paidOrders),
+              String(course.revenue)
+            ])
+          ];
+          this.downloadCsv(rows, `doanh-thu-khoa-hoc-${this.selectedTeacher?.teacherId}-${this.from}-${this.to}.csv`);
+          this.exporting = false;
+        },
+        error: () => this.exportFail('Không thể xuất báo cáo doanh thu khóa học.')
+      });
+      return;
+    }
+
+    this.paymentService.getAdminTeacherRevenue(this.from, this.to, 0, 10000).subscribe({
+      next: result => {
+        const rows = [
+          ['Giảng viên', 'Email', 'Mã giảng viên', 'Số đơn thành công', 'Doanh thu (VND)'],
+          ...result.items.map(teacher => [
+            teacher.teacherName,
+            teacher.teacherEmail,
+            teacher.teacherId,
+            String(teacher.paidOrders),
+            String(teacher.revenue)
+          ])
+        ];
+        this.downloadCsv(rows, `doanh-thu-giang-vien-${this.from}-${this.to}.csv`);
+        this.exporting = false;
+      },
+      error: () => this.exportFail('Không thể xuất báo cáo doanh thu giảng viên.')
+    });
+  }
+
+  printReport(): void {
+    if (!this.report) return;
+    const oldTitle = document.title;
+    document.title = `Bao-cao-doanh-thu-${this.from}-${this.to}`;
+    window.print();
+    document.title = oldTitle;
   }
 
   private loadTeachers(): void {
@@ -96,6 +151,24 @@ export class AdminRevenueReportComponent {
   private fail(message: string): void {
     this.error = message;
     this.loading = false;
+  }
+
+  private exportFail(message: string): void {
+    this.error = message;
+    this.exporting = false;
+  }
+
+  private downloadCsv(rows: string[][], filename: string): void {
+    const csv = rows
+      .map(row => row.map(value => `"${String(value ?? '').replace(/"/g, '""')}"`).join(','))
+      .join('\r\n');
+    const blob = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.click();
+    URL.revokeObjectURL(url);
   }
 
   private isDateRangeValid(): boolean {

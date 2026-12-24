@@ -277,3 +277,34 @@ button:disabled {
     opacity: 1;
   }
 }
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  html,
+  body {
+    width: 100%;
+    min-width: 0;
+    margin: 0 !important;
+    background: #fff !important;
+  }
+
+  app-header,
+  app-zenki-chat-widget,
+  .toast-bar {
+    display: none !important;
+  }
+
+  button,
+  input,
+  .date-filter,
+  .panel-actions,
+  .pagination,
+  .back-button,
+  .details-button {
+    display: none !important;
+  }
+}

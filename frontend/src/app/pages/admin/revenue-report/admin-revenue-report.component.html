@@ -68,7 +68,13 @@
         }
       </div>
       @if (hasRun && !loading && report) {
-        <span class="range-tag">{{ from | date:'dd/MM/yyyy' }} — {{ to | date:'dd/MM/yyyy' }}</span>
+        <div class="panel-actions">
+          <span class="range-tag">{{ from | date:'dd/MM/yyyy' }} — {{ to | date:'dd/MM/yyyy' }}</span>
+          <button type="button" class="export-button print-button" (click)="printReport()">In / lưu PDF</button>
+          <button type="button" class="export-button" (click)="exportReport()" [disabled]="exporting">
+            {{ exporting ? 'Đang xuất...' : 'Xuất CSV' }}
+          </button>
+        </div>
       }
     </header>
 

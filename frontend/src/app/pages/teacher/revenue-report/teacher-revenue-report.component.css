@@ -253,6 +253,63 @@ h1 {
   font-weight: 700;
 }
 
+.panel-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.export-button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid #cfebdc;
+  border-radius: 10px;
+  color: #178158;
+  background: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.export-button:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+@media print {
+  :host {
+    min-height: auto;
+    background: #fff;
+  }
+
+  .teacher-report-page {
+    max-width: none;
+    padding: 12mm 10mm;
+  }
+
+  .date-filter,
+  .panel-actions,
+  .pagination {
+    display: none !important;
+  }
+
+  .teacher-heading,
+  .metric-grid,
+  .courses-panel {
+    break-inside: avoid;
+  }
+
+  .courses-panel,
+  .metric-card {
+    box-shadow: none;
+  }
+
+  .course-row {
+    break-inside: avoid;
+  }
+}
+
 .course-row {
   display: flex;
   align-items: center;
