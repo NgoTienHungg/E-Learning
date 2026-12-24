@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -21,6 +22,9 @@ export class AdminPurchaseHistoryComponent implements OnInit {
   totalItems = 0;
   totalPages = 0;
   loading = false;
+  retryingOrderId: string | null = null;
+  retryMessage = '';
+  retryMessageType: 'success' | 'error' = 'success';
   error = '';
 
   ngOnInit(): void {
@@ -55,6 +59,26 @@ export class AdminPurchaseHistoryComponent implements OnInit {
     this.loadOrders();
   }
 
+  retryEnrollment(order: OrderHistoryItem): void {
+    if (this.retryingOrderId || order.status !== 'PAID') return;
+    this.retryingOrderId = order.orderId;
+    this.retryMessage = '';
+    this.paymentService.retryAdminEnrollment(order.orderId).subscribe({
+      next: () => {
+        this.retryingOrderId = null;
+        this.retryMessageType = 'success';
+        this.retryMessage = `Đã cấp khóa học thành công cho đơn ${order.orderId}.`;
+        this.loadOrders();
+      },
+      error: error => {
+        this.retryingOrderId = null;
+        this.retryMessageType = 'error';
+        this.retryMessage = this.retryErrorMessage(error);
+        this.loadOrders();
+      }
+    });
+  }
+
   statusLabel(status: OrderHistoryItem['status']): string {
     switch (status) {
       case 'PENDING': return 'Chờ thanh toán';
@@ -62,5 +86,14 @@ export class AdminPurchaseHistoryComponent implements OnInit {
       case 'ENROLLED': return 'Đã cấp khóa học';
       case 'CANCELLED': return 'Đã hủy / thất bại';
     }
+  }
+
+  private retryErrorMessage(error: unknown): string {
+    if (error instanceof HttpErrorResponse) {
+      const message = error.error?.message ?? error.error?.detail;
+      if (typeof message === 'string') return message;
+      if (error.status === 409) return 'Đơn hàng đã được xử lý hoặc không còn chờ cấp khóa học.';
+    }
+    return 'Không thể cấp khóa học lúc này. Lỗi đã được ghi nhận và hệ thống sẽ tự động thử lại.';
   }
 }

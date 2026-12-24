@@ -255,6 +255,69 @@ tbody tr:hover {
   text-overflow: ellipsis;
 }
 
+.retry-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin: 0 0 16px;
+  padding: 13px 15px;
+  border: 1px solid #cce8d8;
+  border-radius: 13px;
+  color: #17684f;
+  background: linear-gradient(135deg, #f3fcf6, #eaf8ef);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+.retry-message.error {
+  border-color: #f0cfca;
+  color: #963b31;
+  background: linear-gradient(135deg, #fff8f6, #fff0ed);
+}
+
+.retry-message-icon {
+  display: grid;
+  flex: 0 0 21px;
+  width: 21px;
+  height: 21px;
+  place-items: center;
+  border-radius: 50%;
+  color: white;
+  background: #238a62;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.retry-message.error .retry-message-icon {
+  background: #c85b4c;
+}
+
+.retry-button {
+  min-height: 30px;
+  margin-top: 8px;
+  padding: 0 10px;
+  border: 1px solid #cce8d8;
+  border-radius: 8px;
+  color: #17684f;
+  background: #f3fcf6;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease;
+}
+
+.retry-button:hover:not(:disabled) {
+  border-color: #91c9a9;
+  background: #e6f6eb;
+}
+
+.retry-button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
 .table-state {
   display: flex;
   min-height: 230px;

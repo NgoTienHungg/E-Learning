@@ -35,6 +35,13 @@
     </button>
   </form>
 
+  @if (retryMessage) {
+    <div class="retry-message" [class.error]="retryMessageType === 'error'" role="status" aria-live="polite">
+      <span class="retry-message-icon" aria-hidden="true">{{ retryMessageType === 'success' ? '✓' : '!' }}</span>
+      <span>{{ retryMessage }}</span>
+    </div>
+  }
+
   <section class="orders-panel" aria-label="Danh sách đơn hàng">
     @if (loading) {
       <div class="table-state"><span class="loader"></span> Đang tải dữ liệu đơn hàng...</div>
@@ -95,6 +102,12 @@
                         <small>{{ order.enrollmentLastError }}</small>
                       }
                     </div>
+                  }
+                  @if (order.status === 'PAID') {
+                    <button class="retry-button" type="button" [disabled]="retryingOrderId !== null"
+                      (click)="retryEnrollment(order)">
+                      {{ retryingOrderId === order.orderId ? 'Đang thử lại...' : 'Thử cấp khóa học' }}
+                    </button>
                   }
                 </td>
                 <td class="amount">{{ order.amount | number:'1.0-0' }} ₫</td>

@@ -88,6 +88,48 @@ public class PaymentController {
                 .build();
     }
 
+    @PostMapping("/orders/admin/{orderId}/retry-enrollment")
+    public ApiResponse<String> retryPaidOrderEnrollment(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable String orderId) {
+        requireRole(jwt, "ADMIN");
+        boolean granted;
+        try {
+            granted = paymentOrderService.grantAccessForPaidOrder(orderId);
+        } catch (RuntimeException exception) {
+            boolean failureRecorded = false;
+            try {
+                int retryCount = paymentOrderService.recordEnrollmentFailure(orderId, exception);
+                if (retryCount == 0) {
+                    log.error("Manual enrollment retry failure was not recorded for order {}", orderId, exception);
+                } else {
+                    failureRecorded = true;
+                }
+            } catch (RuntimeException recordingException) {
+                log.error("Failed to record manual enrollment retry failure for order {}", orderId,
+                        recordingException);
+                log.error("Manual course access grant also failed for order {}", orderId, exception);
+            }
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_GATEWAY,
+                    failureRecorded
+                            ? "Không thể cấp khóa học. Hệ thống đã ghi nhận lỗi để tự động thử lại."
+                            : "Không thể cấp khóa học hoặc ghi nhận lỗi. Vui lòng kiểm tra lại đơn hàng.",
+                    exception);
+        }
+
+        if (!granted) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Đơn hàng không còn ở trạng thái chờ cấp khóa học.");
+        }
+        return ApiResponse.<String>builder()
+                .code(HttpStatus.OK.value())
+                .message("Cấp khóa học cho đơn hàng thành công")
+                .data("ENROLLED")
+                .build();
+    }
+
     @GetMapping("/reports/admin/teachers")
     public ApiResponse<TeacherRevenueReportResponse> getAdminTeacherRevenue(
             @AuthenticationPrincipal Jwt jwt,
