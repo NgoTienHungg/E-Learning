@@ -5,7 +5,9 @@ import com.elearning.meeting.enums.NotificationType;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
-import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
 
 @Getter
 @AllArgsConstructor
@@ -16,7 +18,7 @@ public class MeetingNotificationResponse {
     private final String message;
     private final NotificationType type;
     private final boolean read;
-    private final LocalDateTime createdAt;
+    private final OffsetDateTime createdAt;
 
     public static MeetingNotificationResponse from(MeetingNotification notification) {
         return new MeetingNotificationResponse(
@@ -26,6 +28,9 @@ public class MeetingNotificationResponse {
                 notification.getMessage(),
                 notification.getType(),
                 notification.isRead(),
-                notification.getCreatedAt());
+                notification.getCreatedAt()
+                        .atOffset(ZoneOffset.UTC)
+                        .atZoneSameInstant(ZoneId.of("Asia/Ho_Chi_Minh"))
+                        .toOffsetDateTime());
     }
 }
