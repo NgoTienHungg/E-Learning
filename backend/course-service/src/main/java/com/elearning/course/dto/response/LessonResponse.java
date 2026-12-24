@@ -1,6 +1,7 @@
 package com.elearning.course.dto.response;
 
 import com.elearning.course.enums.LessonType;
+import com.elearning.course.enums.VideoStatus;
 import lombok.*;
 
 @Getter
@@ -14,6 +15,7 @@ public class LessonResponse {
     private String title;
     private LessonType type;
     private String videoUrl;
+    private VideoStatus videoStatus;
     private String documentUrl;
     private Integer duration;
     private Integer quizQuestionCount;

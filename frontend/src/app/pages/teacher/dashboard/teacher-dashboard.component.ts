@@ -685,6 +685,7 @@ export class TeacherDashboardComponent implements OnInit, OnDestroy {
             const l = ch?.lessons?.find(item => item.id === lessonId);
             if (l) {
               l.videoUrl = statusRes.hlsMasterPath || `lesson/hls/${mediaId}/master.m3u8`;
+              l.videoStatus = 'READY';
               if (statusRes.durationSeconds && !l.duration) {
                 l.duration = statusRes.durationSeconds;
               }
@@ -693,6 +694,11 @@ export class TeacherDashboardComponent implements OnInit, OnDestroy {
           } else if (statusRes.status === 'FAILED') {
             clearInterval(timer);
             this.processingLessonIds.delete(lessonId);
+            const ch = chapterRef || this.chapters.find(c => c.lessons?.some(l => l.id === lessonId));
+            const l = ch?.lessons?.find(item => item.id === lessonId);
+            if (l) {
+              l.videoStatus = 'FAILED';
+            }
             this.showToast('Xử lý video thất bại: ' + (statusRes.errorMessage || 'Lỗi transcode HLS.'));
           }
         },
@@ -722,6 +728,7 @@ export class TeacherDashboardComponent implements OnInit, OnDestroy {
             const l = chapterRef.lessons.find(item => item.id === lessonId);
             if (l) {
               l.videoUrl = mediaRes.hlsMasterPath || `lesson/hls/${mediaRes.id}/master.m3u8`;
+              l.videoStatus = 'READY';
             }
           }
           this.showToast('Video đã sẵn sàng.');
@@ -756,6 +763,7 @@ export class TeacherDashboardComponent implements OnInit, OnDestroy {
           const l = chapter.lessons.find(item => item.id === lessonId);
           if (l) {
             l.videoUrl = mediaRes.hlsMasterPath || `lesson/hls/${mediaRes.id}/master.m3u8`;
+            l.videoStatus = 'READY';
           }
           this.showToast('Video đã sẵn sàng.');
         } else {

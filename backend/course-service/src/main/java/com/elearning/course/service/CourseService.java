@@ -6,6 +6,7 @@ import com.elearning.course.dto.response.ChapterResponse;
 import com.elearning.course.dto.response.CourseCurriculumResponse;
 import com.elearning.course.dto.response.CourseResponse;
 import com.elearning.course.entity.Course;
+import com.elearning.course.entity.Lesson;
 import com.elearning.course.enums.CourseLevel;
 import com.elearning.course.enums.PublishStatus;
 import com.elearning.course.exception.AppException;
@@ -27,6 +28,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class CourseService extends GetListPageableService<Course, CourseResponse> {
@@ -279,8 +282,21 @@ public class CourseService extends GetListPageableService<Course, CourseResponse
             }
         }
 
+        boolean isOwner = currentUserId != null && course.getTeacherId().equals(currentUserId);
         List<ChapterResponse> chapterResponses = course.getChapters().stream()
-                .map(chapterMapper::toResponse)
+                .map(chapter -> {
+                    ChapterResponse response = chapterMapper.toResponse(chapter);
+                    if (!isOwner && chapter.getLessons() != null && response.getLessons() != null) {
+                        Set<String> readyLessonIds = chapter.getLessons().stream()
+                                .filter(Lesson::isVideoReady)
+                                .map(Lesson::getId)
+                                .collect(Collectors.toSet());
+                        response.setLessons(response.getLessons().stream()
+                                .filter(l -> readyLessonIds.contains(l.getId()))
+                                .toList());
+                    }
+                    return response;
+                })
                 .toList();
 
         return CourseCurriculumResponse.builder()

@@ -1,6 +1,7 @@
 export type CourseLevel = 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED';
 export type PublishStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
 export type LessonType = 'VIDEO' | 'DOCUMENT' | 'QUIZ';
+export type VideoStatus = 'PENDING' | 'READY' | 'FAILED';
 export type EnrollmentStatus = 'ACTIVE' | 'COMPLETED' | 'CANCELLED';
 export type CompletionStatus = 'IN_PROGRESS' | 'COMPLETED';
 export type QuizDifficulty = 'EASY' | 'MEDIUM' | 'HARD';
@@ -28,6 +29,7 @@ export interface Lesson {
   title: string;
   type: LessonType;
   videoUrl?: string;
+  videoStatus?: VideoStatus;
   documentUrl?: string;
   duration?: number;
   quizQuestionCount?: number;
@@ -81,6 +83,7 @@ export interface LearningProgress {
   orderIndex: number;
   type: LessonType;
   videoUrl?: string;
+  videoStatus?: VideoStatus;
   documentUrl?: string;
   duration?: number;
   quizQuestionCount?: number;
@@ -134,6 +137,7 @@ export interface CreateLessonRequest {
   title: string;
   type: LessonType;
   videoUrl?: string;
+  videoStatus?: VideoStatus;
   documentUrl?: string;
   duration?: number;
   quizQuestionCount?: number;

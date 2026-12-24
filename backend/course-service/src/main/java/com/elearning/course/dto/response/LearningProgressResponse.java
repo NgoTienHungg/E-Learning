@@ -2,6 +2,7 @@ package com.elearning.course.dto.response;
 
 import com.elearning.course.enums.CompletionStatus;
 import com.elearning.course.enums.LessonType;
+import com.elearning.course.enums.VideoStatus;
 import lombok.*;
 
 import java.time.LocalDateTime;
@@ -18,6 +19,7 @@ public class LearningProgressResponse {
     private Integer orderIndex;
     private LessonType type;
     private String videoUrl;
+    private VideoStatus videoStatus;
     private String documentUrl;
     private Integer duration;
     private Integer quizQuestionCount;
