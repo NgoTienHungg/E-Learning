@@ -1,6 +1,7 @@
 package com.elearning.course.entity;
 
 import com.elearning.course.enums.LessonType;
+import com.elearning.course.enums.VideoStatus;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -36,6 +37,10 @@ public class Lesson {
     @Column(name = "video_url", length = 500)
     private String videoUrl;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "video_status", length = 20)
+    private VideoStatus videoStatus;
+
     @Column(name = "document_url", length = 500)
     private String documentUrl;
 
@@ -62,4 +67,14 @@ public class Lesson {
     @OrderBy("id ASC")
     @Builder.Default
     private List<QuizQuestion> quizQuestions = new ArrayList<>();
+
+    public boolean isVideoReady() {
+        if (type != LessonType.VIDEO) {
+            return true;
+        }
+        if (videoStatus == VideoStatus.READY) {
+            return true;
+        }
+        return videoStatus == null && videoUrl != null && !videoUrl.isBlank();
+    }
 }

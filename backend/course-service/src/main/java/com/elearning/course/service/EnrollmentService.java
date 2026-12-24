@@ -181,6 +181,9 @@ public class EnrollmentService {
                 List<LearningProgressResponse> lessonResponses = new ArrayList<>();
                 if (chapter.getLessons() != null) {
                     for (Lesson lesson : chapter.getLessons()) {
+                        if (!ownerPreview && !lesson.isVideoReady()) {
+                            continue;
+                        }
                         LearningProgress lp = learningProgressMap.get(lesson.getId());
 
                         lessonResponses.add(LearningProgressResponse.builder()
@@ -190,6 +193,7 @@ public class EnrollmentService {
                                 .orderIndex(lesson.getOrderIndex())
                                 .type(lesson.getType())
                                 .videoUrl(lesson.getVideoUrl())
+                                .videoStatus(lesson.getVideoStatus())
                                 .documentUrl(lesson.getDocumentUrl())
                                 .duration(lesson.getDuration())
                                 .quizQuestionCount(lesson.getQuizQuestionCount())
@@ -268,8 +272,10 @@ public class EnrollmentService {
         learningProgress.setCompletedAt(LocalDateTime.now());
         learningProgressRepository.save(learningProgress);
 
-        // 2. Tính lại % tiến độ của Chapter (Mỗi chapter chia đều cho các lesson trong chapter đó)
-        int totalLessonsInChapter = chapter.getLessons() != null ? chapter.getLessons().size() : 0;
+        // 2. Tính lại % tiến độ của Chapter (Chỉ tính các bài học đã sẵn sàng hiển thị)
+        long totalLessonsInChapter = chapter.getLessons() != null
+                ? chapter.getLessons().stream().filter(Lesson::isVideoReady).count()
+                : 0;
         long completedLessonsInChapter = learningProgressRepository
                 .countByEnrollmentIdAndLessonChapterIdAndCompletionStatus(
                         enrollment.getId(), chapter.getId(), CompletionStatus.COMPLETED);

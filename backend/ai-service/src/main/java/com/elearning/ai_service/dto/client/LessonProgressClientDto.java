@@ -6,8 +6,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.LocalDateTime;
-
 @Data
 @Builder
 @NoArgsConstructor
@@ -21,5 +19,5 @@ public class LessonProgressClientDto {
     private String type;
     private Integer duration;
     private String completionStatus;
-    private LocalDateTime completedAt;
+    private String completedAt;
 }

@@ -7,7 +7,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
 
 @Data
 @Builder
@@ -22,5 +21,5 @@ public class EnrollmentClientDto {
     private String courseThumbnailUrl;
     private BigDecimal progressPercentage;
     private String enrollmentStatus;
-    private LocalDateTime enrolledAt;
+    private String enrolledAt;
 }

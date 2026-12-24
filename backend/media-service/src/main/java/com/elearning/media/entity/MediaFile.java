@@ -11,7 +11,8 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "media_files", indexes = {
         @Index(name = "idx_file_name", columnList = "file_name", unique = true),
-        @Index(name = "idx_status_created_at", columnList = "status, created_at")
+        @Index(name = "idx_status_created_at", columnList = "status, created_at"),
+        @Index(name = "idx_raw_cleanup", columnList = "status, raw_deleted_at, updated_at")
 })
 @Getter
 @Setter
@@ -55,6 +56,9 @@ public class MediaFile {
 
     @Column(name = "user_id", length = 100)
     private String userId;
+
+    @Column(name = "raw_deleted_at")
+    private LocalDateTime rawDeletedAt;
 
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)

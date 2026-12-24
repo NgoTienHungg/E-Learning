@@ -1,6 +1,7 @@
 package com.elearning.course.kafka.consumer;
 
 import com.elearning.course.entity.Lesson;
+import com.elearning.course.enums.VideoStatus;
 import com.elearning.course.kafka.dto.VideoProcessedEvent;
 import com.elearning.course.repository.LessonRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -29,19 +30,28 @@ public class VideoProcessedConsumer {
                 return;
             }
 
-            if (!"READY".equalsIgnoreCase(event.getStatus())) {
-                log.warn("Video transcode failed for mediaId={}, lessonId={}. Error: {}",
-                        event.getMediaId(), event.getLessonId(), event.getErrorMessage());
-                return;
-            }
-
             Lesson lesson = lessonRepository.findById(event.getLessonId()).orElse(null);
             if (lesson == null) {
                 log.warn("Lesson not found with ID {} to update videoUrl", event.getLessonId());
                 return;
             }
 
+            if ("FAILED".equalsIgnoreCase(event.getStatus())) {
+                lesson.setVideoStatus(VideoStatus.FAILED);
+                lessonRepository.save(lesson);
+                log.warn("Video transcode failed for mediaId={}, lessonId={}. Error: {}",
+                        event.getMediaId(), event.getLessonId(), event.getErrorMessage());
+                return;
+            }
+
+            if (!"READY".equalsIgnoreCase(event.getStatus())) {
+                log.info("Ignoring VideoProcessedEvent with status={} for lessonId={}",
+                        event.getStatus(), event.getLessonId());
+                return;
+            }
+
             lesson.setVideoUrl(event.getHlsMasterPath());
+            lesson.setVideoStatus(VideoStatus.READY);
             lessonRepository.save(lesson);
             log.info("Successfully auto-updated Lesson ID {} with videoUrl: {}",
                     lesson.getId(), event.getHlsMasterPath());

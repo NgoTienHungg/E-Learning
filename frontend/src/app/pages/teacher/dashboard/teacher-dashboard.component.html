@@ -466,13 +466,17 @@
                   <span class="badge-hls-processing" title="Hệ thống đang cắt phân đoạn HLS">
                     Processing
                   </span>
+                  } @else if (lesson.videoStatus === 'FAILED') {
+                  <span class="badge-hls-pending" title="Xử lý video thất bại, vui lòng tải lại">
+                    Lỗi xử lý
+                  </span>
                   } @else if (lesson.videoUrl) {
                   <span class="badge-hls-ready" title="Đã có luồng HLS trên MinIO">
                     Ready
                   </span>
                   } @else if (lesson.type === 'VIDEO') {
-                  <span class="badge-hls-pending" title="Chưa có file video hoặc đang xử lý">
-                    Chờ video
+                  <span class="badge-hls-processing" title="Hệ thống đang xử lý video">
+                    Processing
                   </span>
                   }
                 </div>

@@ -6,6 +6,7 @@ import com.elearning.course.dto.response.LessonResponse;
 import com.elearning.course.entity.Chapter;
 import com.elearning.course.entity.Lesson;
 import com.elearning.course.enums.LessonType;
+import com.elearning.course.enums.VideoStatus;
 import com.elearning.course.exception.AppException;
 import com.elearning.course.exception.ErrorCode;
 import com.elearning.course.mapper.LessonMapper;
@@ -39,6 +40,10 @@ public class LessonService {
         Lesson lesson = lessonMapper.toEntity(request);
         lesson.setChapter(chapter);
         if (lesson.getType() == null) lesson.setType(LessonType.VIDEO);
+        if (lesson.getType() == LessonType.VIDEO) {
+            boolean hasVideoUrl = lesson.getVideoUrl() != null && !lesson.getVideoUrl().isBlank();
+            lesson.setVideoStatus(hasVideoUrl ? VideoStatus.READY : VideoStatus.PENDING);
+        }
 
         if (lesson.getOrderIndex() == null) {
             int nextOrder = lessonRepository.findTopByChapterIdOrderByOrderIndexDesc(chapterId)
