@@ -158,7 +158,7 @@ public class CourseTools {
             return sb.toString();
 
         } catch (Exception e) {
-            log.error("Lỗi khi gọi course-service từ get_my_courses: {}", e.getMessage());
+            log.error("Lỗi khi gọi course-service từ get_my_courses: {}", e.getMessage(), e);
             return "Không thể tải danh sách khóa học của bạn lúc này. Vui lòng kiểm tra phiên đăng nhập hoặc thử lại sau.";
         } finally {
             AiClientConfiguration.clearToolJwtToken();
@@ -223,7 +223,7 @@ public class CourseTools {
             return sb.toString();
 
         } catch (Exception e) {
-            log.error("Lỗi khi gọi course-service từ get_learning_progress: {}", e.getMessage());
+            log.error("Lỗi khi gọi course-service từ get_learning_progress: {}", e.getMessage(), e);
             return String.format("Không thể lấy tiến độ học tập cho khóa học ID: `%s`. Vui lòng đảm bảo bạn đã ghi danh khóa học này.", courseId);
         } finally {
             AiClientConfiguration.clearToolJwtToken();
