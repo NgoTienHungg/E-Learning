@@ -293,6 +293,12 @@ public class CourseService extends GetListPageableService<Course, CourseResponse
                                 .collect(Collectors.toSet());
                         response.setLessons(response.getLessons().stream()
                                 .filter(l -> readyLessonIds.contains(l.getId()))
+                                .peek(l -> {
+                                    if (!Boolean.TRUE.equals(l.getIsPreview())) {
+                                        l.setVideoUrl(null);
+                                        l.setDocumentUrl(null);
+                                    }
+                                })
                                 .toList());
                     }
                     return response;

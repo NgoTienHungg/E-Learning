@@ -111,9 +111,26 @@
                               @else if (lesson.type === 'DOCUMENT') { 📄 }
                               @else { ✍ }
                             </span>
-                            <span class="lesson-title">{{ lesson.title }}</span>
-                            @if (lesson.isPreview) {
-                              <span class="badge-preview">Xem thử</span>
+                            @if (canPreviewLesson(lesson)) {
+                              <button
+                                type="button"
+                                class="lesson-preview-title-btn"
+                                (click)="openPreview(lesson)"
+                              >
+                                {{ lesson.title }}
+                              </button>
+                              <button
+                                type="button"
+                                class="btn-preview-badge"
+                                (click)="openPreview(lesson)"
+                              >
+                                ▶ Xem thử
+                              </button>
+                            } @else {
+                              <span class="lesson-title">{{ lesson.title }}</span>
+                              @if (lesson.isPreview) {
+                                <span class="badge-preview">Xem thử (đang xử lý)</span>
+                              }
                             }
                           </div>
                           <div class="lesson-right">
@@ -271,6 +288,61 @@
           </div>
         </div>
       </aside>
+    </div>
+  }
+
+  @if (previewLesson) {
+    <div class="preview-modal-backdrop" (click)="closePreview()">
+      <div
+        class="preview-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="preview-modal-title"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="preview-modal-header">
+          <div>
+            <span class="preview-modal-kicker">XEM THỬ BÀI GIẢNG</span>
+            <h3 id="preview-modal-title" class="preview-modal-title">{{ previewLesson.title }}</h3>
+          </div>
+          <button
+            type="button"
+            class="preview-modal-close"
+            aria-label="Đóng xem thử"
+            (click)="closePreview()"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div class="preview-video-box">
+          <video
+            #previewVideoPlayer
+            controls
+            autoplay
+            playsinline
+            class="preview-video-element"
+          ></video>
+        </div>
+
+        @if (!isEnrolled && !isCourseOwner && (canEnroll() || !auth.isAuthenticated())) {
+          <div class="preview-modal-footer">
+            <span class="preview-modal-note">Đăng ký khóa học để mở khóa toàn bộ bài giảng.</span>
+            <button
+              type="button"
+              class="btn-preview-enroll"
+              [disabled]="enrolling"
+              (click)="closePreview(); handleEnroll()"
+            >
+              @if (course?.isFree) {
+                Ghi danh học miễn phí
+              } @else {
+                Mua khóa học ngay
+              }
+            </button>
+          </div>
+        }
+      </div>
     </div>
   }
 </main>

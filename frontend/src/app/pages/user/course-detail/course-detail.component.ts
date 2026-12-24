@@ -1,11 +1,12 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CourseService } from '../../../core/course.service';
 import { AuthService } from '../../../core/auth.service';
 import { PaymentService } from '../../../core/payment.service';
-import { Course, CourseCurriculum, CourseLevel, CourseReview } from '../../../core/course.models';
+import { environment } from '../../../../environments/environment';
+import { Course, CourseCurriculum, CourseLevel, CourseReview, Lesson } from '../../../core/course.models';
 
 @Component({
   selector: 'app-course-detail',
@@ -14,12 +15,17 @@ import { Course, CourseCurriculum, CourseLevel, CourseReview } from '../../../co
   templateUrl: './course-detail.component.html',
   styleUrl: './course-detail.component.css'
 })
-export class CourseDetailComponent implements OnInit {
+export class CourseDetailComponent implements OnInit, OnDestroy {
+  @ViewChild('previewVideoPlayer') previewVideoRef?: ElementRef<HTMLVideoElement>;
+
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly courseService = inject(CourseService);
   private readonly paymentService = inject(PaymentService);
   readonly auth = inject(AuthService);
+
+  previewLesson: Lesson | null = null;
+  private hlsInstance: any = null;
 
   courseId = '';
   course: Course | null = null;
@@ -61,6 +67,17 @@ export class CourseDetailComponent implements OnInit {
         this.loadCourseData();
       }
     });
+  }
+
+  ngOnDestroy(): void {
+    this.destroyPreviewPlayer();
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscapeKey(): void {
+    if (this.previewLesson) {
+      this.closePreview();
+    }
   }
 
   loadCourseData(): void {
@@ -232,5 +249,85 @@ export class CourseDetailComponent implements OnInit {
   totalLessons(): number {
     if (!this.curriculum?.chapters) return 0;
     return this.curriculum.chapters.reduce((sum, ch) => sum + (ch.lessons?.length || 0), 0);
+  }
+
+  canPreviewLesson(lesson: Lesson): boolean {
+    return lesson.type === 'VIDEO' && !!lesson.isPreview && !!lesson.videoUrl;
+  }
+
+  openPreview(lesson: Lesson): void {
+    if (!this.canPreviewLesson(lesson)) return;
+    this.previewLesson = lesson;
+    const url = this.getPreviewVideoUrl(lesson.videoUrl);
+    if (url) {
+      this.initPreviewPlayer(url);
+    }
+  }
+
+  closePreview(): void {
+    this.destroyPreviewPlayer();
+    this.previewLesson = null;
+  }
+
+  getPreviewVideoUrl(raw?: string): string {
+    if (!raw) return '';
+    if (raw.startsWith('http://') || raw.startsWith('https://') || raw.startsWith('blob:')) {
+      return raw;
+    }
+    const clean = raw.startsWith('/') ? raw : '/' + raw;
+    if (!clean.startsWith('/media/')) {
+      return `${environment.apiGatewayUrl}/media/${raw}`;
+    }
+    return `${environment.apiGatewayUrl}${clean}`;
+  }
+
+  private initPreviewPlayer(url: string): void {
+    setTimeout(() => {
+      const video = this.previewVideoRef?.nativeElement;
+      if (!video) return;
+
+      this.destroyPreviewPlayer();
+
+      if (url.includes('.m3u8')) {
+        const win = window as any;
+        if (win.Hls && win.Hls.isSupported()) {
+          this.hlsInstance = new win.Hls();
+          this.hlsInstance.loadSource(url);
+          this.hlsInstance.attachMedia(video);
+        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+          video.src = url;
+        } else {
+          const script = document.createElement('script');
+          script.src = 'https://cdn.jsdelivr.net/npm/hls.js@1';
+          script.onload = () => {
+            const currentVideo = this.previewVideoRef?.nativeElement;
+            if (currentVideo && this.previewLesson && win.Hls?.isSupported()) {
+              this.hlsInstance = new win.Hls();
+              this.hlsInstance.loadSource(url);
+              this.hlsInstance.attachMedia(currentVideo);
+            }
+          };
+          document.head.appendChild(script);
+        }
+      } else {
+        video.src = url;
+      }
+
+      video.currentTime = 0;
+      video.load();
+    }, 50);
+  }
+
+  private destroyPreviewPlayer(): void {
+    const video = this.previewVideoRef?.nativeElement;
+    if (video) {
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+    }
+    if (this.hlsInstance) {
+      this.hlsInstance.destroy();
+      this.hlsInstance = null;
+    }
   }
 }
