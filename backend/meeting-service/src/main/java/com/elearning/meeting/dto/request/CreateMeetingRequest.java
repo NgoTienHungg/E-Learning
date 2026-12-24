@@ -1,6 +1,7 @@
 package com.elearning.meeting.dto.request;
 
 import jakarta.validation.constraints.AssertTrue;
+import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -23,6 +24,7 @@ public class CreateMeetingRequest {
     private String title;
 
     @NotNull(message = "Thời gian bắt đầu không được để trống")
+    @FutureOrPresent(message = "Thời gian bắt đầu phải từ hiện tại trở đi")
     private LocalDateTime startTime;
 
     @NotNull(message = "Thời gian kết thúc không được để trống")

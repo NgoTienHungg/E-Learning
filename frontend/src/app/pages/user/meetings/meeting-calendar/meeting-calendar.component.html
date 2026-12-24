@@ -116,12 +116,12 @@
           <div>
             <label for="meeting-start">Bắt đầu</label>
             <input id="meeting-start" name="startTime" type="datetime-local" required
-              [(ngModel)]="form.startTime">
+              [min]="minStartTime" [(ngModel)]="form.startTime">
           </div>
           <div>
             <label for="meeting-end">Kết thúc</label>
             <input id="meeting-end" name="endTime" type="datetime-local" required
-              [min]="form.startTime || null" [(ngModel)]="form.endTime">
+              [min]="form.startTime || minStartTime" [(ngModel)]="form.endTime">
           </div>
         </div>
         @if (createError) {

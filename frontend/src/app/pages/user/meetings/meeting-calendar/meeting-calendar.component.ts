@@ -90,6 +90,15 @@ export class MeetingCalendarComponent implements OnInit, OnDestroy {
     }).format(this.selectedDate);
   }
 
+  get minStartTime(): string {
+    const min = new Date();
+    if (min.getSeconds() > 0 || min.getMilliseconds() > 0) {
+      min.setMinutes(min.getMinutes() + 1);
+    }
+    min.setSeconds(0, 0);
+    return this.toDateTimeLocal(min);
+  }
+
   loadMeetings(): void {
     this.loading = true;
     this.error = '';
@@ -131,6 +140,10 @@ export class MeetingCalendarComponent implements OnInit, OnDestroy {
     const endTime = new Date(this.form.endTime).getTime();
     if (!Number.isFinite(startTime) || !Number.isFinite(endTime)) {
       this.createError = 'Thời gian không hợp lệ. Vui lòng kiểm tra lại ngày và giờ.';
+      return;
+    }
+    if (startTime < Date.now()) {
+      this.createError = 'Thời gian bắt đầu không được ở quá khứ. Vui lòng chọn thời điểm hiện tại hoặc tương lai.';
       return;
     }
     if (endTime <= startTime) {
@@ -272,5 +285,14 @@ export class MeetingCalendarComponent implements OnInit, OnDestroy {
     const result = new Date(date);
     result.setDate(result.getDate() + amount);
     return result;
+  }
+
+  private toDateTimeLocal(date: Date): string {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    return `${year}-${month}-${day}T${hours}:${minutes}`;
   }
 }

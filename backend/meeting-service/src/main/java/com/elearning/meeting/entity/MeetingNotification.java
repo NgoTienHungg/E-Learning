@@ -3,9 +3,9 @@ package com.elearning.meeting.entity;
 import com.elearning.meeting.enums.NotificationType;
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 
 @Entity
 @Table(name = "meeting_notifications", indexes = {
@@ -43,7 +43,13 @@ public class MeetingNotification {
     @Builder.Default
     private boolean read = false;
 
-    @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
+
+    @PrePersist
+    private void setCreatedAtUtc() {
+        if (createdAt == null) {
+            createdAt = LocalDateTime.now(ZoneOffset.UTC);
+        }
+    }
 }
