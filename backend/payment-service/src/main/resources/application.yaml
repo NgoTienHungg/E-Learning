@@ -34,6 +34,9 @@ jwt:
 payment:
   frontend-result-url: ${PAYMENT_RESULT_URL:http://localhost:4200/payment/result}
   enrollment-retry-delay-ms: ${PAYMENT_ENROLLMENT_RETRY_DELAY_MS:5000}
+  enrollment-admin-alert-after-attempts: ${PAYMENT_ENROLLMENT_ADMIN_ALERT_AFTER_ATTEMPTS:5}
+  enrollment-retry-base-delay-ms: ${PAYMENT_ENROLLMENT_RETRY_BASE_DELAY_MS:5000}
+  enrollment-retry-max-delay-ms: ${PAYMENT_ENROLLMENT_RETRY_MAX_DELAY_MS:300000}
 
 internal:
   service-api-key: ${INTERNAL_SERVICE_API_KEY:}

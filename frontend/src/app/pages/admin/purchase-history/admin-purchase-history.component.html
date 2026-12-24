@@ -88,6 +88,14 @@
                     [class.cancelled]="order.status === 'CANCELLED'">
                     {{ statusLabel(order.status) }}
                   </span>
+                  @if (order.enrollmentNeedsAttention) {
+                    <div class="enrollment-alert" role="status" [title]="order.enrollmentLastError || ''">
+                      <strong>Cần kiểm tra · {{ order.enrollmentRetryCount }} lần lỗi</strong>
+                      @if (order.enrollmentLastError) {
+                        <small>{{ order.enrollmentLastError }}</small>
+                      }
+                    </div>
+                  }
                 </td>
                 <td class="amount">{{ order.amount | number:'1.0-0' }} ₫</td>
                 <td>{{ order.createdAt | date:'dd/MM/yyyy, HH:mm' }}</td>

@@ -17,7 +17,18 @@ public interface OrderRepository extends JpaRepository<Order, String> {
     @Query("select o from Order o where o.id = :id")
     java.util.Optional<Order> findByIdForUpdate(@Param("id") String id);
 
-    List<Order> findTop100ByStatusAndIdGreaterThanOrderByIdAsc(String status, String id);
+    @Query("""
+            select o from Order o
+            where o.status = :status
+              and (o.enrollmentNextRetryAt is null or o.enrollmentNextRetryAt <= :now)
+              and o.id > :lastProcessedOrderId
+            order by o.id asc
+            """)
+    List<Order> findRetryableOrders(
+            @Param("status") String status,
+            @Param("lastProcessedOrderId") String lastProcessedOrderId,
+            @Param("now") LocalDateTime now,
+            Pageable pageable);
 
     @Query("""
             select o from Order o

@@ -16,6 +16,11 @@ public class OrderHistoryResponse {
     String courseTitle;
     Double amount;
     String status;
+    int enrollmentRetryCount;
+    String enrollmentLastError;
+    LocalDateTime enrollmentLastAttemptAt;
+    LocalDateTime enrollmentNextRetryAt;
+    boolean enrollmentNeedsAttention;
     LocalDateTime createdAt;
     LocalDateTime updatedAt;
 }

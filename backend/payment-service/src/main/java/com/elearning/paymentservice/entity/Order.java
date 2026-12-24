@@ -41,6 +41,18 @@ public class Order {
     @Column(nullable = false, length = 20)
     private String status;
 
+    @Column(name = "enrollment_retry_count")
+    private Integer enrollmentRetryCount;
+
+    @Column(name = "enrollment_last_error", length = 1000)
+    private String enrollmentLastError;
+
+    @Column(name = "enrollment_last_attempt_at")
+    private LocalDateTime enrollmentLastAttemptAt;
+
+    @Column(name = "enrollment_next_retry_at")
+    private LocalDateTime enrollmentNextRetryAt;
+
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
