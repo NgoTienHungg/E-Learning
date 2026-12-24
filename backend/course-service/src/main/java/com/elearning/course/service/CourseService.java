@@ -90,11 +90,11 @@ public class CourseService extends GetListPageableService<Course, CourseResponse
      * ARCHIVED)
      */
     public ApiResponse<List<CourseResponse>> getTeacherCourses(String teacherId, Pageable pageable, String querySearch,
-            PublishStatus status) {
+            PublishStatus status, CourseLevel level, Boolean isFree) {
         Specification<Course> spec = (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
             predicates.add(cb.equal(root.get("teacherId"), teacherId));
-            addCourseFilterPredicates(predicates, root, cb, querySearch, status, null, null);
+            addCourseFilterPredicates(predicates, root, cb, querySearch, status, level, isFree);
             return cb.and(predicates.toArray(new Predicate[0]));
         };
 

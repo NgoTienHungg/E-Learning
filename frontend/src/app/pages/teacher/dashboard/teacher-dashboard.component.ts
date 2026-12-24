@@ -30,6 +30,10 @@ export class TeacherDashboardComponent implements OnInit, OnDestroy {
   private readonly mediaService = inject(MediaService);
 
   courses: Course[] = [];
+  search = '';
+  status: PublishStatus | '' = '';
+  level: CourseLevel | '' = '';
+  isFree: boolean | '' = '';
   page = 0;
   readonly pageSize = 10;
   totalPages = 0;
@@ -163,7 +167,9 @@ export class TeacherDashboardComponent implements OnInit, OnDestroy {
     this.loading = true;
     this.error = '';
 
-    this.courseService.getTeacherCourses(page, this.pageSize).subscribe({
+    this.courseService.getTeacherCourses(
+      page, this.pageSize, this.search, this.status, this.level, this.isFree
+    ).subscribe({
       next: res => {
         this.courses = res.courses;
         this.page = page;
@@ -176,6 +182,23 @@ export class TeacherDashboardComponent implements OnInit, OnDestroy {
         this.loading = false;
       }
     });
+  }
+
+  get hasCourseFilters(): boolean {
+    return !!(this.search.trim() || this.status || this.level || this.isFree !== '');
+  }
+
+  applyCourseFilters(): void {
+    this.page = 0;
+    this.loadCourses();
+  }
+
+  clearCourseFilters(): void {
+    this.search = '';
+    this.status = '';
+    this.level = '';
+    this.isFree = '';
+    this.applyCourseFilters();
   }
 
   changePage(page: number): void {

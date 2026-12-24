@@ -90,11 +90,21 @@ export class CourseService {
   }
 
   // --- Teacher Courses (Lấy danh sách khóa học của chính giáo viên: DRAFT, PUBLISHED, ARCHIVED) ---
-  getTeacherCourses(page = 0, size = 50, search = ''): Observable<CoursePageResult> {
+  getTeacherCourses(
+    page = 0,
+    size = 50,
+    search = '',
+    status = '',
+    level = '',
+    isFree: boolean | '' = ''
+  ): Observable<CoursePageResult> {
     let params = new HttpParams().set('page', page).set('size', size);
     if (search.trim()) {
       params = params.set('search', search.trim());
     }
+    if (status) params = params.set('status', status);
+    if (level) params = params.set('level', level);
+    if (isFree !== '') params = params.set('isFree', isFree);
 
     return this.http.get<ApiResponse<Course[]>>(`${this.apiUrl}/api/v1/courses/teacher/my-courses`, {
       headers: this.authHeaders(),
