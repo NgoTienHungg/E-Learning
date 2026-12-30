@@ -1,5 +1,6 @@
 package com.elearning.course.controller;
 
+import com.elearning.course.client.AiKnowledgeClient;
 import com.elearning.course.dto.request.CourseCreationRequest;
 import com.elearning.course.dto.request.CoursePublishRequest;
 import com.elearning.course.dto.request.CourseUpdateRequest;
@@ -30,6 +31,7 @@ import java.util.List;
 public class CourseController {
 
     private final CourseService courseService;
+    private final AiKnowledgeClient aiKnowledgeClient;
 
     @PostMapping
     public ApiResponse<CourseResponse> createCourse(
@@ -137,6 +139,9 @@ public class CourseController {
             @RequestBody CourseUpdateRequest request) {
 
         CourseResponse response = courseService.updateCourse(id, request, AuthenticatedUserId.from(jwt));
+        if (response.getPublishStatus() == PublishStatus.PUBLISHED) {
+            aiKnowledgeClient.syncCourse(id, jwt.getTokenValue());
+        }
         return ApiResponse.<CourseResponse>builder()
                 .code(200)
                 .data(response)
@@ -152,6 +157,9 @@ public class CourseController {
 
         CourseResponse response = courseService.publishCourse(
                 id, request.getStatus(), AuthenticatedUserId.from(jwt));
+        if (request.getStatus() == PublishStatus.PUBLISHED) {
+            aiKnowledgeClient.syncCourse(id, jwt.getTokenValue());
+        }
         return ApiResponse.<CourseResponse>builder()
                 .code(200)
                 .data(response)

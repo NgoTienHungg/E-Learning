@@ -46,3 +46,12 @@ export interface ApiResponse<T> {
     totalItems: number;
   };
 }
+
+export interface AiCapability {
+  role: 'STUDENT' | 'TEACHER' | 'ADMIN';
+  label: string;
+  quickPrompts: Array<{
+    title: string;
+    prompt: string;
+  }>;
+}

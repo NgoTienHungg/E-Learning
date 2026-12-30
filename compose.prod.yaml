@@ -82,8 +82,11 @@ services:
     restart: unless-stopped
     environment:
       <<: *backend-environment
+      AI_SERVICE_URL: http://ai-service:8090
     depends_on:
       discovery:
+        condition: service_healthy
+      ai-service:
         condition: service_healthy
     networks:
       - app
@@ -210,33 +213,47 @@ services:
 
   ai-service:
     build:
-      <<: *backend-build
-      args:
-        SERVICE: ai-service
-    image: elearning/ai-service:local
+      context: ./backend/ai-service
+      dockerfile: Dockerfile
+    image: elearning/ai-service-python:local
     restart: unless-stopped
     environment:
-      <<: *backend-environment
-      AI_DB_URL: jdbc:mysql://mysql:3306/ai_db?useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+      DB_USERNAME: ${DB_USERNAME:-elearning_app}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      MYSQL_HOST: mysql
+      MYSQL_PORT: "3306"
+      AI_DB_NAME: ai_db
+      JWT_SIGNER_KEY: ${JWT_SIGNER_KEY:?Set JWT_SIGNER_KEY in .env}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
-      JAVA_TOOL_OPTIONS: >-
-        -XX:MaxRAMPercentage=70.0
-        -XX:InitialRAMPercentage=25.0
-        -Dhttp.proxyHost=warp-http
-        -Dhttp.proxyPort=8080
-        -Dhttps.proxyHost=warp-http
-        -Dhttps.proxyPort=8080
-        -Dhttp.nonProxyHosts=localhost|127.0.0.1|discovery|mysql|kafka|minio|auth-service|course-service|media-service|payment-service|meeting-service|api-gateway
+      GEMINI_EMBEDDING_MODEL: ${GEMINI_EMBEDDING_MODEL:-gemini-embedding-001}
+      COURSE_SERVICE_URL: http://course-service:8082
+      MEDIA_SERVICE_URL: http://media-service:8083
+      MINIO_BUCKET: ${MINIO_BUCKET:-elearning}
+      RAG_INDEX_DIR: /data/faiss
+      HTTP_PROXY: http://warp-http:8080
+      HTTPS_PROXY: http://warp-http:8080
+      NO_PROXY: localhost,127.0.0.1,mysql,course-service,media-service,api-gateway
+      no_proxy: localhost,127.0.0.1,mysql,course-service,media-service,api-gateway
+    volumes:
+      - rag_index_data:/data/faiss
     depends_on:
       mysql:
         condition: service_healthy
-      discovery:
-        condition: service_healthy
+      course-service:
+        condition: service_started
+      media-service:
+        condition: service_started
       warp-http:
         condition: service_started
     networks:
       - app
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
 
   meeting-service:
     build:
@@ -351,6 +368,7 @@ volumes:
   caddy_data:
   caddy_config:
   warp_data:
+  rag_index_data:
 
 networks:
   app:

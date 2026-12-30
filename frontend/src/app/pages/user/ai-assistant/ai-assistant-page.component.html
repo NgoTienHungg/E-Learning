@@ -89,7 +89,7 @@
           </h2>
           <span class="text-[11px] text-emerald-500 flex items-center gap-1 font-medium">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-            Sẵn sàng hỗ trợ học tập
+            Sẵn sàng hỗ trợ {{ capabilityLabel.toLowerCase() }}
           </span>
         </div>
       </div>
@@ -136,14 +136,14 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left pt-4">
             @for (item of quickPrompts; track item.title) {
               <div
-                (click)="sendQuickPrompt(item.desc)"
+                (click)="sendQuickPrompt(item.prompt)"
                 class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400 hover:shadow-lg hover:shadow-indigo-500/5 transition cursor-pointer group"
               >
                 <div class="font-bold text-sm text-slate-800 dark:text-slate-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition">
                   {{ item.title }}
                 </div>
                 <div class="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                  {{ item.desc }}
+                  {{ item.prompt }}
                 </div>
               </div>
             }

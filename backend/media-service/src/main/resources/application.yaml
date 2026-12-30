@@ -26,12 +26,12 @@ spring:
       max-file-size: 500MB
       max-request-size: 500MB
   kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9091,localhost:9092,localhost:9093}
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9091}
     topic:
       partitions: ${KAFKA_TOPIC_PARTITIONS:3}
-      replication-factor: ${KAFKA_TOPIC_REPLICATION_FACTOR:3}
+      replication-factor: ${KAFKA_TOPIC_REPLICATION_FACTOR:1}
     listener:
-      concurrency: ${KAFKA_LISTENER_CONCURRENCY:3}
+      concurrency: ${KAFKA_LISTENER_CONCURRENCY:1}
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.apache.kafka.common.serialization.StringSerializer

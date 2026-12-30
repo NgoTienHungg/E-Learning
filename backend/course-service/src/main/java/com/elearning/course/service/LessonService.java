@@ -6,6 +6,7 @@ import com.elearning.course.dto.response.LessonResponse;
 import com.elearning.course.entity.Chapter;
 import com.elearning.course.entity.Lesson;
 import com.elearning.course.enums.LessonType;
+import com.elearning.course.enums.PublishStatus;
 import com.elearning.course.enums.VideoStatus;
 import com.elearning.course.exception.AppException;
 import com.elearning.course.exception.ErrorCode;
@@ -27,6 +28,35 @@ public class LessonService {
     private final ChapterRepository chapterRepository;
     private final LessonMapper lessonMapper;
     private final QuizAttemptRepository quizAttemptRepository;
+
+    @Transactional(readOnly = true)
+    public String getCourseIdForChapter(String chapterId) {
+        Chapter chapter = chapterRepository.findById(chapterId)
+                .orElseThrow(() -> new AppException(ErrorCode.CHAPTER_NOT_FOUND));
+        return chapter.getCourse().getId();
+    }
+
+    @Transactional(readOnly = true)
+    public String getCourseIdForLesson(String lessonId) {
+        Lesson lesson = lessonRepository.findById(lessonId)
+                .orElseThrow(() -> new AppException(ErrorCode.LESSON_NOT_FOUND));
+        return lesson.getChapter().getCourse().getId();
+    }
+
+    @Transactional(readOnly = true)
+    public String getDocumentUrl(String lessonId) {
+        Lesson lesson = lessonRepository.findById(lessonId)
+                .orElseThrow(() -> new AppException(ErrorCode.LESSON_NOT_FOUND));
+        return lesson.getDocumentUrl();
+    }
+
+    @Transactional(readOnly = true)
+    public boolean isCoursePublished(String courseId) {
+        return chapterRepository.findByCourseIdOrderByOrderIndexAsc(courseId).stream()
+                .findFirst()
+                .map(chapter -> chapter.getCourse().getPublishStatus() == PublishStatus.PUBLISHED)
+                .orElse(false);
+    }
 
     @Transactional
     public LessonResponse createLesson(String chapterId, LessonCreationRequest request, String teacherId) {

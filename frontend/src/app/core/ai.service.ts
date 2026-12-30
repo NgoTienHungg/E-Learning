@@ -2,7 +2,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { ApiResponse, ConversationDetail, ConversationSummary, StreamChatChunk } from './ai.models';
+import { AiCapability, ApiResponse, ConversationDetail, ConversationSummary, StreamChatChunk } from './ai.models';
 
 @Injectable({ providedIn: 'root' })
 export class AiService {
@@ -12,6 +12,13 @@ export class AiService {
   private authHeaders(): HttpHeaders {
     const token = localStorage.getItem('accessToken');
     return new HttpHeaders(token ? { Authorization: `Bearer ${token}` } : {});
+  }
+
+  getCapabilities(): Observable<AiCapability> {
+    return this.http.get<ApiResponse<AiCapability>>(
+      `${this.apiUrl}/api/v1/ai/capabilities`,
+      { headers: this.authHeaders() }
+    ).pipe(map(res => res.data));
   }
 
   getConversations(page = 0, size = 20): Observable<ConversationSummary[]> {

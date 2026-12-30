@@ -23,12 +23,12 @@ spring:
         format_sql: true
         dialect: org.hibernate.dialect.MySQLDialect
   kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9091,localhost:9092,localhost:9093}
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9091}
     topic:
       partitions: ${KAFKA_TOPIC_PARTITIONS:3}
-      replication-factor: ${KAFKA_TOPIC_REPLICATION_FACTOR:3}
+      replication-factor: ${KAFKA_TOPIC_REPLICATION_FACTOR:1}
     listener:
-      concurrency: ${KAFKA_LISTENER_CONCURRENCY:3}
+      concurrency: ${KAFKA_LISTENER_CONCURRENCY:1}
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.apache.kafka.common.serialization.StringSerializer
@@ -37,6 +37,9 @@ spring:
       auto-offset-reset: earliest
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+ai:
+  service-url: ${AI_SERVICE_URL:http://localhost:8090}
 
 jwt:
   signerKey: ${JWT_SIGNER_KEY}

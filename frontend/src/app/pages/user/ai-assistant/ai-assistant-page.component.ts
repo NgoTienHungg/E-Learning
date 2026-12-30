@@ -5,6 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { AiService } from '../../../core/ai.service';
 import { ChatMessage, ConversationSummary } from '../../../core/ai.models';
 import { MarkdownPipe } from '../../../shared/pipes/markdown.pipe';
+import { AuthService } from '../../../core/auth.service';
 
 @Component({
   selector: 'app-ai-assistant-page',
@@ -16,6 +17,7 @@ export class AiAssistantPageComponent implements OnInit {
   private readonly aiService = inject(AiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly auth = inject(AuthService);
 
   @ViewChild('scrollContainer') private scrollContainer?: ElementRef<HTMLDivElement>;
 
@@ -28,20 +30,52 @@ export class AiAssistantPageComponent implements OnInit {
   sidebarOpen = signal<boolean>(true);
   inputText = '';
 
-  readonly quickPrompts = [
-    { title: '🔍 Tìm kiếm khóa học', desc: 'Gợi ý các khóa học Java, Spring Boot hoặc React tốt nhất' },
-    { title: '🚀 Lộ trình nghề nghiệp', desc: 'Tư vấn lộ trình học từ con số 0 đến Backend Developer' },
-    { title: '📊 Tiến độ cá nhân', desc: 'Xem danh sách và tiến độ các khóa học tôi đang học' },
-    { title: '💡 Giải thích kiến thức', desc: 'Giải thích nguyên lý hoạt động của Microservices và Kafka' }
+  quickPrompts = [
+    { title: 'Tìm kiếm khóa học', prompt: 'Gợi ý khóa học phù hợp cho lộ trình học của tôi' },
+    { title: 'Lộ trình nghề nghiệp', prompt: 'Tạo lộ trình học từ cơ bản đến nâng cao' },
+    { title: 'Tiến độ cá nhân', prompt: 'Hướng dẫn tôi xem và đánh giá tiến độ học tập' },
+    { title: 'Giải thích kiến thức', prompt: 'Giải thích kiến thức bằng ví dụ thực tế' }
   ];
+  capabilityLabel = 'Người học';
 
   ngOnInit(): void {
     this.loadConversations();
+    this.loadCapabilities();
 
     this.route.queryParams.subscribe(params => {
       const convId = params['id'];
       if (convId) {
         this.selectConversation(convId);
+      }
+    });
+  }
+
+  loadCapabilities(): void {
+    this.aiService.getCapabilities().subscribe({
+      next: capability => {
+        this.capabilityLabel = capability.label;
+        this.quickPrompts = capability.quickPrompts;
+      },
+      error: err => {
+        console.error('Lỗi tải cấu hình AI theo vai trò', err);
+        const role = this.auth.getRole();
+        if (role === 'TEACHER') {
+          this.capabilityLabel = 'Giảng viên';
+          this.quickPrompts = [
+            { title: 'Tạo giáo án', prompt: 'Tạo giáo án cho bài học dựa trên tài liệu khóa học' },
+            { title: 'Tạo quiz', prompt: 'Tạo 10 câu hỏi trắc nghiệm kèm đáp án' },
+            { title: 'Khóa học của tôi', prompt: 'Tóm tắt các khóa học tôi đang quản lý' },
+            { title: 'Phân tích học viên', prompt: 'Phân tích tình hình học viên của khóa học tôi dạy' }
+          ];
+        } else if (role === 'ADMIN') {
+          this.capabilityLabel = 'Quản trị viên';
+          this.quickPrompts = [
+            { title: 'Tổng quan hệ thống', prompt: 'Tóm tắt tình trạng khóa học, người dùng và doanh thu' },
+            { title: 'Theo dõi khóa học', prompt: 'Liệt kê trạng thái khóa học trong hệ thống' },
+            { title: 'Theo dõi người dùng', prompt: 'Tóm tắt dữ liệu người dùng hiện có' },
+            { title: 'Báo cáo doanh thu', prompt: 'Tạo báo cáo doanh thu và ghi chú số liệu còn thiếu' }
+          ];
+        }
       }
     });
   }

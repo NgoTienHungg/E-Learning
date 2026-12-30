@@ -4,22 +4,88 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="6f5af22b-0c43-429b-8524-26ef58325819" name="Changes" comment="- fix đường dẫn eureka&#10;- thêm message bắt lỗi exception cụ thể ở meeting-service, payment-service">
+    <list default="true" id="6f5af22b-0c43-429b-8524-26ef58325819" name="Changes" comment="fix lỗi tạo meeting mà thời gian ở quá khứ, sửa đúng múi giờ">
+      <change afterPath="$PROJECT_DIR$/backend/ai-service/data-templates/demo-synthetic/video-ai/lesson-03-image-consistency.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.env.example" beforeDir="false" afterPath="$PROJECT_DIR$/.env.example" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/teacher/dashboard/teacher-dashboard.component.css" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/teacher/dashboard/teacher-dashboard.component.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/teacher/dashboard/teacher-dashboard.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/teacher/dashboard/teacher-dashboard.component.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/user/learning-room/learning-room.component.css" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/user/learning-room/learning-room.component.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/user/learning-room/learning-room.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/user/learning-room/learning-room.component.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/user/learning-room/learning-room.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/user/learning-room/learning-room.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/.env.example" beforeDir="false" afterPath="$PROJECT_DIR$/backend/.env.example" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/.gitattributes" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/.gitignore" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/.mvn/wrapper/maven-wrapper.properties" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/Dockerfile" beforeDir="false" afterPath="$PROJECT_DIR$/backend/ai-service/Dockerfile" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/mvnw" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/mvnw.cmd" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/pom.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/src/main/java/com/elearning/ai_service/AiServiceApplication.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/src/main/java/com/elearning/ai_service/client/CourseServiceClient.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/src/main/java/com/elearning/ai_service/client/MediaServiceClient.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/src/main/java/com/elearning/ai_service/config/AiClientConfiguration.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/src/main/java/com/elearning/ai_service/config/AiModelConfig.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/src/main/java/com/elearning/ai_service/config/SecurityConfig.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/src/main/java/com/elearning/ai_service/controller/AiChatController.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/src/main/java/com/elearning/ai_service/controller/ConversationController.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/src/main/java/com/elearning/ai_service/dto/client/ChapterClientDto.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/src/main/java/com/elearning/ai_service/dto/client/ChapterProgressClientDto.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/src/main/java/com/elearning/ai_service/dto/client/CourseClientDto.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/src/main/java/com/elearning/ai_service/dto/client/CourseCurriculumClientDto.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/src/main/java/com/elearning/ai_service/dto/client/CourseProgressClientDto.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/src/main/java/com/elearning/ai_service/dto/client/EnrollmentClientDto.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/src/main/java/com/elearning/ai_service/dto/client/LessonClientDto.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/src/main/java/com/elearning/ai_service/dto/client/LessonProgressClientDto.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/src/main/java/com/elearning/ai_service/dto/client/PageResponse.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/src/main/java/com/elearning/ai_service/dto/request/AiChatRequest.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/src/main/java/com/elearning/ai_service/dto/request/ConversationCreateRequest.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/src/main/java/com/elearning/ai_service/dto/response/AiChatResponse.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/src/main/java/com/elearning/ai_service/dto/response/ChatMessageResponse.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/src/main/java/com/elearning/ai_service/dto/response/ConversationResponse.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/src/main/java/com/elearning/ai_service/dto/response/ConversationSummaryResponse.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/src/main/java/com/elearning/ai_service/dto/response/StreamChatChunk.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/src/main/java/com/elearning/ai_service/entity/ChatConversation.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/src/main/java/com/elearning/ai_service/entity/ChatMessage.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/src/main/java/com/elearning/ai_service/entity/ConversationStatus.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/src/main/java/com/elearning/ai_service/entity/SenderType.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/src/main/java/com/elearning/ai_service/exception/AiServiceException.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/src/main/java/com/elearning/ai_service/exception/GlobalExceptionHandler.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/src/main/java/com/elearning/ai_service/prompt/SystemPromptProvider.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/src/main/java/com/elearning/ai_service/repository/ChatConversationRepository.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/src/main/java/com/elearning/ai_service/repository/ChatMessageRepository.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/src/main/java/com/elearning/ai_service/security/AuthenticatedUserId.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/src/main/java/com/elearning/ai_service/service/ConversationService.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/src/main/java/com/elearning/ai_service/service/GeminiChatService.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/src/main/java/com/elearning/ai_service/tool/CourseTools.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/ai-service/src/main/resources/application.yaml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/api-gateway/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/api-gateway/src/main/resources/application.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/course-service/src/main/java/com/elearning/course/controller/CourseController.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/course-service/src/main/java/com/elearning/course/controller/CourseController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/course-service/src/main/java/com/elearning/course/controller/LessonController.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/course-service/src/main/java/com/elearning/course/controller/LessonController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/course-service/src/main/java/com/elearning/course/service/LessonService.java" beforeDir="false" afterPath="$PROJECT_DIR$/backend/course-service/src/main/java/com/elearning/course/service/LessonService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/course-service/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/course-service/src/main/resources/application.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/docker-compose.yml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/docker-compose.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/media-service/src/main/resources/application.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/media-service/src/main/resources/application.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/backend/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/compose.prod.yaml" beforeDir="false" afterPath="$PROJECT_DIR$/compose.prod.yaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/core/ai.models.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/core/ai.models.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/core/ai.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/core/ai.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/user/ai-assistant/ai-assistant-page.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/user/ai-assistant/ai-assistant-page.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/frontend/src/app/pages/user/ai-assistant/ai-assistant-page.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/frontend/src/app/pages/user/ai-assistant/ai-assistant-page.component.ts" afterDir="false" />
     </list>
-    <list id="e0574552-e096-4ece-b06c-009794e793e3" name="nocommit" comment="" />
+    <list id="e0574552-e096-4ece-b06c-009794e793e3" name="nocommit" comment="">
+      <change afterPath="$PROJECT_DIR$/backend/auth-service/src/test/java/com/elearning/authservice/controller/UserControllerApiTest.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/course-service/src/test/java/com/elearning/course/controller/CourseApiTest.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/meeting-service/src/test/java/com/elearning/meeting/controller/MeetingControllerApiTest.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/meeting-service/src/test/java/com/elearning/meeting/dto/response/MeetingNotificationResponseTest.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/payment-service/src/test/java/com/elearning/paymentservice/controller/PaymentControllerApiTest.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/payment-service/src/test/java/com/elearning/paymentservice/service/PaidOrderEnrollmentSchedulerTest.java" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/backend/payment-service/src/test/java/com/elearning/paymentservice/service/PaymentOrderEnrollmentRetryTest.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/backend/auth-service/src/test/java/com/elearning/authservice/service/UserServiceTest.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/docs/deployment.md" beforeDir="false" afterPath="$PROJECT_DIR$/docs/deployment.md" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
     <option name="LAST_RESOLUTION" value="IGNORE" />
   </component>
   <component name="EmbeddingIndexingInfo">
-    <option name="cachedIndexableFilesCount" value="438" />
+    <option name="cachedIndexableFilesCount" value="459" />
   </component>
   <component name="ExternalProjectsData">
     <projectState path="$PROJECT_DIR$/backend/discovery-service">
@@ -56,7 +122,7 @@
   <component name="Git.Settings">
     <option name="RECENT_BRANCH_BY_REPOSITORY">
       <map>
-        <entry key="$PROJECT_DIR$" value="master" />
+        <entry key="$PROJECT_DIR$" value="hungnt" />
       </map>
     </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
@@ -96,60 +162,75 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "Docker.backend.minio: Compose Deployment.executor": "Run",
-    "Gradle.Build discovery-service.executor": "Run",
-    "Maven.course-service [clean].executor": "Run",
-    "Maven.course-service [install].executor": "Run",
-    "Maven.discovery-service [clean].executor": "Run",
-    "Maven.discovery-service [install].executor": "Run",
-    "Maven.elearning [clean].executor": "Run",
-    "Maven.elearning [install].executor": "Run",
-    "Maven.meeting-service [clean].executor": "Run",
-    "Maven.meeting-service [install].executor": "Run",
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "RequestMappingsPanelOrder0": "0",
-    "RequestMappingsPanelOrder1": "1",
-    "RequestMappingsPanelWidth0": "75",
-    "RequestMappingsPanelWidth1": "75",
-    "RunOnceActivity.MCP Project settings loaded": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "SHARE_PROJECT_CONFIGURATION_FILES": "true",
-    "Spring Boot.AiServiceApplication.executor": "Debug",
-    "Spring Boot.ApiGatewayApplication.executor": "Debug",
-    "Spring Boot.AuthServiceApplication.executor": "Debug",
-    "Spring Boot.CommonApplication.executor": "Debug",
-    "Spring Boot.CourseServiceApplication.executor": "Debug",
-    "Spring Boot.DiscoveryServiceApplication.executor": "Debug",
-    "Spring Boot.MediaServiceApplication.executor": "Debug",
-    "Spring Boot.MeetingServiceApplication.executor": "Debug",
-    "Spring Boot.NotificationServiceApplication.executor": "Debug",
-    "Spring Boot.PaymentServiceApplication.executor": "Debug",
-    "codeWithMe.voiceChat.enabledByDefault": "false",
-    "com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1": "true",
-    "git-widget-placeholder": "hungnt",
-    "git.auto.fetch.suggestion.counter": "3",
-    "junie.onboarding.icon.badge.shown": "true",
-    "kotlin-language-version-configured": "true",
-    "last_opened_file_path": "D:/doan/E-Learning",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "project.structure.last.edited": "Modules",
-    "project.structure.proportion": "0.12300122",
-    "project.structure.side.proportion": "0.28422427",
-    "run.configurations.included.in.services": "true",
-    "to.speed.mode.migration.done": "true",
-    "ts.external.directory.path": "D:\\doan\\E-Learning\\frontend\\node_modules\\typescript\\lib",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;Docker.backend.minio: Compose Deployment.executor&quot;: &quot;Run&quot;,
+    &quot;Gradle.Build discovery-service.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.AiControllerApiTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.CourseApiTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.CourseCreationRequestTest.requestWithEveryFieldEmptyFailsRequiredTitleValidation.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.CourseServiceTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.MeetingControllerApiTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.MeetingServiceTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.MinioAvatarStorageServiceTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.PaymentControllerApiTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.UserControllerApiTest.executor&quot;: &quot;Run&quot;,
+    &quot;JUnit.UserServiceTest.executor&quot;: &quot;Run&quot;,
+    &quot;Maven.course-service [clean].executor&quot;: &quot;Run&quot;,
+    &quot;Maven.course-service [install].executor&quot;: &quot;Run&quot;,
+    &quot;Maven.discovery-service [clean].executor&quot;: &quot;Run&quot;,
+    &quot;Maven.discovery-service [install].executor&quot;: &quot;Run&quot;,
+    &quot;Maven.elearning [clean].executor&quot;: &quot;Run&quot;,
+    &quot;Maven.elearning [install].executor&quot;: &quot;Run&quot;,
+    &quot;Maven.meeting-service [clean].executor&quot;: &quot;Run&quot;,
+    &quot;Maven.meeting-service [install].executor&quot;: &quot;Run&quot;,
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RequestMappingsPanelOrder0&quot;: &quot;0&quot;,
+    &quot;RequestMappingsPanelOrder1&quot;: &quot;1&quot;,
+    &quot;RequestMappingsPanelWidth0&quot;: &quot;75&quot;,
+    &quot;RequestMappingsPanelWidth1&quot;: &quot;75&quot;,
+    &quot;RunOnceActivity.MCP Project settings loaded&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
+    &quot;Spring Boot.AiServiceApplication.executor&quot;: &quot;Debug&quot;,
+    &quot;Spring Boot.ApiGatewayApplication.executor&quot;: &quot;Debug&quot;,
+    &quot;Spring Boot.AuthServiceApplication.executor&quot;: &quot;Debug&quot;,
+    &quot;Spring Boot.CommonApplication.executor&quot;: &quot;Debug&quot;,
+    &quot;Spring Boot.CourseServiceApplication.executor&quot;: &quot;Debug&quot;,
+    &quot;Spring Boot.DiscoveryServiceApplication.executor&quot;: &quot;Debug&quot;,
+    &quot;Spring Boot.MediaServiceApplication.executor&quot;: &quot;Debug&quot;,
+    &quot;Spring Boot.MeetingServiceApplication.executor&quot;: &quot;Debug&quot;,
+    &quot;Spring Boot.NotificationServiceApplication.executor&quot;: &quot;Debug&quot;,
+    &quot;Spring Boot.PaymentServiceApplication.executor&quot;: &quot;Debug&quot;,
+    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
+    &quot;com.intellij.ml.llm.matterhorn.ej.ui.settings.DefaultModelSelectionForGA.v1&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;hungnt-chatbotRAG&quot;,
+    &quot;git.auto.fetch.suggestion.counter&quot;: &quot;3&quot;,
+    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
+    &quot;kotlin-language-version-configured&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;D:/doan/E-Learning&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;project.structure.last.edited&quot;: &quot;SDKs&quot;,
+    &quot;project.structure.proportion&quot;: &quot;0.12300122&quot;,
+    &quot;project.structure.side.proportion&quot;: &quot;0.28422427&quot;,
+    &quot;run.configurations.included.in.services&quot;: &quot;true&quot;,
+    &quot;to.speed.mode.migration.done&quot;: &quot;true&quot;,
+    &quot;ts.external.directory.path&quot;: &quot;D:\\doan\\E-Learning\\frontend\\node_modules\\typescript\\lib&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  },
+  &quot;keyToStringList&quot;: {
+    &quot;DatabaseDriversLRU&quot;: [
+      &quot;mysql_aurora&quot;
+    ]
   }
-}]]></component>
+}</component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
       <recent name="D:\Hung\doan\E-Learning\frontend\src\assets\images" />
@@ -172,12 +253,23 @@
         <option value="SpringBootApplicationConfigurationType" />
       </set>
     </option>
+    <option name="hiddenConfigurations">
+      <map>
+        <entry key="SpringBootApplicationConfigurationType">
+          <value>
+            <set>
+              <option value="MeetingServiceApplication" />
+              <option value="PaymentServiceApplication" />
+            </set>
+          </value>
+        </entry>
+      </map>
+    </option>
     <option name="configurationStatuses">
       <map>
         <entry key="SpringBootApplicationConfigurationType">
           <value>
             <map>
-              <entry key="AiServiceApplication" value="STOPPED" />
               <entry key="ApiGatewayApplication" value="STOPPED" />
               <entry key="AuthServiceApplication" value="STOPPED" />
               <entry key="CommonApplication" value="STOPPED" />
@@ -192,10 +284,78 @@
       </map>
     </option>
   </component>
-  <component name="RunManager" selected="Docker.backend.minio: Compose Deployment">
-    <configuration name="AiServiceApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+  <component name="RunManager" selected="JUnit.PaymentControllerApiTest">
+    <configuration name="AiControllerApiTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
       <module name="ai-service" />
-      <option name="SPRING_BOOT_MAIN_CLASS" value="com.elearning.ai_service.AiServiceApplication" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.elearning.ai_service.controller.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="com.elearning.ai_service.controller" />
+      <option name="MAIN_CLASS_NAME" value="com.elearning.ai_service.controller.AiControllerApiTest" />
+      <option name="TEST_OBJECT" value="class" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="CourseApiTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="course-service" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.elearning.course.controller.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="com.elearning.course.controller" />
+      <option name="MAIN_CLASS_NAME" value="com.elearning.course.controller.CourseApiTest" />
+      <option name="TEST_OBJECT" value="class" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="MeetingControllerApiTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="meeting-service" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.elearning.meeting.controller.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="com.elearning.meeting.controller" />
+      <option name="MAIN_CLASS_NAME" value="com.elearning.meeting.controller.MeetingControllerApiTest" />
+      <option name="TEST_OBJECT" value="class" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="PaymentControllerApiTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="payment-service" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.elearning.paymentservice.controller.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="com.elearning.paymentservice.controller" />
+      <option name="MAIN_CLASS_NAME" value="com.elearning.paymentservice.controller.PaymentControllerApiTest" />
+      <option name="TEST_OBJECT" value="class" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="UserControllerApiTest" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <module name="auth-service" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.elearning.authservice.controller.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="PACKAGE_NAME" value="com.elearning.authservice.controller" />
+      <option name="MAIN_CLASS_NAME" value="com.elearning.authservice.controller.UserControllerApiTest" />
+      <option name="TEST_OBJECT" value="class" />
       <method v="2">
         <option name="Make" enabled="true" />
       </method>
@@ -262,22 +422,13 @@
       </deployment>
       <method v="2" />
     </configuration>
-    <configuration name="backend.minio: Compose Deployment" type="docker-deploy" factoryName="docker-compose.yml" temporary="true" server-name="Docker">
-      <deployment type="docker-compose.yml">
-        <settings>
-          <option name="services">
-            <list>
-              <option value="minio" />
-            </list>
-          </option>
-          <option name="sourceFilePath" value="backend/docker-compose.yml" />
-        </settings>
-      </deployment>
-      <method v="2" />
-    </configuration>
     <recent_temporary>
       <list>
-        <item itemvalue="Docker.backend.minio: Compose Deployment" />
+        <item itemvalue="JUnit.PaymentControllerApiTest" />
+        <item itemvalue="JUnit.MeetingControllerApiTest" />
+        <item itemvalue="JUnit.CourseApiTest" />
+        <item itemvalue="JUnit.UserControllerApiTest" />
+        <item itemvalue="JUnit.AiControllerApiTest" />
       </list>
     </recent_temporary>
   </component>
@@ -340,7 +491,22 @@
       <workItem from="1796460436881" duration="4186000" />
       <workItem from="1796465739865" duration="2706000" />
       <workItem from="1797223177816" duration="6614000" />
-      <workItem from="1797330316380" duration="2288000" />
+      <workItem from="1797330316380" duration="4968000" />
+      <workItem from="1797336841992" duration="6010000" />
+      <workItem from="1797574391259" duration="8107000" />
+      <workItem from="1797666110594" duration="1116000" />
+      <workItem from="1797924844063" duration="5133000" />
+      <workItem from="1797938169494" duration="983000" />
+      <workItem from="1797994486314" duration="993000" />
+      <workItem from="1798103819761" duration="17390000" />
+      <workItem from="1798129966415" duration="1850000" />
+      <workItem from="1798191488856" duration="281000" />
+      <workItem from="1798193960718" duration="1120000" />
+      <workItem from="1798342860093" duration="314000" />
+      <workItem from="1798431043465" duration="2739000" />
+      <workItem from="1798530825839" duration="7984000" />
+      <workItem from="1798612985229" duration="1204000" />
+      <workItem from="1798628172088" duration="4104000" />
     </task>
     <task id="LOCAL-00001" summary="- Init auth-service&#10;- login(jwt), logout">
       <option name="closed" value="true" />
@@ -438,7 +604,95 @@
       <option name="project" value="LOCAL" />
       <updated>1796467839035</updated>
     </task>
-    <option name="localTasksCounter" value="13" />
+    <task id="LOCAL-00013" summary="- fix phần hiển thị mô tả khóa học bị đè khi mô tả dài&#10;- thêm thông báo khi muốn làm bài kiểm tra">
+      <option name="closed" value="true" />
+      <created>1797333935045</created>
+      <option name="number" value="00013" />
+      <option name="presentableId" value="LOCAL-00013" />
+      <option name="project" value="LOCAL" />
+      <updated>1797333935046</updated>
+    </task>
+    <task id="LOCAL-00014" summary="- fix share màn hình meeting">
+      <option name="closed" value="true" />
+      <created>1797335005495</created>
+      <option name="number" value="00014" />
+      <option name="presentableId" value="LOCAL-00014" />
+      <option name="project" value="LOCAL" />
+      <updated>1797335005495</updated>
+    </task>
+    <task id="LOCAL-00015" summary="thêm phân trang trang quản lý khóa học của teacher">
+      <option name="closed" value="true" />
+      <created>1797336090064</created>
+      <option name="number" value="00015" />
+      <option name="presentableId" value="LOCAL-00015" />
+      <option name="project" value="LOCAL" />
+      <updated>1797336090064</updated>
+    </task>
+    <task id="LOCAL-00016" summary="fix lỗi thi thoảng đăng nhập bị vào luôn mà không có bước chọn tài khoản">
+      <option name="closed" value="true" />
+      <created>1797666690983</created>
+      <option name="number" value="00016" />
+      <option name="presentableId" value="LOCAL-00016" />
+      <option name="project" value="LOCAL" />
+      <updated>1797666690984</updated>
+    </task>
+    <task id="LOCAL-00017" summary="cấu hình port MinIO ở VPS">
+      <option name="closed" value="true" />
+      <created>1797928536915</created>
+      <option name="number" value="00017" />
+      <option name="presentableId" value="LOCAL-00017" />
+      <option name="project" value="LOCAL" />
+      <updated>1797928536916</updated>
+    </task>
+    <task id="LOCAL-00018" summary="thêm xử lý khi retry nhiều vẫn lỗi phần client đã thanh toán thành công mà không được cấp quyền thì sẽ thông báo về admin để kiểm tra">
+      <option name="closed" value="true" />
+      <created>1798115578235</created>
+      <option name="number" value="00018" />
+      <option name="presentableId" value="LOCAL-00018" />
+      <option name="project" value="LOCAL" />
+      <updated>1798115578235</updated>
+    </task>
+    <task id="LOCAL-00019" summary="thêm xuất csv, pdf phần báo cáo thống kê doanh số khóa học">
+      <option name="closed" value="true" />
+      <created>1798116376031</created>
+      <option name="number" value="00019" />
+      <option name="presentableId" value="LOCAL-00019" />
+      <option name="project" value="LOCAL" />
+      <updated>1798116376031</updated>
+    </task>
+    <task id="LOCAL-00020" summary="thêm phần thông báo khi tạo lịch meeting(yêu cầu nhập đủ trường bắt buộc, không bị trùng lịch)">
+      <option name="closed" value="true" />
+      <created>1798118451658</created>
+      <option name="number" value="00020" />
+      <option name="presentableId" value="LOCAL-00020" />
+      <option name="project" value="LOCAL" />
+      <updated>1798118451658</updated>
+    </task>
+    <task id="LOCAL-00021" summary="thêm nút retry thủ công bên admin với việc cấp quyền lỗi">
+      <option name="closed" value="true" />
+      <created>1798125346161</created>
+      <option name="number" value="00021" />
+      <option name="presentableId" value="LOCAL-00021" />
+      <option name="project" value="LOCAL" />
+      <updated>1798125346161</updated>
+    </task>
+    <task id="LOCAL-00022" summary="thêm mục tìm kiếm quản lý khóa học ở role teacher">
+      <option name="closed" value="true" />
+      <created>1798125935345</created>
+      <option name="number" value="00022" />
+      <option name="presentableId" value="LOCAL-00022" />
+      <option name="project" value="LOCAL" />
+      <updated>1798125935345</updated>
+    </task>
+    <task id="LOCAL-00023" summary="fix lỗi tạo meeting mà thời gian ở quá khứ, sửa đúng múi giờ">
+      <option name="closed" value="true" />
+      <created>1798131217521</created>
+      <option name="number" value="00023" />
+      <option name="presentableId" value="LOCAL-00023" />
+      <option name="project" value="LOCAL" />
+      <updated>1798131217521</updated>
+    </task>
+    <option name="localTasksCounter" value="24" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -482,6 +736,17 @@
     <MESSAGE value="sửa cấu trúc luồng api lấy thông tin khóa học và danh sách student" />
     <MESSAGE value="cấu hình môi trường, dockercompose để deploy" />
     <MESSAGE value="- fix đường dẫn eureka&#10;- thêm message bắt lỗi exception cụ thể ở meeting-service, payment-service" />
-    <option name="LAST_COMMIT_MESSAGE" value="- fix đường dẫn eureka&#10;- thêm message bắt lỗi exception cụ thể ở meeting-service, payment-service" />
+    <MESSAGE value="- fix phần hiển thị mô tả khóa học bị đè khi mô tả dài&#10;- thêm thông báo khi muốn làm bài kiểm tra" />
+    <MESSAGE value="- fix share màn hình meeting" />
+    <MESSAGE value="thêm phân trang trang quản lý khóa học của teacher" />
+    <MESSAGE value="fix lỗi thi thoảng đăng nhập bị vào luôn mà không có bước chọn tài khoản" />
+    <MESSAGE value="cấu hình port MinIO ở VPS" />
+    <MESSAGE value="thêm xử lý khi retry nhiều vẫn lỗi phần client đã thanh toán thành công mà không được cấp quyền thì sẽ thông báo về admin để kiểm tra" />
+    <MESSAGE value="thêm xuất csv, pdf phần báo cáo thống kê doanh số khóa học" />
+    <MESSAGE value="thêm phần thông báo khi tạo lịch meeting(yêu cầu nhập đủ trường bắt buộc, không bị trùng lịch)" />
+    <MESSAGE value="thêm nút retry thủ công bên admin với việc cấp quyền lỗi" />
+    <MESSAGE value="thêm mục tìm kiếm quản lý khóa học ở role teacher" />
+    <MESSAGE value="fix lỗi tạo meeting mà thời gian ở quá khứ, sửa đúng múi giờ" />
+    <option name="LAST_COMMIT_MESSAGE" value="fix lỗi tạo meeting mà thời gian ở quá khứ, sửa đúng múi giờ" />
   </component>
 </project>
